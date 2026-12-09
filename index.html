@@ -1637,7 +1637,7 @@
 
     @media (min-width: 820px) {
       .creator-game-card {
-        grid-template-columns: 3.4fr 1fr !important;
+        grid-template-columns: 2.4fr 1fr !important;
         gap: 20px !important;
       }
     }
@@ -1718,19 +1718,22 @@
 
     .creator-links-row {
       display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
+      flex-wrap: nowrap;
+      gap: 5px;
+      overflow-x: auto;
+      scrollbar-width: none;
     }
+    .creator-links-row::-webkit-scrollbar { display: none; }
 
     .creator-pill-link {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 6px 11px;
+      gap: 4px;
+      padding: 5px 9px;
       border-radius: 999px;
       text-decoration: none;
       font-weight: 700;
-      font-size: 12px;
+      font-size: 11px;
       border: 1px solid var(--border);
       color: var(--primary);
       background: #FFFFFF;
@@ -3069,7 +3072,7 @@
 
       function getCycleInfo() {
         const c = state.health.cycle;
-        const startStr = c.lastStartDate || todayISO();
+        const startStr = (c.isPeriodActive && c.currentPeriodStart) ? c.currentPeriodStart : (c.lastStartDate || todayISO());
         const [sy, sm, sd] = startStr.split('-').map(Number);
         const startDt = new Date(sy, sm - 1, sd);
         const now = new Date();
@@ -4336,6 +4339,99 @@
           </div>
         `;
       }
+      function diffDaysISO(fromISO, toISO) {
+        if (!fromISO || !toISO) return null;
+        const [y1, m1, d1] = fromISO.split('-').map(Number);
+        const [y2, m2, d2] = toISO.split('-').map(Number);
+        const dt1 = new Date(y1, m1 - 1, d1);
+        const dt2 = new Date(y2, m2 - 1, d2);
+        return Math.round((dt2 - dt1) / (1000 * 60 * 60 * 24));
+      }
+
+      function weightedAvg(numsOldToNew) {
+        if (!numsOldToNew.length) return null;
+        let wSum = 0;
+        let vSum = 0;
+        numsOldToNew.forEach((val, idx) => {
+          const w = idx + 1; // linear recency weight: newer cycles carry higher weight
+          wSum += w;
+          vSum += val * w;
+        });
+        return (vSum / wSum).toFixed(1).replace('.0', '');
+      }
+
+      function openCycleHistoryModal() {
+        const isEn = getLang() === 'en';
+        const hist = (state.health.cycle.history || []).slice().sort((a, b) => (b.startDate || '').localeCompare(a.startDate || ''));
+
+        // Compute per-record periodDays and cycleLength (fallback from adjacent records if needed)
+        const enriched = hist.map((item, idx) => {
+          let periodDays = item.periodDays || null;
+          if (!periodDays && item.startDate && item.endDate) {
+            const d = diffDaysISO(item.startDate, item.endDate);
+            if (d !== null && d >= 0) periodDays = d + 1;
+          }
+          let cycleLength = item.cycleLength || null;
+          if (!cycleLength && idx > 0 && hist[idx - 1].startDate && item.startDate) {
+            const cLen = diffDaysISO(item.startDate, hist[idx - 1].startDate);
+            if (cLen !== null && cLen > 0) cycleLength = cLen;
+          }
+          return Object.assign({}, item, { periodDays, cycleLength });
+        });
+
+        const periodNums = enriched.filter(x => x.periodDays > 0).map(x => x.periodDays).reverse();
+        const cycleNums = enriched.filter(x => x.cycleLength > 0).map(x => x.cycleLength).reverse();
+        const avgPeriod = weightedAvg(periodNums);
+        const avgCycle = weightedAvg(cycleNums);
+
+        openModal(`
+          <div class="modal-head">
+            <div class="card-title">📋 ${tr('cycleHistoryTitle')}</div>
+            <button class="icon-btn" data-close-modal>✕</button>
+          </div>
+          ${(avgPeriod || avgCycle) ? `
+            <div class="grid-equal-2" style="gap:10px;margin-bottom:14px;">
+              <div style="background:var(--surface-soft);padding:12px 14px;border-radius:16px;">
+                <div style="font-size:11.5px;color:var(--text-muted);font-weight:700;">${isEn ? 'Weighted avg period' : 'Средневзвешенная менструация'}</div>
+                <div style="font-size:18px;font-weight:800;color:var(--primary);margin-top:2px;">${avgPeriod ? avgPeriod + (isEn ? ' d' : ' дн.') : '—'}</div>
+              </div>
+              <div style="background:var(--surface-soft);padding:12px 14px;border-radius:16px;">
+                <div style="font-size:11.5px;color:var(--text-muted);font-weight:700;">${isEn ? 'Weighted avg cycle' : 'Средневзвешенный цикл'}</div>
+                <div style="font-size:18px;font-weight:800;color:var(--primary);margin-top:2px;">${avgCycle ? avgCycle + (isEn ? ' d' : ' дн.') : '—'}</div>
+              </div>
+            </div>
+          ` : ''}
+          ${state.health.cycle.isPeriodActive && state.health.cycle.currentPeriodStart ? `
+            <div class="phase-banner" style="margin-bottom:12px;">
+              <strong>${isEn ? 'Current period started:' : 'Текущая менструация началась:'}</strong> ${esc(state.health.cycle.currentPeriodStart)}
+            </div>
+          ` : ''}
+          <div style="max-height:300px;overflow-y:auto;">
+            ${enriched.length ? enriched.map(item => `
+              <div class="setting-row">
+                <div>
+                  <div style="font-weight:800;font-size:14px;">${esc(item.startDate)}${item.endDate ? ' → ' + esc(item.endDate) : ''}</div>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;">
+                    ${item.periodDays ? `<span class="pill lilac">${isEn ? 'Period:' : 'Менструация:'} ${item.periodDays} ${isEn ? 'd' : 'дн.'}</span>` : ''}
+                    ${item.cycleLength ? `<span class="pill lime">${isEn ? 'Cycle:' : 'Цикл:'} ${item.cycleLength} ${isEn ? 'd' : 'дн.'}</span>` : ''}
+                  </div>
+                </div>
+                <button class="mini-action del" data-del-cycle-rec="${item.id}">✕</button>
+              </div>
+            `).join('') : `<div class="empty-note">${tr('cycleHistoryEmpty')}</div>`}
+          </div>
+        `, (box) => {
+          box.querySelectorAll('[data-del-cycle-rec]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              state.health.cycle.history = state.health.cycle.history.filter(x => x.id !== btn.dataset.delCycleRec);
+              saveState();
+              openCycleHistoryModal();
+              render();
+            });
+          });
+        });
+      }
+
       // ============================================================
       // MODALS
       // ============================================================
@@ -5392,7 +5488,7 @@
                 <button class="icon-btn" data-close-modal>✕</button>
               </div>
               <p style="font-size:13.5px;color:var(--text-muted);margin-bottom:12px;">
-                ${isEn ? 'Cycle day counter will reset to Day 1 from the selected date.' : 'Счётчик дня цикла обновится и начнёт отсчёт с 1-го дня с выбранной даты.'}
+                ${isEn ? 'Previous cycle will be saved to history, and the new cycle counter will start from the selected date.' : 'Предыдущий цикл сохранится в историю, а отсчёт нового цикла начнётся с выбранной даты (поле даты последнего цикла останется прежним).'}
               </p>
               <div class="field">
                 <label>${isEn ? 'Start date' : 'Дата начала'}</label>
@@ -5405,10 +5501,28 @@
             `, (box) => {
               box.querySelector('#mConfirmPeriodStart').addEventListener('click', () => {
                 const chosenDate = box.querySelector('#mPeriodDateInput').value || t;
-                c.prevLastStartDate = c.lastStartDate || '';
+                if (!Array.isArray(c.history)) c.history = [];
+                // Record previous cycle info into history (before starting new cycle), without changing c.lastStartDate
+                const prevStart = c.lastStartDate;
+                if (prevStart && prevStart < chosenDate) {
+                  const prevCycleLen = diffDaysISO(prevStart, chosenDate);
+                  if (prevCycleLen > 0) {
+                    const existPrev = c.history.find(item => item.startDate === prevStart);
+                    if (existPrev) {
+                      existPrev.cycleLength = prevCycleLen;
+                    } else {
+                      c.history.unshift({
+                        id: uid(),
+                        startDate: prevStart,
+                        endDate: '',
+                        periodDays: null,
+                        cycleLength: prevCycleLen
+                      });
+                    }
+                  }
+                }
                 c.isPeriodActive = true;
                 c.currentPeriodStart = chosenDate;
-                c.lastStartDate = chosenDate;
                 saveState();
                 closeModal();
                 render();
@@ -5440,7 +5554,6 @@
               box.querySelector('#mCancelPeriodStart').addEventListener('click', () => {
                 c.isPeriodActive = false;
                 c.currentPeriodStart = '';
-                if (c.prevLastStartDate) { c.lastStartDate = c.prevLastStartDate; c.prevLastStartDate = ''; }
                 saveState();
                 closeModal();
                 render();
@@ -5449,16 +5562,16 @@
               box.querySelector('#mConfirmPeriodEnd').addEventListener('click', () => {
                 const endDt = box.querySelector('#mPeriodEndDateInput').value || t;
                 if (!Array.isArray(c.history)) c.history = [];
-                // Prevent duplicate entries for the same startDate (update existing instead of duplicating)
+                const pDays = Math.max(1, (diffDaysISO(startDt, endDt) || 0) + 1);
                 const existingIdx = c.history.findIndex(item => item.startDate === startDt);
                 if (existingIdx >= 0) {
                   c.history[existingIdx].endDate = endDt;
+                  c.history[existingIdx].periodDays = pDays;
                 } else {
-                  c.history.unshift({ id: uid(), startDate: startDt, endDate: endDt });
+                  c.history.unshift({ id: uid(), startDate: startDt, endDate: endDt, periodDays: pDays, cycleLength: null });
                 }
                 c.isPeriodActive = false;
                 c.currentPeriodStart = '';
-                if (c.prevLastStartDate) { c.lastStartDate = c.prevLastStartDate; c.prevLastStartDate = ''; }
                 saveState();
                 closeModal();
                 render();
