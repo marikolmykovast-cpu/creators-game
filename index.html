@@ -989,6 +989,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      overflow: hidden;
       z-index: 2;
     }
 
@@ -1488,8 +1489,8 @@
     }
 
     .avatar-photo-img {
-      width: 68px;
-      height: 68px;
+      width: 100%;
+      height: 100%;
       border-radius: 50%;
       object-fit: cover;
       display: block;
@@ -3172,6 +3173,9 @@
               diary: true
             },
             blogPlatforms: ['TikTok', 'Instagram', 'Telegram', 'YouTube'],
+            blogShowPlan: true,
+            blogShowIdeas: true,
+            blogShowCalendar: true,
             healthShowCycle: true,
             healthShowWorkouts: true
           },
@@ -4453,14 +4457,23 @@
         `;
       }
 
+      function isBlogPostPublished(p) {
+        return p && (p.status === 'Опубликовано' || p.status === 'Published');
+      }
+
       function renderBlog() {
         const allPlatforms = ['TikTok', 'Instagram', 'Telegram', 'YouTube'];
         const selectedPlatforms = (state.ui && Array.isArray(state.ui.blogPlatforms)) ? state.ui.blogPlatforms : allPlatforms;
         const platforms = allPlatforms.filter(pl => selectedPlatforms.includes(pl));
         const activePosts = state.blogPosts.filter(p => platforms.includes(p.platform));
+        const plannedPosts = activePosts.filter(p => !isBlogPostPublished(p));
+        const publishedPosts = activePosts.filter(p => isBlogPostPublished(p));
         const activeIdeas = state.ideas.filter(i => platforms.includes(i.platform));
-        const published = activePosts.filter(p => p.status === 'Опубликовано' || p.status === 'Published').length;
+        const published = publishedPosts.length;
         const isEn = getLang() === 'en';
+        const showPlan = state.ui.blogShowPlan !== false;
+        const showIdeas = state.ui.blogShowIdeas !== false;
+        const showCalendar = state.ui.blogShowCalendar !== false;
 
         return `
           <section class="section-hero">
@@ -4471,7 +4484,7 @@
             </div>
             <div class="hero-stats">
               <div class="stat-pill">
-                <div class="stat-val">${activePosts.length}</div>
+                <div class="stat-val">${plannedPosts.length}</div>
                 <div class="stat-lbl">${tr('inWeekStat')}</div>
               </div>
               <div class="stat-pill">
@@ -4498,6 +4511,24 @@
             }).join('')}
           </div>
 
+          <div class="toggle-pill-bar" style="flex-wrap:wrap;margin-bottom:14px;">
+            <button type="button" class="filter-toggle-btn ${showPlan ? 'active' : ''}" id="btnToggleBlogPlan">
+              ${showPlan ? '✓' : '+'} ${isEn ? 'Publication plan' : 'План публикаций'}
+            </button>
+            <button type="button" class="filter-toggle-btn ${showIdeas ? 'active' : ''}" id="btnToggleBlogIdeas">
+              ${showIdeas ? '✓' : '+'} ${isEn ? 'Ideas bank' : 'Банк идей'}
+            </button>
+            <button type="button" class="filter-toggle-btn ${showCalendar ? 'active' : ''}" id="btnToggleBlogCalendar">
+              ${showCalendar ? '✓' : '+'} ${isEn ? 'Weekly calendar' : 'Календарь публикаций'}
+            </button>
+            <button type="button" class="btn btn-soft btn-sm" id="btnShowPublishedPosts">
+              📋 ${isEn ? 'Published' : 'Опубликованные'} (${published})
+            </button>
+          </div>
+
+          ${(!showPlan && !showIdeas && !showCalendar) ? `<div class="card"><div class="empty-note">${isEn ? 'All sections are hidden. Enable any block above.' : 'Все блоки скрыты. Включите нужный блок кнопкой выше.'}</div></div>` : ''}
+
+          ${showPlan ? `
           <div class="card">
             <div class="card-head">
               <div class="card-title">${tr('blogPlanTitle')}</div>
@@ -4506,7 +4537,7 @@
             ${platforms.length ? `
             <div class="grid-equal-2">
               ${platforms.map(pl => {
-                const posts = activePosts.filter(p => p.platform === pl);
+                const posts = plannedPosts.filter(p => p.platform === pl);
                 return `
                   <div style="background:var(--surface-soft);border-radius:22px;padding:16px;">
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
@@ -4516,7 +4547,8 @@
                     <div class="task-list">
                       ${posts.length ? posts.map(p => `
                         <div class="task-row" style="background:#FFFFFF;">
-                          <div class="task-body" style="flex:1 1 100%;">
+                          <button class="check-btn" data-publish-post="${p.id}" title="${isEn ? 'Mark as published' : 'Отметить опубликованным'}"></button>
+                          <div class="task-body">
                             <div class="task-title">${esc(p.title)}</div>
                           </div>
                           <div class="task-footer">
@@ -4539,7 +4571,9 @@
             </div>
             ` : `<div class="empty-note">${isEn ? 'Select at least one platform above.' : 'Выберите хотя бы одну площадку выше.'}</div>`}
           </div>
+          ` : ''}
 
+          ${showIdeas ? `
           <div class="card">
             <div class="card-head">
               <div class="card-title">${tr('ideasBankTitle')}</div>
@@ -4562,7 +4596,9 @@
               `).join('')}
             </div>
           </div>
+          ` : ''}
 
+          ${showCalendar ? `
           <div class="card">
             <div class="card-head">
               <div class="card-title">${tr('blogCalendarTitle')}</div>
@@ -4617,6 +4653,7 @@
               })()}
             </div>
           </div>
+          ` : ''}
         `;
       }
 
@@ -5821,6 +5858,51 @@
         });
       }
 
+      function openPublishedBlogModal() {
+        const isEn = getLang() === 'en';
+        const allPlatforms = ['TikTok', 'Instagram', 'Telegram', 'YouTube'];
+        const sel = (state.ui && Array.isArray(state.ui.blogPlatforms)) ? state.ui.blogPlatforms : allPlatforms;
+        const list = (state.blogPosts || [])
+          .filter(p => (p.status === 'Опубликовано' || p.status === 'Published') && sel.includes(p.platform))
+          .slice()
+          .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+        openModal(`
+          <div class="modal-head">
+            <div class="card-title">📋 ${isEn ? 'Published posts' : 'Опубликованные'} (${list.length})</div>
+            <button class="icon-btn" data-close-modal>✕</button>
+          </div>
+          <div style="max-height:360px;overflow-y:auto;">
+            ${list.length ? list.map(p => `
+              <div class="setting-row" style="align-items:flex-start;gap:10px;">
+                <div style="min-width:0;flex:1;">
+                  <div style="font-weight:800;font-size:14px;color:var(--primary);line-height:1.35;">${esc(p.title)}</div>
+                  <div style="font-size:12px;color:var(--text-muted);margin-top:3px;">
+                    ${esc(p.platform)} · ${esc(p.format)}${p.date ? ' · ' + esc(p.date) : ''}
+                  </div>
+                </div>
+                <div style="display:flex;gap:4px;flex-shrink:0;">
+                  <button class="mini-action" data-pub-edit="${p.id}" title="${isEn ? 'Edit' : 'Изменить'}">✎</button>
+                  <button class="mini-action del" data-pub-del="${p.id}" title="${isEn ? 'Delete' : 'Удалить'}">✕</button>
+                </div>
+              </div>
+            `).join('') : `<div class="empty-note">${isEn ? 'No published posts yet. Check off a post in the plan to move it here.' : 'Пока нет опубликованных публикаций. Отметьте галочку в плане, и запись попадёт сюда.'}</div>`}
+          </div>
+        `, (box) => {
+          box.querySelectorAll('[data-pub-edit]').forEach(btn => {
+            btn.addEventListener('click', () => openBlogPostModal(btn.dataset.pubEdit));
+          });
+          box.querySelectorAll('[data-pub-del]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              state.blogPosts = state.blogPosts.filter(x => x.id !== btn.dataset.pubDel);
+              saveState();
+              openPublishedBlogModal();
+              render();
+            });
+          });
+        });
+      }
+
       function openIdeaModal(id = null) {
         const isEn = getLang() === 'en';
         const existing = id ? state.ideas.find(i => i.id === id) : null;
@@ -6206,6 +6288,32 @@
             } else {
               state.ui.blogPlatforms = [...state.ui.blogPlatforms, pl];
             }
+            saveState();
+            render();
+          });
+        });
+        bind('btnToggleBlogPlan', 'click', () => {
+          state.ui.blogShowPlan = !(state.ui.blogShowPlan !== false);
+          saveState();
+          render();
+        });
+        bind('btnToggleBlogIdeas', 'click', () => {
+          state.ui.blogShowIdeas = !(state.ui.blogShowIdeas !== false);
+          saveState();
+          render();
+        });
+        bind('btnToggleBlogCalendar', 'click', () => {
+          state.ui.blogShowCalendar = !(state.ui.blogShowCalendar !== false);
+          saveState();
+          render();
+        });
+        bind('btnShowPublishedPosts', 'click', openPublishedBlogModal);
+        document.querySelectorAll('[data-publish-post]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const p = state.blogPosts.find(x => x.id === btn.dataset.publishPost);
+            if (!p) return;
+            p.status = getLang() === 'en' ? 'Published' : 'Опубликовано';
+            awardStar(1, getLang() === 'en' ? 'Published! +1 ★' : 'Опубликовано! +1 ★');
             saveState();
             render();
           });
