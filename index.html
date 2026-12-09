@@ -1501,29 +1501,42 @@
       padding: 4px 10px;
     }
 
-    /* Home Grid with mobile reordering so Manifestation Board is right before Day End */
+    /* Home Masonry Columns (zero vertical gaps on tablet/desktop; custom order on phone) */
     .home-layout-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
 
-    @media (min-width: 960px) {
-      .home-layout-grid {
-        grid-template-columns: 1.05fr 0.95fr;
-        grid-auto-flow: dense;
-        align-items: start;
-      }
-      .home-block-left { grid-column: 1; }
-      .home-block-right { grid-column: 2; }
+    .home-col {
+      display: contents;
     }
 
-    @media (max-width: 959px) {
+    .home-layout-grid .card {
+      margin-bottom: 0;
+    }
+
+    @media (max-width: 767px) {
       .home-block-start { order: 1; }
       .home-block-plan { order: 2; }
       .home-block-habits { order: 3; }
       .home-block-manifest { order: 4; }
       .home-block-dayend { order: 5; }
+    }
+
+    @media (min-width: 768px) {
+      .home-layout-grid {
+        display: grid;
+        grid-template-columns: 1.02fr 0.98fr;
+        gap: 18px;
+        align-items: start;
+      }
+      .home-col {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        min-width: 0;
+      }
     }
 
     .weekday-chips {
@@ -3999,6 +4012,7 @@
           </section>
 
           <div class="home-layout-grid">
+            <div class="home-col home-col-left">
             <!-- Старт дня -->
             <div class="card home-block-left home-block-start">
               <div class="card-head">
@@ -4023,6 +4037,45 @@
               </div>
             </div>
 
+            <!-- Доска проявлений (на мобильном: предпоследняя, перед Итогом дня!) -->
+            <div class="card home-block-left home-block-manifest">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">${tr('manifestTitle')}</div>
+                  <div class="card-sub">${tr('manifestSub')}</div>
+                </div>
+                <button class="btn btn-lilac btn-sm" id="btnAddManifest">${tr('btnAddManifest')}</button>
+              </div>
+              <div class="manifest-grid">
+                ${state.manifestations.map(m => `
+                  <div class="manifest-card ${m.manifested ? 'manifested' : ''}">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                      <span class="manifest-state">${esc(m.status)}</span>
+                      <div style="display:flex;gap:4px;">
+                        <button class="mini-action" data-toggle-man="${m.id}"> ${m.manifested ? '✓' : '○'}</button>
+                        <button class="mini-action" data-edit-man="${m.id}">✎</button>
+                        <button class="mini-action del" data-del-man="${m.id}">✕</button>
+                      </div>
+                    </div>
+                    <div style="font-weight:800;font-size:14.5px;color:var(--primary);">${esc(m.title)}</div>
+                    ${m.feeling ? `<div style="font-size:12.5px;color:var(--text-muted);">${esc(m.feeling)}</div>` : ''}
+                    ${!m.manifested ? `
+                      <div style="margin-top:auto;padding-top:6px;">
+                        <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--text-muted);">
+                          <span>${tr('energyFlow')}</span><span>${m.energy || 0}/${m.targetEnergy || 10} ★</span>
+                        </div>
+                        <div class="progress-track" style="height:6px;margin-top:4px;">
+                          <div class="progress-fill" style="width:${Math.min(100, Math.round(((m.energy || 0) / (m.targetEnergy || 10)) * 100))}%"></div>
+                        </div>
+                      </div>
+                    ` : ''}
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            </div>
+            <div class="home-col home-col-right">
             <!-- План на сегодня (задачи + тренировки + блог) -->
             <div class="card home-block-left home-block-plan">
               <div class="card-head">
@@ -4106,43 +4159,6 @@
               }).join('')}
             </div>
 
-            <!-- Доска проявлений (на мобильном: предпоследняя, перед Итогом дня!) -->
-            <div class="card home-block-left home-block-manifest">
-              <div class="card-head">
-                <div>
-                  <div class="card-title">${tr('manifestTitle')}</div>
-                  <div class="card-sub">${tr('manifestSub')}</div>
-                </div>
-                <button class="btn btn-lilac btn-sm" id="btnAddManifest">${tr('btnAddManifest')}</button>
-              </div>
-              <div class="manifest-grid">
-                ${state.manifestations.map(m => `
-                  <div class="manifest-card ${m.manifested ? 'manifested' : ''}">
-                    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-                      <span class="manifest-state">${esc(m.status)}</span>
-                      <div style="display:flex;gap:4px;">
-                        <button class="mini-action" data-toggle-man="${m.id}"> ${m.manifested ? '✓' : '○'}</button>
-                        <button class="mini-action" data-edit-man="${m.id}">✎</button>
-                        <button class="mini-action del" data-del-man="${m.id}">✕</button>
-                      </div>
-                    </div>
-                    <div style="font-weight:800;font-size:14.5px;color:var(--primary);">${esc(m.title)}</div>
-                    ${m.feeling ? `<div style="font-size:12.5px;color:var(--text-muted);">${esc(m.feeling)}</div>` : ''}
-                    ${!m.manifested ? `
-                      <div style="margin-top:auto;padding-top:6px;">
-                        <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--text-muted);">
-                          <span>${tr('energyFlow')}</span><span>${m.energy || 0}/${m.targetEnergy || 10} ★</span>
-                        </div>
-                        <div class="progress-track" style="height:6px;margin-top:4px;">
-                          <div class="progress-fill" style="width:${Math.min(100, Math.round(((m.energy || 0) / (m.targetEnergy || 10)) * 100))}%"></div>
-                        </div>
-                      </div>
-                    ` : ''}
-                  </div>
-                `).join('')}
-              </div>
-            </div>
-
             <!-- Итог дня (на мобильном: последний!) -->
             <div class="card home-block-right home-block-dayend">
               <div class="card-head">
@@ -4154,6 +4170,7 @@
                 <textarea id="dayEndWell" placeholder="${tr('wentWellPlaceholder')}">${esc(state.dayEnd.wentWell)}</textarea>
               </div>
               <button class="btn" style="width:100%;" id="btnCloseDay">${state.dayEnd.closed ? tr('btnCloseDayAgain') : tr('btnCloseDay')}</button>
+            </div>
             </div>
           </div>
         `;
