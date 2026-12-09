@@ -1123,16 +1123,17 @@
       z-index: 3;
       background: var(--surface);
       text-align: left;
-      min-width: 150px;
-      max-width: 210px;
-      padding: 6px 10px 6px 6px;
+      min-width: 105px;
+      max-width: 135px;
+      padding: 5px 8px 5px 4px;
       box-shadow: 4px 0 10px -4px rgba(31, 58, 18, 0.12);
     }
 
     @media (min-width: 768px) {
       .tracker-table th.habit-col,
       .tracker-table td.habit-name-col {
-        min-width: 180px;
+        min-width: 140px;
+        max-width: 175px;
       }
     }
 
@@ -1142,23 +1143,23 @@
 
     .tracker-table td.habit-name-col {
       font-weight: 700;
-      font-size: 13px;
+      font-size: 11px;
+      line-height: 1.25;
+    }
+
+    @media (min-width: 768px) {
+      .tracker-table td.habit-name-col {
+        font-size: 12px;
+      }
     }
 
     .tracker-table th.habit-end-col,
     .tracker-table td.habit-end-col {
-      position: -webkit-sticky;
-      position: sticky;
-      right: 0;
-      z-index: 3;
-      background: var(--surface);
       padding: 4px 6px 4px 10px;
-      box-shadow: -4px 0 10px -4px rgba(31, 58, 18, 0.12);
       white-space: nowrap;
     }
 
     .tracker-table th.habit-end-col {
-      z-index: 4;
       text-align: left;
     }
 
