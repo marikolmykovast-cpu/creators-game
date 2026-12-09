@@ -2009,6 +2009,7 @@
           <button class="lang-btn" id="btnLangEn" data-set-lang="en">EN</button>
         </div>
         <button class="btn btn-soft btn-sm" id="btnCloudSync" title="Облако" style="padding:7px 10px;font-size:12px;white-space:nowrap;">☁</button>
+        <button class="btn btn-soft btn-sm" id="btnTopAuth" style="padding:7px 10px;font-size:12px;white-space:nowrap;">Войти</button>
         <button class="icon-btn" id="btnSettings" title="Настройки">⚙</button>
         <button class="icon-btn primary" id="btnQuickAdd" title="Добавить">+</button>
       </div>
@@ -2224,7 +2225,7 @@
           projUndatedStat: 'без даты',
           projDatedTitle: '◷ Задачи с датой и временем',
           btnAddDatedTask: '+ Задача с датой',
-          projUndatedTitle: '∞ Задачи без привязки ко времени (бэклог)',
+          projUndatedTitle: '∞ Задачи без даты',
           btnAddUndatedTask: '+ Задача без даты',
           projFocusTitle: '✦ Статус / фокус проекта',
           projFocusPlaceholder: 'Текущий фокус и ближайший шаг по проекту...',
@@ -2407,7 +2408,7 @@
           projUndatedStat: 'backlog',
           projDatedTitle: '◷ Scheduled Tasks',
           btnAddDatedTask: '+ Dated Task',
-          projUndatedTitle: '∞ Unscheduled Tasks (Backlog)',
+          projUndatedTitle: '∞ Unscheduled Tasks',
           btnAddUndatedTask: '+ Backlog Task',
           projFocusTitle: '✦ Project Focus / Status',
           projFocusPlaceholder: 'Current focus and next step...',
@@ -4264,10 +4265,25 @@
               done: !!(w.doneWeekStart === curWeekStart && w.doneDays && w.doneDays[wkKey])
             }));
         };
+        const activeBlogPlats = (state.ui && Array.isArray(state.ui.blogPlatforms)) ? state.ui.blogPlatforms : ['TikTok', 'Instagram', 'Telegram', 'YouTube'];
+        const getBlogPostsForDay = (iso) => {
+          return (state.blogPosts || [])
+            .filter(p => p.date === iso && activeBlogPlats.includes(p.platform))
+            .map(p => ({
+              id: p.id,
+              kind: 'blog',
+              title: p.title,
+              platform: p.platform,
+              format: p.format,
+              time: '',
+              done: p.status === 'Опубликовано' || p.status === 'Published'
+            }));
+        };
         const weekTasks = state.tasks.filter(x => (!x.inToCreate || x.createdInWeekDay || (x.date && x.time)) && days.some(d => d.iso === x.date));
         const weekWorkoutsAll = days.flatMap(d => getWorkoutsForDay(d.iso));
-        const weekTotalCount = weekTasks.length + weekWorkoutsAll.length;
-        const weekDone = weekTasks.filter(x => x.done).length + weekWorkoutsAll.filter(w => w.done).length;
+        const weekBlogAll = days.flatMap(d => getBlogPostsForDay(d.iso));
+        const weekTotalCount = weekTasks.length + weekWorkoutsAll.length + weekBlogAll.length;
+        const weekDone = weekTasks.filter(x => x.done).length + weekWorkoutsAll.filter(w => w.done).length + weekBlogAll.filter(b => b.done).length;
         const overdueTasks = state.tasks.filter(x => x.date && x.date < t && !x.done && (!x.inToCreate || x.time));
 
         return `
@@ -4335,7 +4351,8 @@
             ${days.map(d => {
               const list = state.tasks.filter(x => x.date === d.iso && (!x.inToCreate || x.createdInWeekDay || (x.date && x.time))).map(task => ({ kind: 'task', time: task.time || '', task }));
               const dayWorkouts = getWorkoutsForDay(d.iso);
-              const combined = [...list, ...dayWorkouts].sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
+              const dayBlogPosts = getBlogPostsForDay(d.iso);
+              const combined = [...list, ...dayWorkouts, ...dayBlogPosts].sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
               return `
                 <div class="day-card ${d.isToday ? 'today' : ''}">
                   <div class="card-head" style="margin-bottom:10px;">
@@ -4358,6 +4375,22 @@
                               <div class="task-meta">
                                 ${item.time ? `<span class="pill">${esc(item.time)}</span>` : ''}
                                 <span class="pill lime">${tr('tagHealth')}</span>
+                              </div>
+                            </div>
+                          </div>
+                        `;
+                      }
+                      if (item.kind === 'blog') {
+                        return `
+                          <div class="task-row ${item.done ? 'done' : ''}">
+                            <button class="check-btn ${item.done ? 'checked' : ''}" data-toggle-today-blog="${item.id}">${item.done ? '✓' : ''}</button>
+                            <div class="task-body">
+                              <div class="task-title">${esc(item.title)}</div>
+                            </div>
+                            <div class="task-footer">
+                              <div class="task-meta">
+                                <span class="pill lilac">${tr('tagBlog')} · ${esc(item.platform)}</span>
+                                <span class="pill">${esc(item.format)}</span>
                               </div>
                             </div>
                           </div>
@@ -4960,6 +4993,7 @@
               </button>
             `).join('')}
             <button class="btn btn-sm" id="btnAddProject">${tr('btnNewProject')}</button>
+            <button class="btn btn-lilac btn-sm" id="btnAddProjAnyTask">${tr('btnAddTask')}</button>
           </div>
 
           <div class="toggle-pill-bar">
@@ -4975,7 +5009,6 @@
               <div class="card proj-card-dated">
                 <div class="card-head">
                   <div class="card-title">${tr('projDatedTitle')}</div>
-                  <button class="btn btn-sm" id="btnAddProjDatedTask">${tr('btnAddDatedTask')}</button>
                 </div>
                 <div class="task-list">
                   ${datedTasks.length ? datedTasks.map(task => `
@@ -5002,7 +5035,6 @@
               <div class="card proj-card-backlog">
                 <div class="card-head">
                   <div class="card-title">${tr('projUndatedTitle')}</div>
-                  <button class="btn btn-soft btn-sm" id="btnAddProjUndatedTask">${tr('btnAddUndatedTask')}</button>
                 </div>
                 <div class="task-list">
                   ${undatedTasks.length ? undatedTasks.map(task => renderTaskRow(task, false)).join('') : `<div class="empty-note">${tr('noTasks')}</div>`}
@@ -5545,7 +5577,7 @@
                 <option value="morning" ${data.slot === 'morning' ? 'selected' : ''}>${tr('slotMorning')}</option>
                 <option value="day" ${data.slot === 'day' ? 'selected' : ''}>${tr('slotDay')}</option>
                 <option value="evening" ${data.slot === 'evening' ? 'selected' : ''}>${tr('slotEvening')}</option>
-                <option value="unscheduled" ${data.slot === 'unscheduled' ? 'selected' : ''}>${isEn ? 'Backlog' : 'Бэклог'}</option>
+                <option value="unscheduled" ${data.slot === 'unscheduled' ? 'selected' : ''}>${isEn ? 'No date' : 'Без даты'}</option>
               </select>
             </div>
             <div class="field">
@@ -6608,8 +6640,7 @@
           saveState();
           render();
         });
-        bind('btnAddProjDatedTask', 'click', () => openTaskModal(null, { projectId: state.activeProjectId, date: todayISO(), slot: 'day' }));
-        bind('btnAddProjUndatedTask', 'click', () => openTaskModal(null, { projectId: state.activeProjectId, date: '', slot: 'unscheduled' }));
+        bind('btnAddProjAnyTask', 'click', () => openTaskModal(null, { projectId: state.activeProjectId, date: '', slot: 'day' }));
         bind('projStatusInput', 'input', (e) => {
           const p = state.projects.find(x => x.id === state.activeProjectId);
           if (p) { p.status = e.target.value; saveState(); }
@@ -6632,6 +6663,33 @@
       document.getElementById('btnSettings').addEventListener('click', openSettingsModal);
       document.getElementById('btnQuickAdd').addEventListener('click', () => openTaskModal(null, { date: todayISO(), slot: 'day' }));
       document.getElementById('btnCloudSync').addEventListener('click', () => pullFromCloud(true));
+      document.getElementById('btnTopAuth').addEventListener('click', () => {
+        const isEn = getLang() === 'en';
+        if (authSession && authSession.user) {
+          const email = authSession.user.email || '';
+          openModal(`
+            <div class="modal-head">
+              <div class="card-title">${isEn ? 'Log out?' : 'Выйти из аккаунта?'}</div>
+              <button class="icon-btn" data-close-modal>✕</button>
+            </div>
+            ${email ? `<p style="font-size:13.5px;color:var(--text-muted);margin-bottom:14px;">${esc(email)}</p>` : ''}
+            <div class="row-gap" style="justify-content:flex-end;">
+              <button class="btn btn-soft" data-close-modal>${tr('cancelBtn')}</button>
+              <button class="btn" id="mConfirmTopLogout">${isEn ? 'Yes, log out' : 'Да, выйти'}</button>
+            </div>
+          `, (box) => {
+            box.querySelector('#mConfirmTopLogout').addEventListener('click', () => {
+              saveStoredSession(null);
+              localGuestMode = false;
+              closeModal();
+              render();
+            });
+          });
+        } else {
+          localGuestMode = false;
+          render();
+        }
+      });
 
       document.getElementById('btnExport').addEventListener('click', () => {
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
@@ -6711,8 +6769,30 @@
         }
       });
 
+      function updateTopAuthButton() {
+        const btn = document.getElementById('btnTopAuth');
+        if (!btn) return;
+        const isEn = getLang() === 'en';
+        if (shouldShowAuthScreen()) {
+          btn.style.display = 'none';
+          return;
+        }
+        if (authSession && authSession.user) {
+          btn.style.display = 'inline-flex';
+          btn.textContent = isEn ? 'Log out' : 'Выйти';
+          btn.title = authSession.user.email || '';
+        } else if (isCloudConfigured()) {
+          btn.style.display = 'inline-flex';
+          btn.textContent = isEn ? 'Sign in' : 'Войти';
+          btn.title = isEn ? 'Sign in to sync across devices' : 'Войти для синхронизации';
+        } else {
+          btn.style.display = 'none';
+        }
+      }
+
       function render() {
         renderNav();
+        updateTopAuthButton();
         const app = document.getElementById('app');
         if (shouldShowAuthScreen()) {
           app.innerHTML = renderAuthScreen();
