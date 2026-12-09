@@ -7188,10 +7188,14 @@
         }
       }
 
+      let lastHabitTrackerScrollLeft = 0;
+
       function render() {
         renderNav();
         updateTopAuthButton();
         const app = document.getElementById('app');
+        const prevTrackerScroll = app.querySelector('.tracker-scroll');
+        if (prevTrackerScroll) lastHabitTrackerScrollLeft = prevTrackerScroll.scrollLeft;
         if (shouldShowAuthScreen()) {
           app.innerHTML = renderAuthScreen();
           bindAuthEvents();
@@ -7207,6 +7211,15 @@
         else if (t === 'projects') app.innerHTML = renderProjects();
         else app.innerHTML = renderHome();
         bindAppEvents();
+        const nextTrackerScroll = app.querySelector('.tracker-scroll');
+        if (nextTrackerScroll) {
+          if (lastHabitTrackerScrollLeft > 0) {
+            nextTrackerScroll.scrollLeft = lastHabitTrackerScrollLeft;
+          }
+          nextTrackerScroll.addEventListener('scroll', () => {
+            lastHabitTrackerScrollLeft = nextTrackerScroll.scrollLeft;
+          }, { passive: true });
+        }
       }
 
       async function init() {
