@@ -380,6 +380,22 @@
       padding: 10px 16px;
       min-width: 108px;
     }
+    .stat-pill.stat-pill-inline {
+      display: inline-flex;
+      flex-direction: row;
+      align-items: baseline;
+      gap: 7px;
+      width: auto;
+      min-width: 0 !important;
+      flex: 0 0 auto !important;
+      white-space: nowrap;
+      padding: 10px 16px !important;
+    }
+    .stat-pill.stat-pill-inline .stat-lbl {
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 0;
+    }
 
     .stat-val {
       font-size: 22px;
@@ -559,6 +575,12 @@
     .pill.dark {
       background: var(--primary);
       color: #FFFFFF;
+    }
+
+    .pill.danger {
+      background: #FDEAEA;
+      color: var(--danger);
+      border: 1px solid rgba(181, 68, 68, 0.25);
     }
 
     /* Start of Day Question & Quote */
@@ -749,21 +771,42 @@
     .task-footer {
       width: 100%;
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
       padding-top: 4px;
       border-top: 1px solid rgba(31, 58, 18, 0.05);
+      min-width: 0;
     }
 
     .task-meta {
       display: flex;
       align-items: center;
-      gap: 5px;
-      flex-wrap: wrap;
+      gap: 4px;
+      flex-wrap: nowrap;
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
       font-size: 11.5px;
       color: var(--text-muted);
+    }
+    .task-meta::-webkit-scrollbar {
+      display: none;
+    }
+    .task-meta .pill {
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    @media (max-width: 639px) {
+      .task-meta .pill {
+        padding: 3px 8px;
+        font-size: 10.5px;
+      }
+      .task-actions .mini-action {
+        padding: 3px 6px;
+      }
     }
 
     .task-actions {
@@ -1921,20 +1964,44 @@
       flex: 0 0 auto;
       min-width: 0;
     }
+    .topbar-action-btns {
+      display: contents;
+    }
     @media (max-width: 767px) {
       .topbar-inner {
         padding: 10px 14px;
+        gap: 8px 10px;
+      }
+      .brand {
+        order: 1;
+        flex: 0 1 auto;
+        max-width: 44%;
+        min-width: 0;
+      }
+      .brand span:last-child {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
       .topbar-actions {
-        flex: 1 1 100% !important;
-        margin-left: 0 !important;
-        justify-content: space-between !important;
+        display: contents !important;
       }
       .search-wrap {
-        flex: 1 1 auto !important;
+        order: 2;
+        flex: 1 1 120px !important;
         width: auto !important;
         max-width: none !important;
         min-width: 110px !important;
+      }
+      .topbar-action-btns {
+        order: 3;
+        flex: 1 1 100%;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        min-width: 0;
       }
     }
     @media (min-width: 768px) {
@@ -2114,14 +2181,16 @@
           <input type="text" class="search-input" id="globalSearch" placeholder="Поиск: задачи, идеи, слова..." autocomplete="off" />
           <div class="search-results" id="searchResults"></div>
         </div>
-        <div class="lang-switch" role="group" aria-label="Language">
-          <button class="lang-btn" id="btnLangRu" data-set-lang="ru">RU</button>
-          <button class="lang-btn" id="btnLangEn" data-set-lang="en">EN</button>
+        <div class="topbar-action-btns">
+          <div class="lang-switch" role="group" aria-label="Language">
+            <button class="lang-btn" id="btnLangRu" data-set-lang="ru">RU</button>
+            <button class="lang-btn" id="btnLangEn" data-set-lang="en">EN</button>
+          </div>
+          <button class="btn btn-soft btn-sm" id="btnCloudSync" title="Облако" style="padding:7px 10px;font-size:12px;white-space:nowrap;">☁</button>
+          <button class="btn btn-soft btn-sm" id="btnTopAuth" style="padding:7px 10px;font-size:12px;white-space:nowrap;">Войти</button>
+          <button class="icon-btn" id="btnSettings" title="Настройки">⚙</button>
+          <button class="icon-btn primary" id="btnQuickAdd" title="Добавить">+</button>
         </div>
-        <button class="btn btn-soft btn-sm" id="btnCloudSync" title="Облако" style="padding:7px 10px;font-size:12px;white-space:nowrap;">☁</button>
-        <button class="btn btn-soft btn-sm" id="btnTopAuth" style="padding:7px 10px;font-size:12px;white-space:nowrap;">Войти</button>
-        <button class="icon-btn" id="btnSettings" title="Настройки">⚙</button>
-        <button class="icon-btn primary" id="btnQuickAdd" title="Добавить">+</button>
       </div>
     </div>
   </header>
@@ -4344,9 +4413,14 @@
         `;
       }
 
+      function isTaskOverdue(task) {
+        return !!(task && task.date && !task.done && task.date < todayISO());
+      }
+
       function renderTaskRow(task, showTomorrowBtn = false) {
         const proj = state.projects.find(p => p.id === task.projectId);
         const tagText = proj ? (proj.shortTag || proj.name.split(' ')[0]) : '';
+        const overdue = isTaskOverdue(task);
         return `
           <div class="task-row ${task.done ? 'done' : ''}">
             <button class="check-btn ${task.done ? 'checked' : ''}" data-toggle-task="${task.id}">${task.done ? '✓' : ''}</button>
@@ -4355,6 +4429,7 @@
             </div>
             <div class="task-footer">
               <div class="task-meta">
+                ${overdue ? `<span class="pill danger">${esc(task.date)}</span>` : ''}
                 ${task.time ? `<span class="pill">${esc(task.time)}</span>` : ''}
                 ${proj ? `<span class="pill lilac">${esc(tagText)}</span>` : ''}
               </div>
@@ -4481,10 +4556,9 @@
                     </div>
                     <div class="task-footer">
                       <div class="task-meta">
-                        ${item.date ? `<span class="pill lime">${esc(item.date)}</span>` : `<span class="pill">${tr('noDate')}</span>`}
+                        ${item.date ? `<span class="pill ${isTaskOverdue(item) ? 'danger' : 'lime'}">${esc(item.date)}</span>` : `<span class="pill">${tr('noDate')}</span>`}
                         ${item.time ? `<span class="pill">${esc(item.time)}</span>` : ''}
                         ${proj ? `<span class="pill lilac">${esc(tagText)}</span>` : ''}
-                        ${item.date && item.time ? `<span class="pill dark">${tr('inWeekPlan')}</span>` : ''}
                       </div>
                       <div class="task-actions">
                         <button class="mini-action" data-edit-task="${item.id}">✎</button>
@@ -4961,26 +5035,20 @@
                 <div class="task-list">
                   ${h.workouts.length ? h.workouts.map(w => {
                     const doneAll = isWorkoutDoneThisWeek(w);
-                    const daysTxt = formatWorkoutDaysLabel(w);
+                    const weekdaysTxt = Array.isArray(w.days) && w.days.length
+                      ? w.days.map(dk => shortNames[WEEKDAY_KEYS.indexOf(dk)]).filter(Boolean).join(', ')
+                      : '';
                     return `
                       <div class="task-row ${doneAll ? 'done' : ''}">
                         <button class="check-btn ${doneAll ? 'checked' : ''}" data-toggle-workout="${w.id}">${doneAll ? '✓' : ''}</button>
                         <div class="task-body">
                           <div class="task-title">${esc(w.title)}</div>
-                          ${Array.isArray(w.days) && w.days.length > 1 ? `
-                            <div class="weekday-chips" style="margin-top:6px;">
-                              ${w.days.map(dk => {
-                                const idx = WEEKDAY_KEYS.indexOf(dk);
-                                const isDayDone = !!(w.doneWeekStart === curWeek && w.doneDays && w.doneDays[dk]);
-                                return `<button class="weekday-chip ${isDayDone ? 'active' : ''}" data-toggle-workout-day="${w.id}" data-day-key="${dk}">${shortNames[idx]} ${isDayDone ? '✓' : ''}</button>`;
-                              }).join('')}
-                            </div>
-                          ` : ''}
                         </div>
                         <div class="task-footer">
                           <div class="task-meta">
-                            ${daysTxt ? `<span class="pill lime">${esc(daysTxt)}</span>` : ''}
-                            ${w.time ? `<span class="pill">${esc(w.time)}</span>` : ''}
+                            ${weekdaysTxt ? `<span class="pill lime">${esc(weekdaysTxt)}</span>` : ''}
+                            ${w.date ? `<span class="pill lilac">${esc(w.date)}</span>` : ''}
+                            ${w.time ? `<span class="pill lilac">${esc(w.time)}</span>` : ''}
                           </div>
                           <div class="task-actions">
                             <button class="mini-action" data-edit-workout="${w.id}">✎</button>
@@ -5119,18 +5187,10 @@
               <h1 class="hero-title">${esc(currentProj.name)}</h1>
               <p class="hero-sub">${esc(currentProj.tagline)}</p>
             </div>
-            <div class="hero-stats">
-              <div class="stat-pill">
-                <div class="stat-val">${doneCount}/${allProjTasks.length}</div>
-                <div class="stat-lbl">${tr('projTasksStat')}</div>
-              </div>
-              <div class="stat-pill">
-                <div class="stat-val">${datedTasks.length}</div>
-                <div class="stat-lbl">${tr('projDatedStat')}</div>
-              </div>
-              <div class="stat-pill">
-                <div class="stat-val">${undatedTasks.length}</div>
-                <div class="stat-lbl">${tr('projUndatedStat')}</div>
+            <div class="hero-stats" style="width:auto;">
+              <div class="stat-pill stat-pill-inline">
+                <span class="stat-val">${doneCount} ${getLang() === 'en' ? 'of' : 'из'} ${allProjTasks.length}</span>
+                <span class="stat-lbl">${tr('projTasksStat')}</span>
               </div>
             </div>
           </section>
@@ -5168,7 +5228,7 @@
                       </div>
                       <div class="task-footer">
                         <div class="task-meta">
-                          <span class="pill lime">${esc(task.date)}</span>
+                          <span class="pill ${isTaskOverdue(task) ? 'danger' : 'lime'}">${esc(task.date)}</span>
                           ${task.time ? `<span class="pill">${esc(task.time)}</span>` : ''}
                         </div>
                         <div class="task-actions">
