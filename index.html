@@ -1914,9 +1914,41 @@
     }
     .creator-all-buttons-row::-webkit-scrollbar,
     .creator-links-row::-webkit-scrollbar { display: none; }
-    @media (max-width: 520px) {
+    .creator-pills-group,
+    .creator-socials-group {
+      display: contents;
+    }
+    @media (max-width: 767px) {
+      .creator-hide-mobile {
+        display: none !important;
+      }
       .creator-all-buttons-row {
-        justify-content: flex-start;
+        flex-direction: column;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        overflow-x: visible;
+      }
+      .creator-pills-group {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        width: 100%;
+        max-width: 100%;
+      }
+      .creator-pills-group .creator-pill-link {
+        padding: 5px 8px !important;
+        font-size: 10.5px !important;
+      }
+      .creator-socials-group {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
       }
     }
 
@@ -5083,27 +5115,31 @@
             <div class="creator-right-panel">
               <div class="creator-panel-title">✦ ${tr('authorSpaceTitle')}</div>
               <div class="creator-all-buttons-row">
-                <a class="creator-pill-link" href="${AUTHOR_LINKS.donate}" target="_blank" rel="noopener noreferrer">
-                  <span>💛</span><span>${tr('btnDonate')}</span>
-                </a>
-                <a class="creator-pill-link lilac-pill" href="${AUTHOR_LINKS.space}" target="_blank" rel="noopener noreferrer">
-                  <span>✦</span><span>${tr('btnEnterSpace')}</span>
-                </a>
-                <a class="creator-pill-link" href="${AUTHOR_LINKS.book}" target="_blank" rel="noopener noreferrer">
-                  <span>📖</span><span>${tr('btnBuyBook')}</span>
-                </a>
-                <a class="social-icon-btn social-icon-only" href="${AUTHOR_LINKS.instagram}" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>
-                </a>
-                <a class="social-icon-btn social-icon-only" href="${AUTHOR_LINKS.telegram}" target="_blank" rel="noopener noreferrer" title="Telegram" aria-label="Telegram">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"/><path d="M22 2L15 22L11 13L2 9L22 2Z"/></svg>
-                </a>
-                <a class="social-icon-btn social-icon-only" href="${AUTHOR_LINKS.youtube}" target="_blank" rel="noopener noreferrer" title="YouTube" aria-label="YouTube">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="4"/><polygon points="10,9 16,12 10,15" fill="currentColor"/></svg>
-                </a>
-                <a class="social-icon-btn social-icon-only" href="${AUTHOR_LINKS.tiktok}" target="_blank" rel="noopener noreferrer" title="TikTok" aria-label="TikTok">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>
-                </a>
+                <div class="creator-pills-group">
+                  <a class="creator-pill-link" href="${AUTHOR_LINKS.donate}" target="_blank" rel="noopener noreferrer">
+                    <span>💛</span><span>${tr('btnDonate')}</span>
+                  </a>
+                  <a class="creator-pill-link lilac-pill" href="${AUTHOR_LINKS.space}" target="_blank" rel="noopener noreferrer">
+                    <span class="creator-hide-mobile">✦ </span><span class="creator-hide-mobile">«</span><span>${tr('btnEnterSpace').replace(/[«»]/g, '')}</span><span class="creator-hide-mobile">»</span>
+                  </a>
+                  <a class="creator-pill-link" href="${AUTHOR_LINKS.book}" target="_blank" rel="noopener noreferrer">
+                    <span class="creator-hide-mobile">📖</span><span>${tr('btnBuyBook')}</span>
+                  </a>
+                </div>
+                <div class="creator-socials-group">
+                  <a class="social-icon-btn social-icon-only" href="${AUTHOR_LINKS.instagram}" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>
+                  </a>
+                  <a class="social-icon-btn social-icon-only" href="${AUTHOR_LINKS.telegram}" target="_blank" rel="noopener noreferrer" title="Telegram" aria-label="Telegram">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"/><path d="M22 2L15 22L11 13L2 9L22 2Z"/></svg>
+                  </a>
+                  <a class="social-icon-btn social-icon-only" href="${AUTHOR_LINKS.youtube}" target="_blank" rel="noopener noreferrer" title="YouTube" aria-label="YouTube">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="4"/><polygon points="10,9 16,12 10,15" fill="currentColor"/></svg>
+                  </a>
+                  <a class="social-icon-btn social-icon-only" href="${AUTHOR_LINKS.tiktok}" target="_blank" rel="noopener noreferrer" title="TikTok" aria-label="TikTok">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>
+                  </a>
+                </div>
               </div>
             </div>
           </section>
