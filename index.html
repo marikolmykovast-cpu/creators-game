@@ -2380,9 +2380,9 @@
           healthTitle: 'Здоровье и ритм тела',
           healthSub: 'Бессрочные тренировки по расписанию и бережная синхронизация с фазой цикла.',
           cycleStatLabel: 'день цикла',
-          workoutsStatLabel: 'тренировки',
+          workoutsStatLabel: 'тренировки и практики',
           toggleCycleBlock: '☾ Цикл и подсказки тела',
-          toggleWorkoutsBlock: '❖ Тренировки на неделю',
+          toggleWorkoutsBlock: '❖ Тренировки и практики',
           healthAllHidden: 'Оба блока скрыты. Включите нужный блок кнопками выше.',
           cycleTitle: '☾ Цикл и подсказки тела',
           untilNext: 'до следующего:',
@@ -2392,10 +2392,10 @@
           cycleStartLabel: 'Дата начала последнего цикла',
           cycleLenLabel: 'Длина цикла (дней)',
           symptomsLabel: 'Симптомы и ощущения сегодня:',
-          workoutsTitle: '❖ Тренировки на неделю',
+          workoutsTitle: '❖ Тренировки и практики на неделю',
           workoutsSub: 'Добавляются бессрочно — галочки сбрасываются каждую новую неделю.',
-          btnAddWorkout: '+ Тренировка',
-          noWorkouts: 'Добавьте первую тренировку с расписанием по дням недели',
+          btnAddWorkout: '+ Тренировка / практика',
+          noWorkouts: 'Добавьте первую тренировку или практику с расписанием по дням недели',
           projectsKicker: 'проекты и реализация',
           projectsEmptyTitle: 'Мои проекты',
           projectsEmptySub: 'Создайте свой первый проект — у него сразу появятся задачи с датой, бэклог, фокус и заметки.',
@@ -2563,9 +2563,9 @@
           healthTitle: 'Health & Body Rhythm',
           healthSub: 'Recurring weekly workouts and gentle cycle-phase alignment.',
           cycleStatLabel: 'cycle day',
-          workoutsStatLabel: 'workouts',
+          workoutsStatLabel: 'workouts & practices',
           toggleCycleBlock: '☾ Cycle & Body Tips',
-          toggleWorkoutsBlock: '❖ Weekly Workouts',
+          toggleWorkoutsBlock: '❖ Workouts & Practices',
           healthAllHidden: 'Both blocks are hidden. Enable the ones you need above.',
           cycleTitle: '☾ Cycle & Body Tips',
           untilNext: 'until next:',
@@ -2575,10 +2575,10 @@
           cycleStartLabel: 'Last cycle start date',
           cycleLenLabel: 'Cycle length (days)',
           symptomsLabel: 'Symptoms & sensations today:',
-          workoutsTitle: '❖ Weekly Workouts',
-          workoutsSub: 'Workouts repeat indefinitely — checkmarks reset every new week.',
-          btnAddWorkout: '+ Workout',
-          noWorkouts: 'Add your first recurring workout with weekdays',
+          workoutsTitle: '❖ Weekly Workouts & Practices',
+          workoutsSub: 'Repeat indefinitely — checkmarks reset every new week.',
+          btnAddWorkout: '+ Workout / Practice',
+          noWorkouts: 'Add your first recurring workout or practice with weekdays',
           projectsKicker: 'projects & creation',
           projectsEmptyTitle: 'My Projects',
           projectsEmptySub: 'Create your first project — it comes with dated tasks, backlog, focus, and notes.',
@@ -5920,12 +5920,12 @@
 
         openModal(`
           <div class="modal-head">
-            <div class="card-title">${existing ? (isEn ? 'Edit workout' : 'Редактировать тренировку') : tr('btnAddWorkout')}</div>
+            <div class="card-title">${existing ? (isEn ? 'Edit workout / practice' : 'Редактировать тренировку / практику') : tr('btnAddWorkout')}</div>
             <button class="icon-btn" data-close-modal>✕</button>
           </div>
           <div class="field">
-            <label>${isEn ? 'Workout name' : 'Название тренировки'}</label>
-            <input type="text" id="mWkTitle" value="${esc(existing ? existing.title : '')}" placeholder="${isEn ? 'Pilates / Yoga / Run' : 'Пилатес / Йога / Пробежка'}" />
+            <label>${isEn ? 'Workout or practice name' : 'Название тренировки или практики'}</label>
+            <input type="text" id="mWkTitle" value="${esc(existing ? existing.title : '')}" placeholder="${isEn ? 'Yoga / Breathwork / Meditation' : 'Йога / Дыхание / Медитация'}" />
           </div>
           <div class="field">
             <label>${isEn ? 'Days of week (repeats every week)' : 'Дни недели (повторяется бессрочно)'}</label>
