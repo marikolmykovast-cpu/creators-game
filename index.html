@@ -1768,13 +1768,21 @@
         padding: 8px 10px !important;
       }
       .toggle-pill-bar {
-        flex-wrap: nowrap !important;
+        flex-wrap: wrap !important;
         gap: 6px !important;
       }
       .toggle-pill-bar .filter-toggle-btn {
-        flex: 1 1 0;
-        justify-content: center;
+        flex: 0 1 auto;
         white-space: nowrap;
+        font-size: 12px !important;
+        padding: 7px 11px !important;
+      }
+      .health-toggle-bar {
+        flex-wrap: nowrap !important;
+      }
+      .health-toggle-bar .filter-toggle-btn {
+        flex: 1 1 0 !important;
+        justify-content: center;
         font-size: 11.5px !important;
         padding: 7px 8px !important;
         min-width: 0;
@@ -1896,11 +1904,11 @@
         min-width: 110px !important;
       }
     }
-    @media (min-width: 768px) and (max-width: 1360px) {
+    @media (min-width: 768px) {
       .topbar-inner {
         flex-wrap: wrap !important;
-        gap: 6px 10px !important;
-        padding: 8px 16px !important;
+        gap: 6px 12px !important;
+        padding: 8px 18px !important;
       }
       .brand {
         order: 1;
@@ -1917,8 +1925,8 @@
       .search-wrap {
         flex: 0 1 240px !important;
         width: 240px !important;
-        min-width: 150px !important;
-        max-width: 260px !important;
+        min-width: 160px !important;
+        max-width: 280px !important;
       }
       .desktop-nav {
         order: 3;
@@ -1933,46 +1941,46 @@
         border-top: 1px solid rgba(31, 58, 18, 0.06);
       }
     }
-    @media (min-width: 1361px) {
-      .topbar-inner {
-        flex-wrap: nowrap !important;
-        gap: 12px !important;
-        padding: 10px 18px !important;
-      }
-      .brand {
-        order: 0;
-        flex-shrink: 0;
-      }
-      .desktop-nav {
-        order: 0;
-        flex: 1 1 auto !important;
-        width: auto !important;
-        min-width: 0 !important;
-        display: flex !important;
-        flex-wrap: nowrap !important;
-        overflow-x: auto !important;
-        gap: 3px !important;
-        padding-top: 0;
-        border-top: none;
-      }
-      .topbar-actions {
-        order: 0;
-        flex: 0 0 auto !important;
-        margin-left: auto !important;
-        min-width: 0 !important;
-        gap: 6px !important;
-      }
-      .search-wrap {
-        flex: 0 0 165px !important;
-        width: 165px !important;
-        min-width: 150px !important;
-      }
+
+
+    /* Projects Mobile Reordering (keep tablet/desktop 2-col unchanged) */
+    .projects-col {
+      min-width: 0;
     }
-    @media (min-width: 1400px) {
-      .search-wrap {
-        flex: 0 0 210px !important;
-        width: 210px !important;
+    @media (max-width: 899px) {
+      .projects-layout-grid {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 14px !important;
       }
+      .projects-col {
+        display: contents !important;
+      }
+      .projects-layout-grid .card {
+        margin-bottom: 0;
+      }
+      .proj-card-status { order: 1; }
+      .proj-card-dated { order: 2; }
+      .proj-card-backlog { order: 3; }
+      .proj-card-notes { order: 4; }
+    }
+
+    /* Diary compact mini tags & soft-lime action button */
+    .diary-tag-mini {
+      font-size: 9.5px !important;
+      padding: 2px 7px !important;
+      font-weight: 700 !important;
+      line-height: 1.3 !important;
+      letter-spacing: 0.01em;
+    }
+    .btn-soft-lime {
+      background: var(--lime-soft) !important;
+      color: var(--primary) !important;
+      border: 1px solid rgba(31, 58, 18, 0.18) !important;
+      box-shadow: none !important;
+    }
+    .btn-soft-lime:hover {
+      background: var(--lime) !important;
     }
 
   </style>
@@ -2232,7 +2240,7 @@
           btnSaveThought: 'Готово ✓',
           diaryTimelineTitle: '❦ Лента дневника',
           diaryEmpty: 'Здесь появятся ваши инсайты, итоги дня и проявленные цели.',
-          badgeInsight: 'Инсайт',
+          badgeInsight: 'Мысли и инсайты',
           badgeDayEnd: 'Итог дня',
           badgeManifested: 'Проявилось ✦',
           tagHealth: 'Здоровье',
@@ -2415,7 +2423,7 @@
           btnSaveThought: 'Done ✓',
           diaryTimelineTitle: '❦ Diary Feed',
           diaryEmpty: 'Your insights, daily recaps, and manifested goals will appear here.',
-          badgeInsight: 'Insight',
+          badgeInsight: 'Thoughts & insights',
           badgeDayEnd: 'Day Recap',
           badgeManifested: 'Manifested ✦',
           tagHealth: 'Health',
@@ -3163,6 +3171,7 @@
               projects: true,
               diary: true
             },
+            blogPlatforms: ['TikTok', 'Instagram', 'Telegram', 'YouTube'],
             healthShowCycle: true,
             healthShowWorkouts: true
           },
@@ -3260,6 +3269,7 @@
         s.profile = Object.assign({}, def.profile, (raw && raw.profile) || {});
         s.ui = Object.assign({}, def.ui, (raw && raw.ui) || {});
         s.ui.visibleTabs = Object.assign({}, def.ui.visibleTabs, (raw && raw.ui && raw.ui.visibleTabs) || {});
+        if (!Array.isArray(s.ui.blogPlatforms)) s.ui.blogPlatforms = def.ui.blogPlatforms.slice();
         s.game = Object.assign({}, def.game, (raw && raw.game) || {});
         if (!Array.isArray(s.game.closedBonusDates)) s.game.closedBonusDates = [];
         s.dayStart = Object.assign({}, def.dayStart, (raw && raw.dayStart) || {});
@@ -3890,8 +3900,9 @@
       function getTodayBlogPosts() {
         const t = todayISO();
         const publishedLabel = getLang() === 'en' ? 'Published' : 'Опубликовано';
+        const activePlats = (state.ui && Array.isArray(state.ui.blogPlatforms)) ? state.ui.blogPlatforms : ['TikTok', 'Instagram', 'Telegram', 'YouTube'];
         return (state.blogPosts || [])
-          .filter(p => p.date === t)
+          .filter(p => p.date === t && activePlats.includes(p.platform))
           .map(p => ({
             id: p.id,
             kind: 'blog',
@@ -4443,8 +4454,13 @@
       }
 
       function renderBlog() {
-        const platforms = ['Instagram', 'YouTube', 'Telegram', 'TikTok'];
-        const published = state.blogPosts.filter(p => p.status === 'Опубликовано' || p.status === 'Published').length;
+        const allPlatforms = ['TikTok', 'Instagram', 'Telegram', 'YouTube'];
+        const selectedPlatforms = (state.ui && Array.isArray(state.ui.blogPlatforms)) ? state.ui.blogPlatforms : allPlatforms;
+        const platforms = allPlatforms.filter(pl => selectedPlatforms.includes(pl));
+        const activePosts = state.blogPosts.filter(p => platforms.includes(p.platform));
+        const activeIdeas = state.ideas.filter(i => platforms.includes(i.platform));
+        const published = activePosts.filter(p => p.status === 'Опубликовано' || p.status === 'Published').length;
+        const isEn = getLang() === 'en';
 
         return `
           <section class="section-hero">
@@ -4455,7 +4471,7 @@
             </div>
             <div class="hero-stats">
               <div class="stat-pill">
-                <div class="stat-val">${state.blogPosts.length}</div>
+                <div class="stat-val">${activePosts.length}</div>
                 <div class="stat-lbl">${tr('inWeekStat')}</div>
               </div>
               <div class="stat-pill">
@@ -4463,20 +4479,34 @@
                 <div class="stat-lbl">${tr('publishedStat')}</div>
               </div>
               <div class="stat-pill">
-                <div class="stat-val">${state.ideas.length}</div>
+                <div class="stat-val">${activeIdeas.length}</div>
                 <div class="stat-lbl">${tr('ideasStat')}</div>
               </div>
             </div>
           </section>
+
+          <div class="toggle-pill-bar" style="flex-wrap:wrap;margin-bottom:14px;">
+            <span style="font-size:12px;font-weight:800;color:var(--text-muted);margin-right:4px;">${isEn ? 'Platforms:' : 'Площадки:'}</span>
+            ${allPlatforms.map(pl => {
+              const checked = platforms.includes(pl);
+              return `
+                <button type="button" class="filter-toggle-btn ${checked ? 'active' : ''}" data-toggle-blog-platform="${pl}">
+                  <span style="display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:5px;border:1.5px solid currentColor;font-size:11px;line-height:1;">${checked ? '✓' : ''}</span>
+                  <span>${pl}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
 
           <div class="card">
             <div class="card-head">
               <div class="card-title">${tr('blogPlanTitle')}</div>
               <button class="btn btn-sm" id="btnAddBlogPost">${tr('btnAddPost')}</button>
             </div>
+            ${platforms.length ? `
             <div class="grid-equal-2">
               ${platforms.map(pl => {
-                const posts = state.blogPosts.filter(p => p.platform === pl);
+                const posts = activePosts.filter(p => p.platform === pl);
                 return `
                   <div style="background:var(--surface-soft);border-radius:22px;padding:16px;">
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
@@ -4507,6 +4537,7 @@
                 `;
               }).join('')}
             </div>
+            ` : `<div class="empty-note">${isEn ? 'Select at least one platform above.' : 'Выберите хотя бы одну площадку выше.'}</div>`}
           </div>
 
           <div class="card">
@@ -4515,7 +4546,7 @@
               <button class="btn btn-lilac btn-sm" id="btnAddIdea">${tr('btnAddIdea')}</button>
             </div>
             <div class="manifest-grid">
-              ${state.ideas.map(idea => `
+              ${activeIdeas.map(idea => `
                 <div class="manifest-card">
                   <div style="display:flex;justify-content:space-between;align-items:center;">
                     <span class="pill lime">${esc(idea.platform)}</span>
@@ -4550,7 +4581,7 @@
                   const iso = formatISODate(dt);
                   const dayName = dt.toLocaleDateString(loc, { weekday: 'long' });
                   const shortDt = dt.toLocaleDateString(loc, { day: 'numeric', month: 'short' });
-                  const dayPosts = state.blogPosts.filter(p => p.date === iso);
+                  const dayPosts = activePosts.filter(p => p.date === iso);
                   cols.push(`
                     <div class="day-card ${iso === t ? 'today' : ''}">
                       <div class="card-head" style="margin-bottom:10px;">
@@ -4644,7 +4675,7 @@
             </div>
           </section>
 
-          <div class="toggle-pill-bar">
+          <div class="toggle-pill-bar health-toggle-bar">
             <button class="filter-toggle-btn ${showCycle ? 'active' : ''}" id="btnToggleCycleBlock">
               ${showCycle ? '✓' : '+'} ${tr('toggleCycleBlock')}
             </button>
@@ -4798,7 +4829,7 @@
             <div class="field" style="margin-bottom:10px;">
               <textarea id="diaryThoughtInput" rows="3" placeholder="${tr('diaryThoughtPlaceholder')}"></textarea>
             </div>
-            <button class="btn" id="btnSaveDiaryThought">${tr('btnSaveThought')}</button>
+            <button class="btn btn-soft-lime" id="btnSaveDiaryThought">${tr('btnSaveThought')}</button>
           </div>
 
           <div class="card">
@@ -4811,7 +4842,7 @@
                   <div class="task-row" style="background:${item.kind === 'manifest' ? 'linear-gradient(145deg,#F3FAF1 0%,#F9EFFB 100%)' : 'var(--surface-soft)'};">
                     <div class="task-body" style="flex:1 1 100%;">
                       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
-                        <span class="pill ${item.kind === 'manifest' ? 'lilac' : (item.kind === 'insight' ? 'dark' : 'lime')}">
+                        <span class="pill diary-tag-mini ${(item.kind === 'manifest' || item.kind === 'insight') ? 'lilac' : 'lime'}">
                           ${item.kind === 'manifest' ? tr('badgeManifested') : (item.kind === 'insight' ? tr('badgeInsight') : tr('badgeDayEnd'))}
                         </span>
                         <span style="font-size:12px;font-weight:700;color:var(--text-muted);">${formatDisplayDate(item.date)}</span>
@@ -4902,9 +4933,9 @@
             </button>
           </div>
 
-          <div class="grid-2 projects-view">
-            <div>
-              <div class="card">
+          <div class="grid-2 projects-view projects-layout-grid">
+            <div class="projects-col">
+              <div class="card proj-card-dated">
                 <div class="card-head">
                   <div class="card-title">${tr('projDatedTitle')}</div>
                   <button class="btn btn-sm" id="btnAddProjDatedTask">${tr('btnAddDatedTask')}</button>
@@ -4931,7 +4962,7 @@
                 </div>
               </div>
 
-              <div class="card">
+              <div class="card proj-card-backlog">
                 <div class="card-head">
                   <div class="card-title">${tr('projUndatedTitle')}</div>
                   <button class="btn btn-soft btn-sm" id="btnAddProjUndatedTask">${tr('btnAddUndatedTask')}</button>
@@ -4942,8 +4973,8 @@
               </div>
             </div>
 
-            <div>
-              <div class="card">
+            <div class="projects-col">
+              <div class="card proj-card-status">
                 <div class="card-head">
                   <div class="card-title">${tr('projFocusTitle')}</div>
                 </div>
@@ -4952,7 +4983,7 @@
                 </div>
               </div>
 
-              <div class="card">
+              <div class="card proj-card-notes">
                 <div class="card-head">
                   <div class="card-title">${tr('projNotesTitle')}</div>
                 </div>
@@ -5122,7 +5153,33 @@
                 📷 ${tr('uploadPhotoBtn')}
                 <input type="file" id="avatarPhotoInput" accept="image/*" class="hidden" />
               </label>
-              ${state.profile.photoDataUrl ? `<button type="button" class="btn btn-soft btn-sm" id="btnResetPhoto">${tr('resetPhotoBtn')}</button>` : ''}
+              <button type="button" class="btn btn-soft btn-sm ${state.profile.photoDataUrl ? '' : 'hidden'}" id="btnResetPhoto">${tr('resetPhotoBtn')}</button>
+            </div>
+            <div id="avatarCropPanel" class="${state.profile.photoDataUrl ? '' : 'hidden'}" style="margin-top:10px;background:var(--surface-soft);border:1px solid var(--border);border-radius:16px;padding:12px;">
+              <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+                <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+                  <canvas id="avatarPreviewCanvas" width="110" height="110" style="width:110px;height:110px;border-radius:50%;border:2px solid var(--primary);background:#fff;cursor:grab;touch-action:none;"></canvas>
+                  <span style="font-size:10.5px;color:var(--text-muted);">${isEn ? 'Drag photo to center' : 'Двигайте фото пальцем'}</span>
+                </div>
+                <div style="flex:1;min-width:170px;display:flex;flex-direction:column;gap:8px;">
+                  <div class="row-gap" style="gap:6px;">
+                    <button type="button" class="btn btn-soft btn-sm" id="btnRotLeft">↺ -90°</button>
+                    <button type="button" class="btn btn-soft btn-sm" id="btnRotRight">↻ +90°</button>
+                  </div>
+                  <div style="font-size:11.5px;font-weight:700;color:var(--text-muted);">
+                    ${isEn ? 'Zoom' : 'Масштаб'}
+                    <input type="range" id="cropZoomRange" min="1" max="2.6" step="0.05" value="1" style="width:100%;accent-color:var(--primary);" />
+                  </div>
+                  <div style="font-size:11.5px;font-weight:700;color:var(--text-muted);">
+                    ${isEn ? 'Vertical' : 'Вверх / вниз'}
+                    <input type="range" id="cropYRange" min="-1" max="1" step="0.02" value="0" style="width:100%;accent-color:var(--primary);" />
+                  </div>
+                  <div style="font-size:11.5px;font-weight:700;color:var(--text-muted);">
+                    ${isEn ? 'Horizontal' : 'Влево / вправо'}
+                    <input type="range" id="cropXRange" min="-1" max="1" step="0.02" value="0" style="width:100%;accent-color:var(--primary);" />
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -5172,6 +5229,118 @@
             btnF.classList.remove('active');
           });
 
+          const cropPanel = box.querySelector('#avatarCropPanel');
+          const previewCanvas = box.querySelector('#avatarPreviewCanvas');
+          const zoomRange = box.querySelector('#cropZoomRange');
+          const xRange = box.querySelector('#cropXRange');
+          const yRange = box.querySelector('#cropYRange');
+          const resetBtn = box.querySelector('#btnResetPhoto');
+
+          let cropImg = null;
+          let cropRot = 0;
+          let cropZoom = 1;
+          let cropOffX = 0;
+          let cropOffY = 0;
+
+          function redrawCrop() {
+            if (!cropImg) return;
+            const drawToCanvas = (targetCanvas, outSize) => {
+              const ctx = targetCanvas.getContext('2d');
+              ctx.clearRect(0, 0, outSize, outSize);
+              ctx.fillStyle = '#FFFFFF';
+              ctx.fillRect(0, 0, outSize, outSize);
+
+              const rad = (cropRot * Math.PI) / 180;
+              const isSwapped = (Math.abs(cropRot) % 180) === 90;
+              const rw = isSwapped ? cropImg.height : cropImg.width;
+              const rh = isSwapped ? cropImg.width : cropImg.height;
+              const baseScale = outSize / Math.min(rw, rh);
+              const scale = baseScale * cropZoom;
+              const drawnW = rw * scale;
+              const drawnH = rh * scale;
+              const maxPanX = Math.max(0, (drawnW - outSize) / 2) + outSize * 0.25;
+              const maxPanY = Math.max(0, (drawnH - outSize) / 2) + outSize * 0.25;
+
+              ctx.save();
+              ctx.translate(outSize / 2 + cropOffX * maxPanX, outSize / 2 + cropOffY * maxPanY);
+              ctx.rotate(rad);
+              ctx.drawImage(
+                cropImg,
+                -(cropImg.width * scale) / 2,
+                -(cropImg.height * scale) / 2,
+                cropImg.width * scale,
+                cropImg.height * scale
+              );
+              ctx.restore();
+            };
+
+            drawToCanvas(previewCanvas, 110);
+
+            const outCanvas = document.createElement('canvas');
+            outCanvas.width = 180;
+            outCanvas.height = 180;
+            drawToCanvas(outCanvas, 180);
+            tempPhoto = outCanvas.toDataURL('image/jpeg', 0.84);
+          }
+
+          if (tempPhoto) {
+            const initImg = new Image();
+            initImg.onload = () => {
+              cropImg = initImg;
+              redrawCrop();
+            };
+            initImg.src = tempPhoto;
+          }
+
+          box.querySelector('#btnRotLeft').addEventListener('click', () => {
+            cropRot = (cropRot + 270) % 360;
+            redrawCrop();
+          });
+          box.querySelector('#btnRotRight').addEventListener('click', () => {
+            cropRot = (cropRot + 90) % 360;
+            redrawCrop();
+          });
+          zoomRange.addEventListener('input', () => {
+            cropZoom = parseFloat(zoomRange.value) || 1;
+            redrawCrop();
+          });
+          xRange.addEventListener('input', () => {
+            cropOffX = parseFloat(xRange.value) || 0;
+            redrawCrop();
+          });
+          yRange.addEventListener('input', () => {
+            cropOffY = parseFloat(yRange.value) || 0;
+            redrawCrop();
+          });
+
+          let dragging = false;
+          let dragStartX = 0;
+          let dragStartY = 0;
+          let startOffX = 0;
+          let startOffY = 0;
+          previewCanvas.addEventListener('pointerdown', (e) => {
+            if (!cropImg) return;
+            dragging = true;
+            dragStartX = e.clientX;
+            dragStartY = e.clientY;
+            startOffX = cropOffX;
+            startOffY = cropOffY;
+            previewCanvas.setPointerCapture(e.pointerId);
+          });
+          previewCanvas.addEventListener('pointermove', (e) => {
+            if (!dragging) return;
+            const dx = (e.clientX - dragStartX) / 55;
+            const dy = (e.clientY - dragStartY) / 55;
+            cropOffX = Math.max(-1, Math.min(1, startOffX + dx));
+            cropOffY = Math.max(-1, Math.min(1, startOffY + dy));
+            xRange.value = cropOffX.toFixed(2);
+            yRange.value = cropOffY.toFixed(2);
+            redrawCrop();
+          });
+          const stopDrag = () => { dragging = false; };
+          previewCanvas.addEventListener('pointerup', stopDrag);
+          previewCanvas.addEventListener('pointercancel', stopDrag);
+
           const fileIn = box.querySelector('#avatarPhotoInput');
           fileIn.addEventListener('change', (ev) => {
             const file = ev.target.files[0];
@@ -5180,28 +5349,30 @@
             reader.onload = () => {
               const img = new Image();
               img.onload = () => {
-                const canvas = document.createElement('canvas');
-                const size = 180;
-                canvas.width = size;
-                canvas.height = size;
-                const ctx = canvas.getContext('2d');
-                const minSide = Math.min(img.width, img.height);
-                const sx = (img.width - minSide) / 2;
-                const sy = (img.height - minSide) / 2;
-                ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-                tempPhoto = canvas.toDataURL('image/jpeg', 0.82);
-                showToast(isEn ? 'Photo ready — click Save' : 'Фото загружено — нажмите «Сохранить»');
+                cropImg = img;
+                cropRot = 0;
+                cropZoom = 1;
+                cropOffX = 0;
+                cropOffY = 0;
+                zoomRange.value = '1';
+                xRange.value = '0';
+                yRange.value = '0';
+                cropPanel.classList.remove('hidden');
+                if (resetBtn) resetBtn.classList.remove('hidden');
+                redrawCrop();
+                showToast(isEn ? 'Adjust framing & click Save' : 'Настройте фото и нажмите «Сохранить»');
               };
               img.src = reader.result;
             };
             reader.readAsDataURL(file);
           });
 
-          const resetBtn = box.querySelector('#btnResetPhoto');
           if (resetBtn) {
             resetBtn.addEventListener('click', () => {
               tempPhoto = '';
-              resetBtn.style.display = 'none';
+              cropImg = null;
+              cropPanel.classList.add('hidden');
+              resetBtn.classList.add('hidden');
               showToast(isEn ? 'Character restored' : 'Персонаж возвращён');
             });
           }
@@ -5575,7 +5746,8 @@
         const isEn = getLang() === 'en';
         const existing = id ? state.blogPosts.find(p => p.id === id) : null;
         const statuses = tr('blogStatuses');
-        const initPlatform = existing ? existing.platform : 'Instagram';
+        const activeBlogPlats = (state.ui && Array.isArray(state.ui.blogPlatforms) && state.ui.blogPlatforms.length) ? state.ui.blogPlatforms : ['TikTok', 'Instagram', 'Telegram', 'YouTube'];
+        const initPlatform = existing ? existing.platform : activeBlogPlats[0];
         const langKey = getLang();
         const formatsMap = BLOG_FORMATS[langKey] || BLOG_FORMATS.ru;
         const initFormats = formatsMap[initPlatform] || formatsMap.Instagram;
@@ -5595,7 +5767,11 @@
             <div class="field">
               <label>${isEn ? 'Platform' : 'Площадка'}</label>
               <select id="mPostPlatform">
-                ${['Instagram', 'YouTube', 'Telegram', 'TikTok'].map(pl => `<option value="${pl}" ${initPlatform === pl ? 'selected' : ''}>${pl}</option>`).join('')}
+                ${(() => {
+                  const sel = (state.ui && Array.isArray(state.ui.blogPlatforms) && state.ui.blogPlatforms.length) ? state.ui.blogPlatforms : ['TikTok', 'Instagram', 'Telegram', 'YouTube'];
+                  const opts = ['TikTok', 'Instagram', 'Telegram', 'YouTube'].filter(pl => sel.includes(pl) || pl === initPlatform);
+                  return opts.map(pl => `<option value="${pl}" ${initPlatform === pl ? 'selected' : ''}>${pl}</option>`).join('');
+                })()}
               </select>
             </div>
             <div class="field">
@@ -5661,7 +5837,11 @@
             <div class="field">
               <label>${isEn ? 'Platform' : 'Площадка'}</label>
               <select id="mIdeaPlatform">
-                ${['Instagram', 'YouTube', 'Telegram', 'TikTok'].map(pl => `<option value="${pl}" ${existing && existing.platform === pl ? 'selected' : ''}>${pl}</option>`).join('')}
+                ${(() => {
+                  const sel = (state.ui && Array.isArray(state.ui.blogPlatforms) && state.ui.blogPlatforms.length) ? state.ui.blogPlatforms : ['TikTok', 'Instagram', 'Telegram', 'YouTube'];
+                  const opts = ['TikTok', 'Instagram', 'Telegram', 'YouTube'].filter(pl => sel.includes(pl) || (existing && existing.platform === pl));
+                  return opts.map(pl => `<option value="${pl}" ${existing && existing.platform === pl ? 'selected' : ''}>${pl}</option>`).join('');
+                })()}
               </select>
             </div>
             <div class="field">
@@ -6017,6 +6197,19 @@
         });
 
         // Blog
+        document.querySelectorAll('[data-toggle-blog-platform]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const pl = btn.dataset.toggleBlogPlatform;
+            if (!Array.isArray(state.ui.blogPlatforms)) state.ui.blogPlatforms = ['TikTok', 'Instagram', 'Telegram', 'YouTube'];
+            if (state.ui.blogPlatforms.includes(pl)) {
+              state.ui.blogPlatforms = state.ui.blogPlatforms.filter(x => x !== pl);
+            } else {
+              state.ui.blogPlatforms = [...state.ui.blogPlatforms, pl];
+            }
+            saveState();
+            render();
+          });
+        });
         bind('btnAddBlogPost', 'click', () => openBlogPostModal());
         document.querySelectorAll('[data-edit-post]').forEach(btn => {
           btn.addEventListener('click', () => openBlogPostModal(btn.dataset.editPost));
