@@ -2385,7 +2385,7 @@
           toggleWorkoutsBlock: '❖ Тренировки и практики',
           healthAllHidden: 'Оба блока скрыты. Включите нужный блок кнопками выше.',
           cycleTitle: '☾ Цикл и подсказки тела',
-          untilNext: 'до следующего:',
+          untilNext: 'До начала:',
           daysShort: 'дн.',
           foodNow: 'Питание сейчас:',
           moveNow: 'Движение сейчас:',
@@ -2568,7 +2568,7 @@
           toggleWorkoutsBlock: '❖ Workouts & Practices',
           healthAllHidden: 'Both blocks are hidden. Enable the ones you need above.',
           cycleTitle: '☾ Cycle & Body Tips',
-          untilNext: 'until next:',
+          untilNext: 'Until start:',
           daysShort: 'd',
           foodNow: 'Nutrition now:',
           moveNow: 'Movement now:',
@@ -4984,20 +4984,23 @@
               <div class="card">
                 <div class="card-head">
                   <div class="card-title">${tr('cycleTitle')}</div>
-                  <span class="pill lilac">${tr('untilNext')} ${cyc.daysUntilNext} ${tr('daysShort')}</span>
+                </div>
+
+                <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:nowrap;gap:8px;margin-bottom:8px;">
+                  <button class="btn ${h.cycle.isPeriodActive ? 'btn-lilac' : 'btn-soft-lime'} btn-sm" id="btnTogglePeriod" style="white-space:nowrap;">
+                    ${h.cycle.isPeriodActive ? tr('periodEndBtn') : tr('periodStartBtn')}
+                  </button>
+                  <span class="pill lilac" style="white-space:nowrap;flex-shrink:0;">${tr('untilNext')} ${cyc.daysUntilNext} ${tr('daysShort')}</span>
                 </div>
 
                 <div class="row-gap" style="margin-bottom:14px;">
-                  <button class="btn ${h.cycle.isPeriodActive ? 'btn-lilac' : 'btn-soft-lime'} btn-sm" id="btnTogglePeriod">
-                    ${h.cycle.isPeriodActive ? tr('periodEndBtn') : tr('periodStartBtn')}
-                  </button>
                   ${h.cycle.isPeriodActive ? `
                     <button class="btn btn-soft btn-sm" id="btnCancelPeriodStartInline" style="color:var(--danger);">
                       ${getLang() === 'en' ? 'Cancel start' : 'Отменить начало'}
                     </button>
                   ` : ''}
                   <button class="btn btn-soft btn-sm" id="btnShowCycleHistory">
-                    ${tr('cycleHistoryBtn')} (${(h.cycle.history || []).length})
+                    ${tr('cycleHistoryBtn')}
                   </button>
                 </div>
 
