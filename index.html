@@ -42,7 +42,7 @@
       font-size: 15px;
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
+      overflow-x: clip;
     }
 
     body {
@@ -1071,10 +1071,34 @@
       padding: 4px 2px;
     }
 
-    .tracker-table th.habit-col {
+    .tracker-table th.habit-col,
+    .tracker-table td.habit-name-col {
+      position: -webkit-sticky;
+      position: sticky;
+      left: 0;
+      z-index: 3;
+      background: var(--surface);
       text-align: left;
-      min-width: 180px;
-      padding-left: 6px;
+      min-width: 150px;
+      max-width: 210px;
+      padding: 6px 10px 6px 6px;
+      box-shadow: 4px 0 10px -4px rgba(31, 58, 18, 0.12);
+    }
+
+    @media (min-width: 768px) {
+      .tracker-table th.habit-col,
+      .tracker-table td.habit-name-col {
+        min-width: 180px;
+      }
+    }
+
+    .tracker-table th.habit-col {
+      z-index: 4;
+    }
+
+    .tracker-table td.habit-name-col {
+      font-weight: 700;
+      font-size: 13px;
     }
 
     .tracker-cell {
@@ -1633,6 +1657,15 @@
     .topbar {
       position: relative !important;
       top: auto !important;
+    }
+
+    @media (min-width: 768px) {
+      .topbar {
+        position: -webkit-sticky !important;
+        position: sticky !important;
+        top: 0 !important;
+        z-index: 40;
+      }
     }
 
     @media (min-width: 820px) {
@@ -4017,8 +4050,25 @@
         const toCreateItems = hideDone ? allToCreate.filter(x => !x.done) : allToCreate;
         const toCreateDone = allToCreate.filter(x => x.done).length;
 
+        const curWeekStart = getWeekStartISO(t);
+        const allWorkouts = (state.health && Array.isArray(state.health.workouts)) ? state.health.workouts : [];
+        const getWorkoutsForDay = (iso) => {
+          const wkKey = getWeekdayKeyFromISO(iso);
+          return allWorkouts
+            .filter(w => (Array.isArray(w.days) && w.days.includes(wkKey)) || w.date === iso)
+            .map(w => ({
+              id: w.id,
+              kind: 'workout',
+              title: w.title,
+              time: w.time || '',
+              wkKey,
+              done: !!(w.doneWeekStart === curWeekStart && w.doneDays && w.doneDays[wkKey])
+            }));
+        };
         const weekTasks = state.tasks.filter(x => (!x.inToCreate || x.createdInWeekDay || (x.date && x.time)) && days.some(d => d.iso === x.date));
-        const weekDone = weekTasks.filter(x => x.done).length;
+        const weekWorkoutsAll = days.flatMap(d => getWorkoutsForDay(d.iso));
+        const weekTotalCount = weekTasks.length + weekWorkoutsAll.length;
+        const weekDone = weekTasks.filter(x => x.done).length + weekWorkoutsAll.filter(w => w.done).length;
         const overdueTasks = state.tasks.filter(x => x.date && x.date < t && !x.done && (!x.inToCreate || x.time));
 
         return `
@@ -4034,7 +4084,7 @@
                 <div class="stat-lbl">To Create</div>
               </div>
               <div class="stat-pill">
-                <div class="stat-val">${weekDone}/${weekTasks.length}</div>
+                <div class="stat-val">${weekDone}/${weekTotalCount}</div>
                 <div class="stat-lbl">${tr('weekTasksStat')}</div>
               </div>
             </div>
@@ -4084,7 +4134,9 @@
 
           <div class="week-grid">
             ${days.map(d => {
-              const list = state.tasks.filter(x => x.date === d.iso && (!x.inToCreate || x.createdInWeekDay || (x.date && x.time))).sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
+              const list = state.tasks.filter(x => x.date === d.iso && (!x.inToCreate || x.createdInWeekDay || (x.date && x.time))).map(task => ({ kind: 'task', time: task.time || '', task }));
+              const dayWorkouts = getWorkoutsForDay(d.iso);
+              const combined = [...list, ...dayWorkouts].sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
               return `
                 <div class="day-card ${d.isToday ? 'today' : ''}">
                   <div class="card-head" style="margin-bottom:10px;">
@@ -4095,7 +4147,25 @@
                     <button class="icon-btn" style="width:30px;height:30px;font-size:16px;" data-add-task-date="${d.iso}" title="${tr('btnAdd')}">+</button>
                   </div>
                   <div class="task-list">
-                    ${list.length ? list.map(task => renderTaskRow(task, true)).join('') : `<div class="empty-note" style="padding:10px;font-size:12px;">${tr('noTasks')}</div>`}
+                    ${combined.length ? combined.map(item => {
+                      if (item.kind === 'workout') {
+                        return `
+                          <div class="task-row ${item.done ? 'done' : ''}">
+                            <button class="check-btn ${item.done ? 'checked' : ''}" data-toggle-workout-day="${item.id}" data-day-key="${item.wkKey}">${item.done ? '✓' : ''}</button>
+                            <div class="task-body">
+                              <div class="task-title">${esc(item.title)}</div>
+                            </div>
+                            <div class="task-footer">
+                              <div class="task-meta">
+                                ${item.time ? `<span class="pill">${esc(item.time)}</span>` : ''}
+                                <span class="pill lime">${tr('tagHealth')}</span>
+                              </div>
+                            </div>
+                          </div>
+                        `;
+                      }
+                      return renderTaskRow(item.task, true);
+                    }).join('') : `<div class="empty-note" style="padding:10px;font-size:12px;">${tr('noTasks')}</div>`}
                   </div>
                 </div>
               `;
@@ -4162,7 +4232,7 @@
                     const streak = getHabitStreak(h);
                     return `
                       <tr>
-                        <td style="font-weight:700;font-size:13px;padding:6px;">${esc(h.name)}</td>
+                        <td class="habit-name-col">${esc(h.name)}</td>
                         ${Array.from({ length: daysInMonth }, (_, i) => {
                           const d = i + 1;
                           const iso = formatISODate(new Date(year, month, d));
@@ -4413,6 +4483,11 @@
                   <button class="btn ${h.cycle.isPeriodActive ? 'btn-lilac' : ''} btn-sm" id="btnTogglePeriod">
                     ${h.cycle.isPeriodActive ? tr('periodEndBtn') : tr('periodStartBtn')}
                   </button>
+                  ${h.cycle.isPeriodActive ? `
+                    <button class="btn btn-soft btn-sm" id="btnCancelPeriodStartInline" style="color:var(--danger);">
+                      ${getLang() === 'en' ? 'Cancel start' : 'Отменить начало'}
+                    </button>
+                  ` : ''}
                   <button class="btn btn-soft btn-sm" id="btnShowCycleHistory">
                     ${tr('cycleHistoryBtn')} (${(h.cycle.history || []).length})
                   </button>
@@ -4740,6 +4815,9 @@
           let cycleLength = item.cycleLength || null;
           if (!cycleLength && idx > 0 && hist[idx - 1].startDate && item.startDate) {
             const cLen = diffDaysISO(item.startDate, hist[idx - 1].startDate);
+            if (cLen !== null && cLen > 0) cycleLength = cLen;
+          } else if (!cycleLength && idx === 0 && state.health.cycle.isPeriodActive && state.health.cycle.currentPeriodStart && item.startDate) {
+            const cLen = diffDaysISO(item.startDate, state.health.cycle.currentPeriodStart);
             if (cLen !== null && cLen > 0) cycleLength = cLen;
           }
           return Object.assign({}, item, { periodDays, cycleLength });
@@ -5383,50 +5461,6 @@
         });
       }
 
-      function openCycleHistoryModal() {
-        const isEn = getLang() === 'en';
-        const hist = (state.health.cycle.history || []).slice().sort((a, b) => (b.startDate || '').localeCompare(a.startDate || ''));
-        openModal(`
-          <div class="modal-head">
-            <div class="card-title">📋 ${tr('cycleHistoryTitle')}</div>
-            <button class="icon-btn" data-close-modal>✕</button>
-          </div>
-          ${state.health.cycle.isPeriodActive && state.health.cycle.currentPeriodStart ? `
-            <div class="phase-banner" style="margin-bottom:12px;">
-              <strong>${isEn ? 'Current period started:' : 'Текущая менструация началась:'}</strong> ${esc(state.health.cycle.currentPeriodStart)}
-            </div>
-          ` : ''}
-          <div style="max-height:300px;overflow-y:auto;">
-            ${hist.length ? hist.map(item => {
-              let daysTxt = '';
-              if (item.startDate && item.endDate) {
-                const d1 = new Date(item.startDate);
-                const d2 = new Date(item.endDate);
-                const diff = Math.max(1, Math.round((d2 - d1) / (1000 * 60 * 60 * 24)) + 1);
-                daysTxt = isEn ? ` (${diff} d)` : ` (${diff} дн.)`;
-              }
-              return `
-                <div class="setting-row">
-                  <div>
-                    <div style="font-weight:800;font-size:14px;">${esc(item.startDate)} → ${esc(item.endDate || '...')}${daysTxt}</div>
-                  </div>
-                  <button class="mini-action del" data-del-cycle-rec="${item.id}">✕</button>
-                </div>
-              `;
-            }).join('') : `<div class="empty-note">${tr('cycleHistoryEmpty')}</div>`}
-          </div>
-        `, (box) => {
-          box.querySelectorAll('[data-del-cycle-rec]').forEach(btn => {
-            btn.addEventListener('click', () => {
-              state.health.cycle.history = state.health.cycle.history.filter(x => x.id !== btn.dataset.delCycleRec);
-              saveState();
-              openCycleHistoryModal();
-              render();
-            });
-          });
-        });
-      }
-
       function openIdeaModal(id = null) {
         const isEn = getLang() === 'en';
         const existing = id ? state.ideas.find(i => i.id === id) : null;
@@ -5909,22 +5943,11 @@
                 <label>${isEn ? 'End date' : 'Дата окончания'}</label>
                 <input type="date" id="mPeriodEndDateInput" value="${t}" min="${esc(startDt)}" />
               </div>
-              <div class="row-gap" style="justify-content:space-between;">
-                <button class="btn btn-soft btn-sm" id="mCancelPeriodStart" style="color:var(--danger);">${isEn ? 'Discard start' : 'Отменить отметку начала'}</button>
-                <div class="row-gap">
-                  <button class="btn btn-soft" data-close-modal>${tr('cancelBtn')}</button>
-                  <button class="btn" id="mConfirmPeriodEnd">${isEn ? 'Yes, period ended' : 'Да, цикл завершился'}</button>
-                </div>
+              <div class="row-gap" style="justify-content:flex-end;">
+                <button class="btn btn-soft" data-close-modal>${tr('cancelBtn')}</button>
+                <button class="btn" id="mConfirmPeriodEnd">${isEn ? 'Yes, period ended' : 'Да, цикл завершился'}</button>
               </div>
             `, (box) => {
-              box.querySelector('#mCancelPeriodStart').addEventListener('click', () => {
-                c.isPeriodActive = false;
-                c.currentPeriodStart = '';
-                saveState();
-                closeModal();
-                render();
-                showToast(isEn ? 'Start mark cancelled' : 'Отметка начала отменена');
-              });
               box.querySelector('#mConfirmPeriodEnd').addEventListener('click', () => {
                 const endDt = box.querySelector('#mPeriodEndDateInput').value || t;
                 if (!Array.isArray(c.history)) c.history = [];
@@ -5945,6 +5968,15 @@
               });
             });
           }
+        });
+        bind('btnCancelPeriodStartInline', 'click', () => {
+          const c = state.health.cycle;
+          if (!c.isPeriodActive) return;
+          c.isPeriodActive = false;
+          c.currentPeriodStart = '';
+          saveState();
+          render();
+          showToast(getLang() === 'en' ? 'Start mark cancelled' : 'Отметка начала отменена');
         });
         bind('btnShowCycleHistory', 'click', openCycleHistoryModal);
         bind('btnToggleCycleBlock', 'click', () => {
