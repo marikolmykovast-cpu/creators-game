@@ -1668,10 +1668,24 @@
       }
     }
 
+    .creator-game-card {
+      grid-template-columns: 1fr !important;
+      gap: 16px !important;
+      min-width: 0;
+      max-width: 100%;
+      overflow: hidden;
+    }
+
+    .creator-stage,
+    .creator-right-panel {
+      min-width: 0;
+      max-width: 100%;
+    }
+
     @media (min-width: 820px) {
       .creator-game-card {
-        grid-template-columns: 2.4fr 1fr !important;
-        gap: 20px !important;
+        grid-template-columns: 1fr !important;
+        gap: 16px !important;
       }
     }
 
@@ -1730,6 +1744,40 @@
         width: auto !important;
         min-width: 120px;
       }
+      .hero-stats {
+        flex-wrap: nowrap !important;
+        width: 100%;
+        gap: 8px !important;
+      }
+      .hero-stats .stat-pill {
+        flex: 1 1 0;
+        min-width: 0 !important;
+        padding: 8px 10px !important;
+      }
+      .toggle-pill-bar {
+        flex-wrap: nowrap !important;
+        gap: 6px !important;
+      }
+      .toggle-pill-bar .filter-toggle-btn {
+        flex: 1 1 0;
+        justify-content: center;
+        white-space: nowrap;
+        font-size: 11.5px !important;
+        padding: 7px 8px !important;
+        min-width: 0;
+      }
+      .creator-game-card {
+        padding: 16px 14px !important;
+      }
+      .creator-pill-link {
+        padding: 4px 7px !important;
+        font-size: 10.5px !important;
+      }
+      .social-icon-only {
+        width: 30px !important;
+        height: 30px !important;
+        flex-shrink: 0;
+      }
     }
 
     .bottom-backup-footer {
@@ -1749,14 +1797,30 @@
     }
 
 
+    .creator-right-panel {
+      align-items: center;
+      text-align: center;
+    }
+
+    .creator-all-buttons-row,
     .creator-links-row {
       display: flex;
       flex-wrap: nowrap;
-      gap: 5px;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
       overflow-x: auto;
       scrollbar-width: none;
+      max-width: 100%;
+      width: 100%;
     }
+    .creator-all-buttons-row::-webkit-scrollbar,
     .creator-links-row::-webkit-scrollbar { display: none; }
+    @media (max-width: 520px) {
+      .creator-all-buttons-row {
+        justify-content: flex-start;
+      }
+    }
 
     .creator-pill-link {
       display: inline-flex;
@@ -3805,7 +3869,7 @@
 
             <div class="creator-right-panel">
               <div class="creator-panel-title">✦ ${tr('authorSpaceTitle')}</div>
-              <div class="creator-links-row">
+              <div class="creator-all-buttons-row">
                 <a class="creator-pill-link" href="${AUTHOR_LINKS.donate}" target="_blank" rel="noopener noreferrer">
                   <span>💛</span><span>${tr('btnDonate')}</span>
                 </a>
@@ -3815,19 +3879,17 @@
                 <a class="creator-pill-link" href="${AUTHOR_LINKS.book}" target="_blank" rel="noopener noreferrer">
                   <span>📖</span><span>${tr('btnBuyBook')}</span>
                 </a>
-              </div>
-              <div class="social-row">
                 <a class="social-icon-btn social-icon-only" href="${AUTHOR_LINKS.instagram}" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>
                 </a>
                 <a class="social-icon-btn social-icon-only" href="${AUTHOR_LINKS.telegram}" target="_blank" rel="noopener noreferrer" title="Telegram" aria-label="Telegram">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"/><path d="M22 2L15 22L11 13L2 9L22 2Z"/></svg>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"/><path d="M22 2L15 22L11 13L2 9L22 2Z"/></svg>
                 </a>
                 <a class="social-icon-btn social-icon-only" href="${AUTHOR_LINKS.youtube}" target="_blank" rel="noopener noreferrer" title="YouTube" aria-label="YouTube">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="4"/><polygon points="10,9 16,12 10,15" fill="currentColor"/></svg>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="4"/><polygon points="10,9 16,12 10,15" fill="currentColor"/></svg>
                 </a>
                 <a class="social-icon-btn social-icon-only" href="${AUTHOR_LINKS.tiktok}" target="_blank" rel="noopener noreferrer" title="TikTok" aria-label="TikTok">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>
                 </a>
               </div>
             </div>
@@ -4836,11 +4898,11 @@
           ${(avgPeriod || avgCycle) ? `
             <div class="grid-equal-2" style="gap:10px;margin-bottom:14px;">
               <div style="background:var(--surface-soft);padding:12px 14px;border-radius:16px;">
-                <div style="font-size:11.5px;color:var(--text-muted);font-weight:700;">${isEn ? 'Weighted avg period' : 'Средневзвешенная менструация'}</div>
+                <div style="font-size:11.5px;color:var(--text-muted);font-weight:700;">${isEn ? 'Average period length' : 'Средняя длительность менструации'}</div>
                 <div style="font-size:18px;font-weight:800;color:var(--primary);margin-top:2px;">${avgPeriod ? avgPeriod + (isEn ? ' d' : ' дн.') : '—'}</div>
               </div>
               <div style="background:var(--surface-soft);padding:12px 14px;border-radius:16px;">
-                <div style="font-size:11.5px;color:var(--text-muted);font-weight:700;">${isEn ? 'Weighted avg cycle' : 'Средневзвешенный цикл'}</div>
+                <div style="font-size:11.5px;color:var(--text-muted);font-weight:700;">${isEn ? 'Average cycle length' : 'Средняя длительность цикла'}</div>
                 <div style="font-size:18px;font-weight:800;color:var(--primary);margin-top:2px;">${avgCycle ? avgCycle + (isEn ? ' d' : ' дн.') : '—'}</div>
               </div>
             </div>
@@ -5904,20 +5966,24 @@
                 if (!Array.isArray(c.history)) c.history = [];
                 // Record previous cycle info into history (before starting new cycle), without changing c.lastStartDate
                 const prevStart = c.lastStartDate;
+                c._pendingStartRollback = null;
                 if (prevStart && prevStart < chosenDate) {
                   const prevCycleLen = diffDaysISO(prevStart, chosenDate);
                   if (prevCycleLen > 0) {
                     const existPrev = c.history.find(item => item.startDate === prevStart);
                     if (existPrev) {
+                      c._pendingStartRollback = { updatedHistoryId: existPrev.id, oldCycleLength: existPrev.cycleLength ?? null };
                       existPrev.cycleLength = prevCycleLen;
                     } else {
+                      const newRecId = uid();
                       c.history.unshift({
-                        id: uid(),
+                        id: newRecId,
                         startDate: prevStart,
                         endDate: '',
                         periodDays: null,
                         cycleLength: prevCycleLen
                       });
+                      c._pendingStartRollback = { createdHistoryId: newRecId };
                     }
                   }
                 }
@@ -5961,6 +6027,7 @@
                 }
                 c.isPeriodActive = false;
                 c.currentPeriodStart = '';
+                delete c._pendingStartRollback;
                 saveState();
                 closeModal();
                 render();
@@ -5972,6 +6039,24 @@
         bind('btnCancelPeriodStartInline', 'click', () => {
           const c = state.health.cycle;
           if (!c.isPeriodActive) return;
+          if (Array.isArray(c.history)) {
+            if (c._pendingStartRollback) {
+              const rb = c._pendingStartRollback;
+              if (rb.createdHistoryId) {
+                c.history = c.history.filter(item => item.id !== rb.createdHistoryId);
+              } else if (rb.updatedHistoryId) {
+                const rec = c.history.find(item => item.id === rb.updatedHistoryId);
+                if (rec) rec.cycleLength = rb.oldCycleLength;
+              }
+            } else if (c.lastStartDate) {
+              // Fallback for starts logged prior to rollback tracking
+              c.history = c.history.filter(item => !(item.startDate === c.lastStartDate && !item.endDate && !item.periodDays));
+            }
+            if (c.currentPeriodStart) {
+              c.history = c.history.filter(item => item.startDate !== c.currentPeriodStart);
+            }
+          }
+          delete c._pendingStartRollback;
           c.isPeriodActive = false;
           c.currentPeriodStart = '';
           saveState();
