@@ -4434,7 +4434,6 @@
                 ${proj ? `<span class="pill lilac">${esc(tagText)}</span>` : ''}
               </div>
               <div class="task-actions">
-                ${showTomorrowBtn ? `<button class="mini-action" data-tomorrow-task="${task.id}">${tr('tomorrowShort')}</button>` : ''}
                 <button class="mini-action" data-edit-task="${task.id}">✎</button>
                 <button class="mini-action del" data-del-task="${task.id}">✕</button>
               </div>
@@ -6506,15 +6505,6 @@
             const wasDone = !!t.done;
             t.done = !wasDone;
             if (!wasDone) awardStar(1, '+1 ★');
-            saveState();
-            render();
-          });
-        });
-        document.querySelectorAll('[data-tomorrow-task]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const t = state.tasks.find(x => x.id === btn.dataset.tomorrowTask);
-            if (!t) return;
-            t.date = addDaysISO(t.date || todayISO(), 1);
             saveState();
             render();
           });
