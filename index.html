@@ -5563,11 +5563,17 @@
           <div class="grid-equal-2" style="gap:10px;">
             <div class="field">
               <label>${isEn ? 'Date (optional)' : 'Дата (можно пусто)'}</label>
-              <input type="date" id="mTaskDate" value="${esc(data.date)}" />
+              <div style="display:flex;align-items:center;gap:6px;">
+                <input type="date" id="mTaskDate" value="${esc(data.date)}" style="flex:1;min-width:0;" />
+                <button type="button" class="icon-btn" id="mTaskDateClear" title="${isEn ? 'Clear date' : 'Убрать дату'}" style="flex-shrink:0;width:36px;height:36px;${data.date ? '' : 'opacity:0.45;'}">✕</button>
+              </div>
             </div>
             <div class="field">
               <label>${isEn ? 'Time (optional)' : 'Время (можно пусто)'}</label>
-              <input type="time" id="mTaskTime" value="${esc(data.time)}" />
+              <div style="display:flex;align-items:center;gap:6px;">
+                <input type="time" id="mTaskTime" value="${esc(data.time)}" style="flex:1;min-width:0;" />
+                <button type="button" class="icon-btn" id="mTaskTimeClear" title="${isEn ? 'Clear time' : 'Убрать время'}" style="flex-shrink:0;width:36px;height:36px;${data.time ? '' : 'opacity:0.45;'}">✕</button>
+              </div>
             </div>
           </div>
           <div class="grid-equal-2" style="gap:10px;">
@@ -5597,6 +5603,52 @@
             <button class="btn" id="mTaskSave">${tr('saveBtn')}</button>
           </div>
         `, (box) => {
+          const dateInp = box.querySelector('#mTaskDate');
+          const timeInp = box.querySelector('#mTaskTime');
+          const slotSel = box.querySelector('#mTaskSlot');
+          const dateClearBtn = box.querySelector('#mTaskDateClear');
+          const timeClearBtn = box.querySelector('#mTaskTimeClear');
+
+          const syncClearBtns = () => {
+            if (dateClearBtn) dateClearBtn.style.opacity = dateInp.value ? '1' : '0.45';
+            if (timeClearBtn) timeClearBtn.style.opacity = timeInp.value ? '1' : '0.45';
+          };
+
+          if (dateClearBtn) {
+            dateClearBtn.addEventListener('click', () => {
+              dateInp.value = '';
+              if (slotSel) slotSel.value = 'unscheduled';
+              syncClearBtns();
+            });
+          }
+          if (timeClearBtn) {
+            timeClearBtn.addEventListener('click', () => {
+              timeInp.value = '';
+              syncClearBtns();
+            });
+          }
+          if (dateInp) {
+            dateInp.addEventListener('change', () => {
+              if (dateInp.value && slotSel && slotSel.value === 'unscheduled') {
+                slotSel.value = 'day';
+              } else if (!dateInp.value && slotSel) {
+                slotSel.value = 'unscheduled';
+              }
+              syncClearBtns();
+            });
+          }
+          if (timeInp) {
+            timeInp.addEventListener('change', syncClearBtns);
+          }
+          if (slotSel) {
+            slotSel.addEventListener('change', () => {
+              if (slotSel.value === 'unscheduled' && dateInp) {
+                dateInp.value = '';
+                syncClearBtns();
+              }
+            });
+          }
+
           box.querySelector('#mTaskSave').addEventListener('click', () => {
             const title = box.querySelector('#mTaskTitle').value.trim();
             if (!title) return;
