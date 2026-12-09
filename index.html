@@ -1857,6 +1857,109 @@
       border-radius: 50% !important;
     }
 
+
+    /* Responsive Topbar (Phone / Tablet / Desktop — zero overlap) */
+    .topbar-inner {
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .topbar-actions {
+      flex: 0 0 auto;
+      min-width: 0;
+    }
+    @media (max-width: 767px) {
+      .topbar-inner {
+        padding: 10px 14px;
+      }
+      .topbar-actions {
+        flex: 1 1 100% !important;
+        margin-left: 0 !important;
+        justify-content: space-between !important;
+      }
+      .search-wrap {
+        flex: 1 1 auto !important;
+        width: auto !important;
+        max-width: none !important;
+        min-width: 110px !important;
+      }
+    }
+    @media (min-width: 768px) and (max-width: 1219px) {
+      .topbar-inner {
+        flex-wrap: wrap !important;
+        gap: 6px 10px !important;
+        padding: 8px 16px !important;
+      }
+      .brand {
+        order: 1;
+        flex-shrink: 0;
+      }
+      .topbar-actions {
+        order: 2;
+        flex: 1 1 auto !important;
+        margin-left: auto !important;
+        justify-content: flex-end !important;
+        min-width: 0 !important;
+        gap: 6px !important;
+      }
+      .search-wrap {
+        flex: 0 1 220px !important;
+        width: 220px !important;
+        min-width: 140px !important;
+        max-width: 240px !important;
+      }
+      .desktop-nav {
+        order: 3;
+        flex: 1 1 100% !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        display: flex !important;
+        overflow-x: auto !important;
+        gap: 4px !important;
+        padding-top: 6px;
+        border-top: 1px solid rgba(31, 58, 18, 0.06);
+      }
+    }
+    @media (min-width: 1220px) {
+      .topbar-inner {
+        flex-wrap: nowrap !important;
+        gap: 12px !important;
+        padding: 10px 18px !important;
+      }
+      .brand {
+        order: 0;
+        flex-shrink: 0;
+      }
+      .desktop-nav {
+        order: 0;
+        flex: 1 1 auto !important;
+        width: auto !important;
+        min-width: 0 !important;
+        display: flex !important;
+        overflow-x: auto !important;
+        gap: 3px !important;
+        padding-top: 0;
+        border-top: none;
+      }
+      .topbar-actions {
+        order: 0;
+        flex: 0 0 auto !important;
+        margin-left: auto !important;
+        min-width: 0 !important;
+        gap: 6px !important;
+      }
+      .search-wrap {
+        flex: 0 0 165px !important;
+        width: 165px !important;
+        min-width: 150px !important;
+      }
+    }
+    @media (min-width: 1400px) {
+      .search-wrap {
+        flex: 0 0 210px !important;
+        width: 210px !important;
+      }
+    }
+
   </style>
 </head>
 <body>
