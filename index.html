@@ -1102,6 +1102,38 @@
       font-size: 13px;
     }
 
+    .tracker-table th.habit-end-col,
+    .tracker-table td.habit-end-col {
+      position: -webkit-sticky;
+      position: sticky;
+      right: 0;
+      z-index: 3;
+      background: var(--surface);
+      padding: 4px 6px 4px 10px;
+      box-shadow: -4px 0 10px -4px rgba(31, 58, 18, 0.12);
+      white-space: nowrap;
+    }
+
+    .tracker-table th.habit-end-col {
+      z-index: 4;
+      text-align: left;
+    }
+
+    .habit-end-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    .habit-streak-val {
+      min-width: 28px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 12.5px;
+      color: var(--primary);
+    }
+
     .tracker-cell {
       width: 24px;
       height: 24px;
@@ -1982,6 +2014,15 @@
     }
     .btn-soft-lime:hover {
       background: var(--lime) !important;
+    }
+    .btn-lime-lilac-grad {
+      background: linear-gradient(135deg, #DDEBC9 0%, #E7E3EC 52%, #E9CFF0 100%) !important;
+      color: var(--primary) !important;
+      border: 1px solid rgba(201, 143, 211, 0.45) !important;
+      box-shadow: 0 4px 12px rgba(201, 143, 211, 0.18) !important;
+    }
+    .btn-lime-lilac-grad:hover {
+      background: linear-gradient(135deg, #D3E5B9 0%, #E2DCEC 52%, #E2BFEA 100%) !important;
     }
 
   </style>
@@ -4103,7 +4144,7 @@
                     <div class="progress-fill" style="width:${pct}%"></div>
                   </div>
                 </div>
-                <button class="btn btn-sm" id="btnAddTodayTask">${tr('btnAddTask')}</button>
+                <button class="btn btn-lilac btn-sm" id="btnAddTodayTask">${tr('btnAddTask')}</button>
               </div>
 
               ${slots.map((sl, idx) => {
@@ -4187,7 +4228,7 @@
                 <label>${tr('wentWellLabel')}</label>
                 <textarea id="dayEndWell" placeholder="${tr('wentWellPlaceholder')}">${esc(state.dayEnd.wentWell)}</textarea>
               </div>
-              <button class="btn" style="width:100%;" id="btnCloseDay">${state.dayEnd.closed ? tr('btnCloseDayAgain') : tr('btnCloseDay')}</button>
+              <button class="btn btn-lime-lilac-grad" style="width:100%;" id="btnCloseDay">${state.dayEnd.closed ? tr('btnCloseDayAgain') : tr('btnCloseDay')}</button>
             </div>
             </div>
           </div>
@@ -4455,8 +4496,7 @@
                   <tr>
                     <th class="habit-col">${tr('habitCol')}</th>
                     ${Array.from({ length: daysInMonth }, (_, i) => `<th>${i + 1}</th>`).join('')}
-                    <th>${tr('streakCol')}</th>
-                    <th></th>
+                    <th class="habit-end-col">${tr('streakCol')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -4473,9 +4513,9 @@
                             <button class="tracker-cell ${on ? 'on' : ''} ${d === todayDay ? 'today-col' : ''}" data-habit-cell="${h.id}" data-date="${iso}">✓</button>
                           </td>`;
                         }).join('')}
-                        <td style="text-align:center;font-weight:800;font-size:12.5px;color:var(--primary);">${streak}${getLang() === 'en' ? 'd' : 'д'}</td>
-                        <td>
-                          <div style="display:flex;gap:3px;">
+                        <td class="habit-end-col">
+                          <div class="habit-end-wrap">
+                            <span class="habit-streak-val">${streak}${getLang() === 'en' ? 'd' : 'д'}</span>
                             <button class="mini-action" data-edit-habit="${h.id}">✎</button>
                             <button class="mini-action del" data-del-habit="${h.id}">✕</button>
                           </div>
@@ -4765,7 +4805,7 @@
                 </div>
 
                 <div class="row-gap" style="margin-bottom:14px;">
-                  <button class="btn ${h.cycle.isPeriodActive ? 'btn-lilac' : ''} btn-sm" id="btnTogglePeriod">
+                  <button class="btn ${h.cycle.isPeriodActive ? 'btn-lilac' : 'btn-soft-lime'} btn-sm" id="btnTogglePeriod">
                     ${h.cycle.isPeriodActive ? tr('periodEndBtn') : tr('periodStartBtn')}
                   </button>
                   ${h.cycle.isPeriodActive ? `
@@ -4781,7 +4821,7 @@
                 <div class="phase-banner">
                   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
                     <div style="font-size:20px;font-weight:800;color:var(--primary);">${cyc.cycleDay} · ${esc(cyc.phase)}</div>
-                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><span class="pill dark">${esc(cyc.badge)}</span><span style="font-size:11.5px;font-weight:500;color:var(--text-muted);">${getLang() === 'en' ? 'recommendations' : 'рекомендации'}</span></div>
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><span class="pill lime">${esc(cyc.badge)}</span><span style="font-size:11.5px;font-weight:500;color:var(--text-muted);">${getLang() === 'en' ? 'recommendations' : 'рекомендации'}</span></div>
                   </div>
                   <div style="font-size:13.5px;margin-bottom:6px;"><strong>${tr('foodNow')}</strong> ${esc(cyc.foodTip)}</div>
                   <div style="font-size:13.5px;"><strong>${tr('moveNow')}</strong> ${esc(cyc.workoutTip)}</div>
@@ -4947,7 +4987,7 @@
                 <p class="hero-sub">${tr('projectsEmptySub')}</p>
               </div>
               <div class="hero-stats">
-                <button class="btn" id="btnAddProject">${tr('btnNewProject')}</button>
+                <button class="btn btn-soft-lime" id="btnAddProject">${tr('btnNewProject')}</button>
               </div>
             </section>
           `;
@@ -4992,7 +5032,7 @@
                 ${esc(p.name)}
               </button>
             `).join('')}
-            <button class="btn btn-sm" id="btnAddProject">${tr('btnNewProject')}</button>
+            <button class="btn btn-soft-lime btn-sm" id="btnAddProject">${tr('btnNewProject')}</button>
             <button class="btn btn-lilac btn-sm" id="btnAddProjAnyTask">${tr('btnAddTask')}</button>
           </div>
 
