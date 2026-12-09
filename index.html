@@ -1996,6 +1996,35 @@
       .proj-card-dated { order: 2; }
       .proj-card-backlog { order: 3; }
       .proj-card-notes { order: 4; }
+      .proj-card-all-status { order: 5; }
+    }
+    .all-proj-status-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .all-proj-status-item {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      transition: border-color 0.15s ease;
+    }
+    .all-proj-status-item.active {
+      border-color: rgba(31, 58, 18, 0.28);
+      background: linear-gradient(135deg, rgba(221, 235, 201, 0.32) 0%, rgba(233, 207, 240, 0.22) 100%);
+    }
+    .all-proj-status-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .all-proj-status-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--primary);
     }
 
     /* Diary compact mini tags & soft-lime action button */
@@ -5088,7 +5117,7 @@
                   <div class="card-title">${tr('projFocusTitle')}</div>
                 </div>
                 <div class="field" style="margin-bottom:0;">
-                  <textarea id="projStatusInput" rows="3" placeholder="${tr('projFocusPlaceholder')}">${esc(currentProj.status)}</textarea>
+                  <textarea id="projStatusInput" rows="3" style="min-height:54px;${currentProj.statusHeight ? `height:${currentProj.statusHeight}px;` : ''}" placeholder="${tr('projFocusPlaceholder')}">${esc(currentProj.status)}</textarea>
                 </div>
               </div>
 
@@ -5097,7 +5126,27 @@
                   <div class="card-title">${tr('projNotesTitle')}</div>
                 </div>
                 <div class="field" style="margin-bottom:0;">
-                  <textarea id="projNotesInput" style="min-height:170px;" placeholder="${tr('projNotesPlaceholder')}">${esc(currentProj.notes)}</textarea>
+                  <textarea id="projNotesInput" style="min-height:54px;height:${currentProj.notesHeight || 170}px;" placeholder="${tr('projNotesPlaceholder')}">${esc(currentProj.notes)}</textarea>
+                </div>
+              </div>
+
+              <div class="card proj-card-all-status">
+                <div class="card-head">
+                  <div class="card-title">${getLang() === 'en' ? '✦ Status & focus across all projects' : '✦ Статус и фокус по всем проектам'}</div>
+                  <span class="pill lime">${projects.length}</span>
+                </div>
+                <div class="all-proj-status-list">
+                  ${projects.map(p => `
+                    <div class="all-proj-status-item ${p.id === currentProj.id ? 'active' : ''}">
+                      <div class="all-proj-status-head">
+                        <span class="all-proj-status-name">${esc(p.name)}</span>
+                        ${p.id === currentProj.id ? `<span class="pill lime diary-tag-mini">${getLang() === 'en' ? 'Current' : 'Текущий'}</span>` : ''}
+                      </div>
+                      <div class="field" style="margin-bottom:0;">
+                        <textarea class="proj-all-status-input" data-all-proj-status="${p.id}" rows="2" style="min-height:54px;${p.allStatusHeight ? `height:${p.allStatusHeight}px;` : ''}" placeholder="${tr('projFocusPlaceholder')}">${esc(p.status)}</textarea>
+                      </div>
+                    </div>
+                  `).join('')}
                 </div>
               </div>
             </div>
@@ -6735,11 +6784,72 @@
         bind('btnAddProjAnyTask', 'click', () => openTaskModal(null, { projectId: state.activeProjectId, date: '', slot: 'day' }));
         bind('projStatusInput', 'input', (e) => {
           const p = state.projects.find(x => x.id === state.activeProjectId);
-          if (p) { p.status = e.target.value; saveState(); }
+          if (p) {
+            p.status = e.target.value;
+            saveState();
+            const mirror = document.querySelector(`[data-all-proj-status="${p.id}"]`);
+            if (mirror && mirror.value !== e.target.value) mirror.value = e.target.value;
+          }
+        });
+        document.querySelectorAll('[data-all-proj-status]').forEach(el => {
+          el.addEventListener('input', (e) => {
+            const projId = el.dataset.allProjStatus;
+            const p = state.projects.find(x => x.id === projId);
+            if (p) {
+              p.status = e.target.value;
+              saveState();
+              if (projId === state.activeProjectId) {
+                const mainInp = document.getElementById('projStatusInput');
+                if (mainInp && mainInp.value !== e.target.value) mainInp.value = e.target.value;
+              }
+            }
+          });
         });
         bind('projNotesInput', 'input', (e) => {
           const p = state.projects.find(x => x.id === state.activeProjectId);
           if (p) { p.notes = e.target.value; saveState(); }
+        });
+
+        const watchTextareaResize = (el, getProj, key) => {
+          if (!el) return;
+          let timer = null;
+          const commitHeight = () => {
+            if (!el.style.height) return;
+            const h = Math.round(parseFloat(el.style.height));
+            const p = getProj();
+            if (p && h >= 50 && p[key] !== h) {
+              p[key] = h;
+              saveState();
+            }
+          };
+          if (typeof ResizeObserver !== 'undefined') {
+            const ro = new ResizeObserver(() => {
+              clearTimeout(timer);
+              timer = setTimeout(commitHeight, 120);
+            });
+            ro.observe(el);
+          }
+          el.addEventListener('mouseup', commitHeight);
+          el.addEventListener('touchend', commitHeight);
+        };
+
+        watchTextareaResize(
+          document.getElementById('projStatusInput'),
+          () => state.projects.find(x => x.id === state.activeProjectId),
+          'statusHeight'
+        );
+        watchTextareaResize(
+          document.getElementById('projNotesInput'),
+          () => state.projects.find(x => x.id === state.activeProjectId),
+          'notesHeight'
+        );
+        document.querySelectorAll('[data-all-proj-status]').forEach(el => {
+          const pid = el.dataset.allProjStatus;
+          watchTextareaResize(
+            el,
+            () => state.projects.find(x => x.id === pid),
+            'allStatusHeight'
+          );
         });
       }
 
