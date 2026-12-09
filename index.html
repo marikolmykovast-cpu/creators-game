@@ -1493,11 +1493,10 @@
 
     @media (max-width: 959px) {
       .home-block-start { order: 1; }
-      .home-block-word { order: 2; }
-      .home-block-plan { order: 3; }
-      .home-block-habits { order: 4; }
-      .home-block-manifest { order: 5; }
-      .home-block-dayend { order: 6; }
+      .home-block-plan { order: 2; }
+      .home-block-habits { order: 3; }
+      .home-block-manifest { order: 4; }
+      .home-block-dayend { order: 5; }
     }
 
     .weekday-chips {
@@ -1627,6 +1626,92 @@
       border-bottom: none;
     }
 
+
+    .topbar {
+      position: relative !important;
+      top: auto !important;
+    }
+
+    @media (min-width: 820px) {
+      .creator-game-card {
+        grid-template-columns: 3.4fr 1fr !important;
+        gap: 20px !important;
+      }
+    }
+
+    .creator-right-panel {
+      padding: 12px 14px !important;
+      gap: 8px !important;
+      border-radius: 18px !important;
+      background: rgba(255, 255, 255, 0.65) !important;
+    }
+
+    .creator-panel-title {
+      font-size: 11px !important;
+      letter-spacing: 0.04em;
+      color: var(--text-muted) !important;
+    }
+
+    .creator-cta-link {
+      padding: 7px 11px !important;
+      font-size: 12px !important;
+      border-radius: 12px !important;
+      background: #FFFFFF !important;
+      color: var(--primary) !important;
+      border-color: var(--border) !important;
+    }
+
+    .creator-cta-link.primary-cta {
+      background: var(--surface-soft) !important;
+      color: var(--primary) !important;
+    }
+
+    .creator-cta-link.lilac-cta {
+      background: rgba(201, 143, 211, 0.14) !important;
+      color: #5C2866 !important;
+    }
+
+    .social-row {
+      gap: 6px !important;
+    }
+
+    .social-icon-btn {
+      padding: 6px 8px !important;
+      font-size: 11px !important;
+    }
+
+    @media (max-width: 767px) {
+      .topbar-inner {
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .topbar-actions {
+        flex: 1 1 100%;
+        justify-content: space-between;
+      }
+      .search-wrap {
+        flex: 1 1 auto !important;
+        width: auto !important;
+        min-width: 120px;
+      }
+    }
+
+    .bottom-backup-footer {
+      max-width: 1240px;
+      margin: 24px auto 90px auto;
+      padding: 0 18px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    @media (min-width: 768px) {
+      .bottom-backup-footer {
+        margin-bottom: 28px;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -1653,9 +1738,6 @@
         </div>
         <button class="btn btn-soft btn-sm" id="btnCloudSync" title="Облако" style="padding:7px 10px;font-size:12px;white-space:nowrap;">☁</button>
         <button class="icon-btn" id="btnSettings" title="Настройки">⚙</button>
-        <button class="icon-btn" id="btnExport" title="Экспорт">⬇</button>
-        <button class="icon-btn" id="btnImportTrigger" title="Импорт">⬆</button>
-        <input type="file" id="importFileInput" accept=".json" class="hidden" />
         <button class="icon-btn primary" id="btnQuickAdd" title="Добавить">+</button>
       </div>
     </div>
@@ -1663,6 +1745,14 @@
 
   <!-- Main Content -->
   <main class="container" id="app"></main>
+
+  <!-- Bottom Backup Footer -->
+  <footer class="bottom-backup-footer">
+    <button class="btn btn-soft btn-sm" id="btnExport">⬇ Экспорт данных (JSON)</button>
+    <button class="btn btn-soft btn-sm" id="btnImportTrigger">⬆ Импорт данных (JSON)</button>
+    <input type="file" id="importFileInput" accept=".json" class="hidden" />
+  </footer>
+
 
   <!-- Mobile Bottom Navigation -->
   <nav class="mobile-nav" id="mobileNav"></nav>
@@ -1756,10 +1846,10 @@
           todayPlus: 'сегодня',
           starRules: '+1 за задачу · +5 за закрытый день',
           editAvatarBtn: 'Персонаж и фото',
-          authorSpaceTitle: 'Пространство автора',
-          btnDonate: 'Поблагодарить автора',
-          btnEnterSpace: 'Вход в пространство «Контекст Бытия»',
-          btnBuyBook: 'Книга «Игра в отражении себя»',
+          authorSpaceTitle: 'Создатель: Мари Колмыкова',
+          btnDonate: 'Поблагодарить',
+          btnEnterSpace: '«Контекст Бытия»',
+          btnBuyBook: 'Книга',
           dayStartTitle: '✦ Старт дня',
           dayStartPill: 'из точки естьности',
           dayStartPrompt: '«Допустим, я есть центр вселенной, создающий все элементы мира, есть только то, что есть, и все бытие сейчас выглядит именно так — тогда что сегодня истинно должно быть проявлено, если этому не мешать?»',
@@ -1902,6 +1992,12 @@
           addBtn: 'Добавить',
           weekdaysShort: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'],
           symptomsList: ['Ясная голова', 'Лёгкость в теле', 'Усталость', 'Тянет низ живота', 'Отечность', 'Перепады настроения', 'Хороший сон'],
+          periodStartBtn: '🩸 Начало менструации',
+          periodEndBtn: '✓ Конец менструации',
+          cycleHistoryBtn: '📋 История цикла',
+          cycleHistoryTitle: 'История цикла',
+          cycleHistoryEmpty: 'Пока нет сохранённых записей. Нажмите «Начало менструации», чтобы начать историю.',
+          blogCalendarTitle: '📅 Календарь публикаций на неделю',
           blogStatuses: ['Идея', 'В работе', 'Готово', 'Опубликовано']
         },
         en: {
@@ -1933,10 +2029,10 @@
           todayPlus: 'today',
           starRules: '+1 per task · +5 per closed day',
           editAvatarBtn: 'Avatar & Photo',
-          authorSpaceTitle: 'Author Space',
-          btnDonate: 'Thank the Author',
-          btnEnterSpace: 'Enter "Context of Being" Space',
-          btnBuyBook: 'Book "The Game of Reflecting Yourself"',
+          authorSpaceTitle: 'Creator: Mari Kolmykova',
+          btnDonate: 'Thank Author',
+          btnEnterSpace: '"Context of Being"',
+          btnBuyBook: 'Book',
           dayStartTitle: '✦ Start of Day',
           dayStartPill: 'from presence',
           dayStartPrompt: '"Suppose I am the center of the universe creating every element of the world, there is only what is, and all of being looks just like this right now — then what is truly meant to be manifested today if nothing interferes?"',
@@ -2079,7 +2175,29 @@
           addBtn: 'Add',
           weekdaysShort: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
           symptomsList: ['Clear mind', 'Light body', 'Fatigue', 'Cramping', 'Bloating', 'Mood swings', 'Good sleep'],
+          periodStartBtn: '🩸 Period started',
+          periodEndBtn: '✓ Period ended',
+          cycleHistoryBtn: '📋 Cycle history',
+          cycleHistoryTitle: 'Cycle History',
+          cycleHistoryEmpty: 'No saved records yet. Tap "Period started" to log your cycle.',
+          blogCalendarTitle: '📅 Weekly Content Calendar',
           blogStatuses: ['Idea', 'In progress', 'Ready', 'Published']
+        }
+      };
+
+
+      const BLOG_FORMATS = {
+        ru: {
+          Instagram: ['Рилс', 'Пост', 'Сторис', 'Видео', 'Карусель'],
+          YouTube: ['Длинное видео', 'Shorts', 'Прямой эфир', 'Пост в сообществе'],
+          Telegram: ['Пост', 'Кружок', 'Голосовой подкаст', 'Сторис', 'Эфир'],
+          TikTok: ['Короткое видео', 'Карусель (фото)', 'Прямой эфир']
+        },
+        en: {
+          Instagram: ['Reels', 'Post', 'Stories', 'Video', 'Carousel'],
+          YouTube: ['Long Video', 'Shorts', 'Live Stream', 'Community Post'],
+          Telegram: ['Post', 'Video Note', 'Voice Podcast', 'Stories', 'Live'],
+          TikTok: ['Short Video', 'Photo Carousel', 'Live']
         }
       };
 
@@ -2400,7 +2518,7 @@
           activeTab: 'home',
           activeProjectId: 'proj_1',
           profile: {
-            name: defaultName || (authSession && authSession.user && (authSession.user.user_metadata && authSession.user.user_metadata.full_name || authSession.user.email.split('@')[0])) || '',
+            name: defaultName || (authSession && authSession.user && authSession.user.user_metadata && authSession.user.user_metadata.full_name) || '',
             gender: 'female', // 'female' | 'male'
             photoDataUrl: ''
           },
@@ -2477,7 +2595,10 @@
               lastStartDate: addDaysISO(t, -7),
               cycleLength: 28,
               periodLength: 5,
-              symptoms: []
+              symptoms: [],
+              isPeriodActive: false,
+              currentPeriodStart: '',
+              history: []
             },
             workouts: [
               {
@@ -2534,6 +2655,9 @@
           workouts: Array.isArray(rawHealth.workouts) ? rawHealth.workouts : def.health.workouts
         };
         if (!Array.isArray(s.health.cycle.symptoms)) s.health.cycle.symptoms = [];
+        if (!Array.isArray(s.health.cycle.history)) s.health.cycle.history = [];
+        if (typeof s.health.cycle.isPeriodActive !== 'boolean') s.health.cycle.isPeriodActive = false;
+        if (typeof s.health.cycle.currentPeriodStart !== 'string') s.health.cycle.currentPeriodStart = '';
 
         // Normalize workouts to new perpetual schedule format
         const curWeek = getWeekStartISO(todayISO());
@@ -3026,8 +3150,8 @@
         }
         const brandEl = document.getElementById('brandTitle');
         if (brandEl) {
-          const uname = (state.profile && state.profile.name) ? state.profile.name.trim().toLowerCase() : (getLang() === 'en' ? 'creator' : 'творец');
-          brandEl.textContent = `${uname} · ${tr('brandSuffix')}`;
+          const uname = (state.profile && state.profile.name) ? state.profile.name.trim() : (getLang() === 'en' ? 'Cabinet' : 'Кабинет');
+          brandEl.textContent = uname;
         }
         const searchEl = document.getElementById('globalSearch');
         if (searchEl) searchEl.placeholder = tr('searchPlaceholder');
@@ -3036,6 +3160,10 @@
         const enBtn = document.getElementById('btnLangEn');
         if (ruBtn) ruBtn.classList.toggle('active', getLang() === 'ru');
         if (enBtn) enBtn.classList.toggle('active', getLang() === 'en');
+        const expBtn = document.getElementById('btnExport');
+        const impBtn = document.getElementById('btnImportTrigger');
+        if (expBtn) expBtn.textContent = getLang() === 'en' ? '⬇ Export backup (JSON)' : '⬇ Экспорт данных (JSON)';
+        if (impBtn) impBtn.textContent = getLang() === 'en' ? '⬆ Import backup (JSON)' : '⬆ Импорт данных (JSON)';
 
         const dNav = document.getElementById('desktopNav');
         const mNav = document.getElementById('mobileNav');
@@ -3167,10 +3295,6 @@
         const quoteObj = BOOK_QUOTES[(state.dayStart.quoteIndex || 0) % BOOK_QUOTES.length];
         const quoteText = lang === 'en' ? quoteObj.en : quoteObj.ru;
 
-        const studyLang = (state.ui && state.ui.studyLang) || 'en';
-        const filteredWords = state.dictionary.filter(w => (w.lang || 'en') === studyLang);
-        const word = filteredWords.length ? filteredWords[(state.wordOfDayIndex || 0) % filteredWords.length] : null;
-
         const slots = [
           { key: 'morning', label: tr('slotMorning') },
           { key: 'day', label: tr('slotDay') },
@@ -3183,7 +3307,12 @@
           <section class="section-hero">
             <div>
               <div class="hero-kicker">${tr('heroHomeKicker')} · ${formatDisplayDate(t)}</div>
-              <h1 class="hero-title">${esc(getGreeting())}</h1>
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <h1 class="hero-title">${esc(getGreeting())}</h1>
+                <button class="btn btn-soft btn-sm" id="btnQuickEditName" style="padding:5px 11px;font-size:12px;">
+                  ${(state.profile && state.profile.name && state.profile.name.trim()) ? '✎ ' + (getLang() === 'en' ? 'Name' : 'Имя') : '+ ' + (getLang() === 'en' ? 'Add your name' : 'Указать имя')}
+                </button>
+              </div>
               <p class="hero-sub">${tr('heroHomeSub')}</p>
             </div>
             <div class="hero-stats">
@@ -3228,7 +3357,7 @@
             </div>
 
             <div class="creator-right-panel">
-              <div class="creator-panel-title">✦ ${tr('authorSpaceTitle')} · Мария Колмыкова</div>
+              <div class="creator-panel-title">✦ ${tr('authorSpaceTitle')}</div>
               <div class="creator-links-col">
                 <a class="creator-cta-link primary-cta" href="${AUTHOR_LINKS.donate}" target="_blank" rel="noopener noreferrer">
                   <span>💛 ${tr('btnDonate')}</span>
@@ -3287,35 +3416,6 @@
                 <button class="check-btn ${state.dayStart.mainThingDone ? 'checked' : ''}" id="btnToggleMainThing">${state.dayStart.mainThingDone ? '✓' : ''}</button>
                 <textarea id="mainThingInput" rows="2" placeholder="${tr('mainThingPlaceholder')}">${esc(state.dayStart.mainThing)}</textarea>
               </div>
-            </div>
-
-            <!-- Слово дня (14 языков) -->
-            <div class="card home-block-right home-block-word">
-              <div class="card-head">
-                <div class="card-title">${tr('wordTitle')}</div>
-                <button class="btn btn-soft btn-sm" id="btnOpenDict">${tr('dictBtn')} (${filteredWords.length})</button>
-              </div>
-              <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
-                <span style="font-size:12px;font-weight:700;color:var(--text-muted);">${tr('studyLangLabel')}</span>
-                <select id="studyLangSelect" style="width:auto;padding:6px 12px;font-size:12.5px;font-weight:700;">
-                  ${STUDY_LANGUAGES.map(l => `<option value="${l.code}" ${studyLang === l.code ? 'selected' : ''}>${lang === 'en' ? l.nameEn : l.nameRu}</option>`).join('')}
-                </select>
-              </div>
-              ${word ? `
-                <div class="word-card-inner">
-                  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
-                    <div>
-                      <div class="word-en">${esc(word.word)}</div>
-                      <div class="word-ru">${esc(word.translation)}</div>
-                    </div>
-                    <button class="icon-btn" id="btnSpeakWord" title="${tr('btnSpeak')}">🔊</button>
-                  </div>
-                  ${word.example ? `<div class="word-ex">«${esc(word.example)}»</div>` : ''}
-                  <div style="margin-top:12px;display:flex;gap:8px;">
-                    <button class="btn btn-soft btn-sm" id="btnNextWord">${tr('btnNextWord')}</button>
-                  </div>
-                </div>
-              ` : `<div class="empty-note">${tr('dictEmpty')}</div>`}
             </div>
 
             <!-- План на сегодня (задачи + тренировки + блог) -->
@@ -3770,6 +3870,61 @@
               `).join('')}
             </div>
           </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">${tr('blogCalendarTitle')}</div>
+            </div>
+            <div class="week-grid">
+              ${(() => {
+                const t = todayISO();
+                const loc = getLang() === 'en' ? 'en-US' : 'ru-RU';
+                const now = new Date();
+                const dow = now.getDay();
+                const monOff = dow === 0 ? -6 : 1 - dow;
+                const monDt = new Date(now.getFullYear(), now.getMonth(), now.getDate() + monOff);
+                const cols = [];
+                for (let i = 0; i < 7; i++) {
+                  const dt = new Date(monDt.getFullYear(), monDt.getMonth(), monDt.getDate() + i);
+                  const iso = formatISODate(dt);
+                  const dayName = dt.toLocaleDateString(loc, { weekday: 'long' });
+                  const shortDt = dt.toLocaleDateString(loc, { day: 'numeric', month: 'short' });
+                  const dayPosts = state.blogPosts.filter(p => p.date === iso);
+                  cols.push(`
+                    <div class="day-card ${iso === t ? 'today' : ''}">
+                      <div class="card-head" style="margin-bottom:10px;">
+                        <div>
+                          <div style="font-weight:800;font-size:15px;color:var(--primary);text-transform:capitalize;">${esc(dayName)}</div>
+                          <div style="font-size:12px;color:var(--text-muted);">${esc(shortDt)} ${iso === t ? '· ' + tr('todayLabel') : ''}</div>
+                        </div>
+                        <button class="icon-btn" style="width:30px;height:30px;font-size:16px;" data-add-blog-date="${iso}" title="${tr('btnAddPost')}">+</button>
+                      </div>
+                      <div class="task-list">
+                        ${dayPosts.length ? dayPosts.map(p => `
+                          <div class="task-row" style="background:#FFFFFF;">
+                            <div class="task-body" style="flex:1 1 100%;">
+                              <div class="task-title">${esc(p.title)}</div>
+                            </div>
+                            <div class="task-footer">
+                              <div class="task-meta">
+                                <span class="pill lilac">${esc(p.platform)}</span>
+                                <span class="pill lime">${esc(p.format)}</span>
+                                <span class="pill">${esc(p.status)}</span>
+                              </div>
+                              <div class="task-actions">
+                                <button class="mini-action" data-edit-post="${p.id}">✎</button>
+                              </div>
+                            </div>
+                          </div>
+                        `).join('') : `<div class="empty-note" style="padding:10px;font-size:12px;">${tr('noPosts')}</div>`}
+                      </div>
+                    </div>
+                  `);
+                }
+                return cols.join('');
+              })()}
+            </div>
+          </div>
         `;
       }
 
@@ -3847,6 +4002,16 @@
                   <div class="card-title">${tr('cycleTitle')}</div>
                   <span class="pill lilac">${tr('untilNext')} ${cyc.daysUntilNext} ${tr('daysShort')}</span>
                 </div>
+
+                <div class="row-gap" style="margin-bottom:14px;">
+                  <button class="btn ${h.cycle.isPeriodActive ? 'btn-lilac' : ''} btn-sm" id="btnTogglePeriod">
+                    ${h.cycle.isPeriodActive ? tr('periodEndBtn') : tr('periodStartBtn')}
+                  </button>
+                  <button class="btn btn-soft btn-sm" id="btnShowCycleHistory">
+                    ${tr('cycleHistoryBtn')} (${(h.cycle.history || []).length})
+                  </button>
+                </div>
+
                 <div class="phase-banner">
                   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
                     <div style="font-size:20px;font-weight:800;color:var(--primary);">${cyc.cycleDay} · ${esc(cyc.phase)}</div>
@@ -4651,10 +4816,17 @@
         });
       }
 
-      function openBlogPostModal(id = null) {
+      function openBlogPostModal(id = null, defaultDate = '') {
         const isEn = getLang() === 'en';
         const existing = id ? state.blogPosts.find(p => p.id === id) : null;
         const statuses = tr('blogStatuses');
+        const initPlatform = existing ? existing.platform : 'Instagram';
+        const langKey = getLang();
+        const formatsMap = BLOG_FORMATS[langKey] || BLOG_FORMATS.ru;
+        const initFormats = formatsMap[initPlatform] || formatsMap.Instagram;
+        const initFormat = existing ? existing.format : initFormats[0];
+        const initDate = existing ? (existing.date || '') : (defaultDate || todayISO());
+
         openModal(`
           <div class="modal-head">
             <div class="card-title">${existing ? (isEn ? 'Edit post' : 'Редактировать публикацию') : tr('btnAddPost')}</div>
@@ -4668,18 +4840,21 @@
             <div class="field">
               <label>${isEn ? 'Platform' : 'Площадка'}</label>
               <select id="mPostPlatform">
-                ${['Instagram', 'YouTube', 'Telegram', 'TikTok'].map(pl => `<option value="${pl}" ${existing && existing.platform === pl ? 'selected' : ''}>${pl}</option>`).join('')}
+                ${['Instagram', 'YouTube', 'Telegram', 'TikTok'].map(pl => `<option value="${pl}" ${initPlatform === pl ? 'selected' : ''}>${pl}</option>`).join('')}
               </select>
             </div>
             <div class="field">
               <label>${isEn ? 'Format' : 'Формат'}</label>
-              <input type="text" id="mPostFormat" value="${esc(existing ? existing.format : 'Reels / Post')}" />
+              <select id="mPostFormat">
+                ${initFormats.map(fm => `<option value="${esc(fm)}" ${initFormat === fm ? 'selected' : ''}>${esc(fm)}</option>`).join('')}
+                ${!initFormats.includes(initFormat) && initFormat ? `<option value="${esc(initFormat)}" selected>${esc(initFormat)}</option>` : ''}
+              </select>
             </div>
           </div>
           <div class="grid-equal-2" style="gap:10px;">
             <div class="field">
               <label>${isEn ? 'Date' : 'Дата'}</label>
-              <input type="date" id="mPostDate" value="${esc(existing ? (existing.date || '') : todayISO())}" />
+              <input type="date" id="mPostDate" value="${esc(initDate)}" />
             </div>
             <div class="field">
               <label>${isEn ? 'Status' : 'Статус'}</label>
@@ -4693,11 +4868,17 @@
             <button class="btn" id="mPostSave">${tr('saveBtn')}</button>
           </div>
         `, (box) => {
+          const platSel = box.querySelector('#mPostPlatform');
+          const fmtSel = box.querySelector('#mPostFormat');
+          platSel.addEventListener('change', () => {
+            const list = formatsMap[platSel.value] || formatsMap.Instagram;
+            fmtSel.innerHTML = list.map(fm => `<option value="${esc(fm)}">${esc(fm)}</option>`).join('');
+          });
           box.querySelector('#mPostSave').addEventListener('click', () => {
             const title = box.querySelector('#mPostTitle').value.trim();
             if (!title) return;
-            const platform = box.querySelector('#mPostPlatform').value;
-            const format = box.querySelector('#mPostFormat').value.trim() || 'Post';
+            const platform = platSel.value;
+            const format = fmtSel.value;
             const date = box.querySelector('#mPostDate').value;
             const status = box.querySelector('#mPostStatus').value;
             if (existing) Object.assign(existing, { title, platform, format, date, status });
@@ -4705,6 +4886,50 @@
             saveState();
             closeModal();
             render();
+          });
+        });
+      }
+
+      function openCycleHistoryModal() {
+        const isEn = getLang() === 'en';
+        const hist = (state.health.cycle.history || []).slice().sort((a, b) => (b.startDate || '').localeCompare(a.startDate || ''));
+        openModal(`
+          <div class="modal-head">
+            <div class="card-title">📋 ${tr('cycleHistoryTitle')}</div>
+            <button class="icon-btn" data-close-modal>✕</button>
+          </div>
+          ${state.health.cycle.isPeriodActive && state.health.cycle.currentPeriodStart ? `
+            <div class="phase-banner" style="margin-bottom:12px;">
+              <strong>${isEn ? 'Current period started:' : 'Текущая менструация началась:'}</strong> ${esc(state.health.cycle.currentPeriodStart)}
+            </div>
+          ` : ''}
+          <div style="max-height:300px;overflow-y:auto;">
+            ${hist.length ? hist.map(item => {
+              let daysTxt = '';
+              if (item.startDate && item.endDate) {
+                const d1 = new Date(item.startDate);
+                const d2 = new Date(item.endDate);
+                const diff = Math.max(1, Math.round((d2 - d1) / (1000 * 60 * 60 * 24)) + 1);
+                daysTxt = isEn ? ` (${diff} d)` : ` (${diff} дн.)`;
+              }
+              return `
+                <div class="setting-row">
+                  <div>
+                    <div style="font-weight:800;font-size:14px;">${esc(item.startDate)} → ${esc(item.endDate || '...')}${daysTxt}</div>
+                  </div>
+                  <button class="mini-action del" data-del-cycle-rec="${item.id}">✕</button>
+                </div>
+              `;
+            }).join('') : `<div class="empty-note">${tr('cycleHistoryEmpty')}</div>`}
+          </div>
+        `, (box) => {
+          box.querySelectorAll('[data-del-cycle-rec]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              state.health.cycle.history = state.health.cycle.history.filter(x => x.id !== btn.dataset.delCycleRec);
+              saveState();
+              openCycleHistoryModal();
+              render();
+            });
           });
         });
       }
@@ -4869,6 +5094,7 @@
         };
 
         // Home
+        bind('btnQuickEditName', 'click', () => openSimpleModal(tr('yourNameLabel'), (state.profile && state.profile.name) || '', (val) => { state.profile.name = val; }));
         bind('btnOpenAvatarSettings', 'click', openSettingsModal);
         bind('btnEditCharacter', 'click', openSettingsModal);
         bind('dayStartAnswer', 'input', (e) => { state.dayStart.answer = e.target.value; saveState(); });
@@ -5120,6 +5346,30 @@
         });
 
         // Health
+
+        document.querySelectorAll('[data-add-blog-date]').forEach(btn => {
+          btn.addEventListener('click', () => openBlogPostModal(null, btn.dataset.addBlogDate));
+        });
+        bind('btnTogglePeriod', 'click', () => {
+          const c = state.health.cycle;
+          const t = todayISO();
+          if (!c.isPeriodActive) {
+            c.isPeriodActive = true;
+            c.currentPeriodStart = t;
+            c.lastStartDate = t;
+            showToast(getLang() === 'en' ? 'Period start logged' : 'Начало менструации отмечено');
+          } else {
+            const startDt = c.currentPeriodStart || c.lastStartDate || t;
+            if (!Array.isArray(c.history)) c.history = [];
+            c.history.unshift({ id: uid(), startDate: startDt, endDate: t });
+            c.isPeriodActive = false;
+            c.currentPeriodStart = '';
+            showToast(getLang() === 'en' ? 'Saved to cycle history' : 'Сохранено в историю цикла');
+          }
+          saveState();
+          render();
+        });
+        bind('btnShowCycleHistory', 'click', openCycleHistoryModal);
         bind('btnToggleCycleBlock', 'click', () => {
           state.ui.healthShowCycle = !(state.ui.healthShowCycle !== false);
           saveState();
@@ -5307,7 +5557,6 @@
         const matches = [];
         state.tasks.forEach(t => { if (t.title.toLowerCase().includes(q)) matches.push({ type: tr('tabs.week'), text: t.title, tab: 'week' }); });
         state.ideas.forEach(i => { if (i.title.toLowerCase().includes(q)) matches.push({ type: tr('tabs.blog'), text: i.title, tab: 'blog' }); });
-        state.dictionary.forEach(w => { if (w.word.toLowerCase().includes(q) || w.translation.toLowerCase().includes(q)) matches.push({ type: tr('dictBtn'), text: `${w.word} — ${w.translation}`, tab: 'home' }); });
         state.projects.forEach(p => { if (p.name.toLowerCase().includes(q)) matches.push({ type: tr('tabs.projects'), text: p.name, tab: 'projects', projId: p.id }); });
 
         if (!matches.length) {
