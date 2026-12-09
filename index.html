@@ -2026,6 +2026,34 @@
       font-weight: 800;
       color: var(--primary);
     }
+    .ta-resize-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    .ta-resize-handle {
+      height: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: ns-resize;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      margin-top: 2px;
+    }
+    .ta-resize-handle span {
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(31, 58, 18, 0.22);
+      transition: background 0.15s ease, width 0.15s ease;
+    }
+    .ta-resize-handle:hover span,
+    .ta-resize-handle.dragging span {
+      background: var(--primary);
+      width: 52px;
+    }
     #projStatusInput,
     .proj-all-status-input {
       font-size: 13.5px;
@@ -5168,8 +5196,9 @@
                 <div class="card-head">
                   <div class="card-title">${tr('projFocusTitle')}</div>
                 </div>
-                <div class="field" style="margin-bottom:0;">
+                <div class="field ta-resize-wrap" style="margin-bottom:0;">
                   <textarea id="projStatusInput" rows="3" style="min-height:54px;${currentProj.statusHeight ? `height:${currentProj.statusHeight}px;` : ''}" placeholder="${tr('projFocusPlaceholder')}">${esc(currentProj.status)}</textarea>
+                  <div class="ta-resize-handle" data-resize-target="projStatusInput" data-resize-proj="${currentProj.id}" data-resize-key="statusHeight" title="${getLang() === 'en' ? 'Drag to resize' : 'Потяните, чтобы изменить высоту'}"><span></span></div>
                 </div>
               </div>
 
@@ -5177,8 +5206,9 @@
                 <div class="card-head">
                   <div class="card-title">${tr('projNotesTitle')}</div>
                 </div>
-                <div class="field" style="margin-bottom:0;">
+                <div class="field ta-resize-wrap" style="margin-bottom:0;">
                   <textarea id="projNotesInput" style="min-height:54px;height:${currentProj.notesHeight || 170}px;" placeholder="${tr('projNotesPlaceholder')}">${esc(currentProj.notes)}</textarea>
+                  <div class="ta-resize-handle" data-resize-target="projNotesInput" data-resize-proj="${currentProj.id}" data-resize-key="notesHeight" title="${getLang() === 'en' ? 'Drag to resize' : 'Потяните, чтобы изменить высоту'}"><span></span></div>
                 </div>
               </div>
 
@@ -5194,8 +5224,9 @@
                         <span class="all-proj-status-name">${esc(p.name)}</span>
                         ${p.id === currentProj.id ? `<span class="pill lime diary-tag-mini">${getLang() === 'en' ? 'Current' : 'Текущий'}</span>` : ''}
                       </div>
-                      <div class="field" style="margin-bottom:0;">
+                      <div class="field ta-resize-wrap" style="margin-bottom:0;">
                         <textarea class="proj-all-status-input" data-all-proj-status="${p.id}" rows="2" style="min-height:54px;${p.allStatusHeight ? `height:${p.allStatusHeight}px;` : ''}" placeholder="${tr('projFocusPlaceholder')}">${esc(p.status)}</textarea>
+                        <div class="ta-resize-handle" data-resize-all-proj="${p.id}" data-resize-proj="${p.id}" data-resize-key="allStatusHeight" title="${getLang() === 'en' ? 'Drag to resize' : 'Потяните, чтобы изменить высоту'}"><span></span></div>
                       </div>
                     </div>
                   `).join('')}
@@ -6866,7 +6897,6 @@
 
         const watchTextareaResize = (el, getProj, key) => {
           if (!el) return;
-          let timer = null;
           const commitHeight = () => {
             if (!el.style.height) return;
             const h = Math.round(parseFloat(el.style.height));
@@ -6878,14 +6908,58 @@
           };
           if (typeof ResizeObserver !== 'undefined') {
             const ro = new ResizeObserver(() => {
-              clearTimeout(timer);
-              timer = setTimeout(commitHeight, 120);
+              commitHeight();
             });
             ro.observe(el);
           }
           el.addEventListener('mouseup', commitHeight);
           el.addEventListener('touchend', commitHeight);
         };
+
+        document.querySelectorAll('.ta-resize-handle').forEach(handle => {
+          const targetId = handle.dataset.resizeTarget;
+          const allProjId = handle.dataset.resizeAllProj;
+          const projId = handle.dataset.resizeProj;
+          const key = handle.dataset.resizeKey;
+          const ta = targetId
+            ? document.getElementById(targetId)
+            : document.querySelector(`[data-all-proj-status="${allProjId}"]`);
+          if (!ta) return;
+
+          let dragging = false;
+          let startY = 0;
+          let startH = 0;
+
+          const finishDrag = () => {
+            if (!dragging) return;
+            dragging = false;
+            handle.classList.remove('dragging');
+            const finalH = Math.round(parseFloat(ta.style.height) || ta.getBoundingClientRect().height);
+            const p = state.projects.find(x => x.id === projId);
+            if (p && finalH >= 50) {
+              p[key] = finalH;
+              saveState();
+            }
+          };
+
+          handle.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            dragging = true;
+            startY = e.clientY;
+            startH = ta.getBoundingClientRect().height;
+            handle.classList.add('dragging');
+            try { handle.setPointerCapture(e.pointerId); } catch (err) {}
+          });
+
+          handle.addEventListener('pointermove', (e) => {
+            if (!dragging) return;
+            const newH = Math.max(54, Math.min(900, Math.round(startH + (e.clientY - startY))));
+            ta.style.height = newH + 'px';
+          });
+
+          handle.addEventListener('pointerup', finishDrag);
+          handle.addEventListener('pointercancel', finishDrag);
+        });
 
         watchTextareaResize(
           document.getElementById('projStatusInput'),
