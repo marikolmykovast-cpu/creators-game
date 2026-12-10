@@ -5708,14 +5708,20 @@
             </div>
           </section>
 
-          <div class="toggle-pill-bar" style="flex-wrap:wrap;margin-bottom:14px;">
+          <div class="toggle-pill-bar" style="flex-wrap:wrap;margin-bottom:14px;align-items:center;">
             <span style="font-size:12px;font-weight:800;color:var(--text-muted);margin-right:4px;">${isEn ? 'Platforms:' : 'Площадки:'}</span>
             ${allPlatforms.map(pl => {
               const checked = platforms.includes(pl);
+              const platIcons = {
+                Instagram: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>',
+                Telegram: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"/><path d="M22 2L15 22L11 13L2 9L22 2Z"/></svg>',
+                YouTube: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="4"/><polygon points="10,9 16,12 10,15" fill="currentColor"/></svg>',
+                TikTok: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>'
+              };
               return `
-                <button type="button" class="filter-toggle-btn ${checked ? 'active' : ''}" data-toggle-blog-platform="${pl}">
-                  <span style="display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:5px;border:1.5px solid currentColor;font-size:11px;line-height:1;">${checked ? '✓' : ''}</span>
-                  <span>${pl}</span>
+                <button type="button" class="filter-toggle-btn ${checked ? 'active' : ''}" data-toggle-blog-platform="${pl}" title="${pl}" aria-label="${pl}" style="padding:7px 11px;gap:6px;">
+                  <span style="display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:4px;border:1.5px solid currentColor;font-size:10px;line-height:1;">${checked ? '✓' : ''}</span>
+                  <span style="display:inline-flex;align-items:center;justify-content:center;">${platIcons[pl] || pl}</span>
                 </button>
               `;
             }).join('')}
