@@ -6,7 +6,7 @@
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Личный кабинет · Игра творца реальности</title>
+  <title>index</title>
   <style>
     :root {
       --bg: #E3E7DE;
@@ -4576,11 +4576,17 @@
         const hasDiary = Array.isArray(s.diary) && s.diary.length > 0;
         const hasBlog = Array.isArray(s.blogPosts) && s.blogPosts.length > 0;
         const hasIdeas = Array.isArray(s.ideas) && s.ideas.length > 0;
-        const hasHabitLogs = Array.isArray(s.habits) && s.habits.some(h => h && h.logs && Object.keys(h.logs).length > 0);
-        const hasMoreProjects = Array.isArray(s.projects) && (s.projects.length > 1 || (s.projects[0] && (s.projects[0].status || s.projects[0].notes)));
+        const hasHabitLogs = Array.isArray(s.habits) && (
+          s.habits.some(h => h && ((h.logs && Object.keys(h.logs).length > 0) || !['hab_1', 'hab_2', 'hab_3'].includes(h.id)))
+        );
+        const hasMoreProjects = Array.isArray(s.projects) && (s.projects.length > 1 || (s.projects[0] && (s.projects[0].status || s.projects[0].notes || s.projects[0].id !== 'proj_1')));
         const hasStars = s.game && Number(s.game.stars || 0) > 0;
         const hasName = s.profile && Boolean((s.profile.name || '').trim() || s.profile.photoDataUrl);
-        return hasTasks || hasDiary || hasBlog || hasIdeas || hasHabitLogs || hasMoreProjects || hasStars || hasName;
+        const hasDayText = (s.dayStart && Boolean((s.dayStart.answer || '').trim() || (s.dayStart.mainThing || '').trim())) || (s.dayEnd && Boolean((s.dayEnd.wentWell || '').trim()));
+        const hasManifest = Array.isArray(s.manifestations) && s.manifestations.some(m => m && m.id !== 'man_1');
+        const hasCycleHist = s.health && s.health.cycle && Array.isArray(s.health.cycle.history) && s.health.cycle.history.length > 0;
+        const hasWorkouts = s.health && Array.isArray(s.health.workouts) && s.health.workouts.some(w => w && w.id !== 'wk_1');
+        return hasTasks || hasDiary || hasBlog || hasIdeas || hasHabitLogs || hasMoreProjects || hasStars || hasName || hasDayText || hasManifest || hasCycleHist || hasWorkouts;
       }
 
       async function pushToCloud(keepalive = false) {
@@ -4623,7 +4629,15 @@
           }
           if (res.ok) {
             lastSyncError = '';
+            window.__sync401Notified = false;
             setSyncBadge('☁ Ок', getLang() === 'en' ? 'Synced with cloud' : 'Синхронизировано с облаком');
+          } else if (res.status === 401) {
+            lastSyncError = '401';
+            setSyncBadge('☁ !', getLang() === 'en' ? 'Session expired — sign in again' : 'Сессия истекла — войдите заново');
+            if (!window.__sync401Notified) {
+              window.__sync401Notified = true;
+              showToast(getLang() === 'en' ? 'Cloud session expired — please sign in again ☁' : 'Сессия облака истекла — войдите заново, чтобы данные сохранялись ☁');
+            }
           } else {
             const errTxt = await res.text().catch(() => '');
             lastSyncError = `${res.status}: ${errTxt.slice(0, 70)}`;
@@ -4640,6 +4654,21 @@
             syncTimer = setTimeout(() => { pushToCloud(); }, 300);
           }
         }
+      }
+
+      function getBackupStorageKey() {
+        const uidPart = authSession && authSession.user && authSession.user.id
+          ? authSession.user.id
+          : 'local_guest';
+        return STORAGE_PREFIX + 'backup_' + uidPart;
+      }
+
+      function saveAutoBackupIfMeaningful(s) {
+        try {
+          if (hasMeaningfulUserData(s)) {
+            localStorage.setItem(getBackupStorageKey(), JSON.stringify(s));
+          }
+        } catch (e) {}
       }
 
       async function pullFromCloud(manual = false) {
@@ -4664,20 +4693,41 @@
             });
           }
           if (!res.ok) {
+            if (res.status === 401) {
+              lastSyncError = '401';
+              setSyncBadge('☁ !', getLang() === 'en' ? 'Session expired — sign in again' : 'Сессия истекла — войдите заново');
+              if (manual || !window.__sync401Notified) {
+                window.__sync401Notified = true;
+                showToast(getLang() === 'en' ? 'Cloud session expired — tap ☁ ! to sign in again' : 'Сессия облака истекла — нажмите «☁ !», чтобы войти заново');
+              }
+              return;
+            }
             const errTxt = await res.text().catch(() => '');
             lastSyncError = `${res.status}: ${errTxt.slice(0, 70)}`;
             setSyncBadge('☁ !', lastSyncError);
             if (manual) showToast(lastSyncError);
             return;
           }
+          lastSyncError = '';
+          window.__sync401Notified = false;
           const rows = await res.json();
           if (Array.isArray(rows) && rows.length > 0 && rows[0].data) {
             const cloudData = rows[0].data;
             const cloudTs = Number(cloudData._updatedAt || Date.parse(rows[0].updated_at) || 0);
             const localTs = Number(state._updatedAt || 0);
-            const localEmpty = localTs === 0 || (!hasMeaningfulUserData(state) && hasMeaningfulUserData(cloudData));
+            const cloudHasData = hasMeaningfulUserData(cloudData);
+            const localHasData = hasMeaningfulUserData(state);
+            const localEmpty = localTs === 0 || (!localHasData && cloudHasData);
+
+            if (!cloudHasData && localHasData) {
+              isSyncing = false;
+              await pushToCloud();
+              if (manual) showToast(getLang() === 'en' ? 'Synced to cloud ☁' : 'Отправлено в облако ☁');
+              return;
+            }
 
             if (cloudTs > localTs || localEmpty) {
+              saveAutoBackupIfMeaningful(state);
               const keepTab = state.activeTab;
               state = normalizeLoadedState(cloudData);
               rolloverNewDay(false);
@@ -4700,8 +4750,10 @@
             return;
           }
           setSyncBadge('☁ Ок', 'Synced');
+          return true;
         } catch (e) {
           setSyncBadge('☁ Офлайн', 'Offline');
+          return false;
         } finally {
           isSyncing = false;
         }
@@ -4726,11 +4778,18 @@
 
       function loadUserLocalState() {
         try {
-          const raw = localStorage.getItem(getUserStorageKey());
+          const key = getUserStorageKey();
+          const raw = localStorage.getItem(key);
           if (raw) {
             state = normalizeLoadedState(JSON.parse(raw));
           } else {
-            state = buildInitialState();
+            const guestRaw = (authSession && authSession.user) ? localStorage.getItem(STORAGE_PREFIX + 'local_guest') : null;
+            if (guestRaw) {
+              const guestParsed = normalizeLoadedState(JSON.parse(guestRaw));
+              state = hasMeaningfulUserData(guestParsed) ? guestParsed : buildInitialState();
+            } else {
+              state = buildInitialState();
+            }
           }
         } catch (e) {
           state = buildInitialState();
@@ -6395,6 +6454,18 @@
             }).join('')}
           </div>
 
+          ${(() => {
+            try {
+              const bRaw = localStorage.getItem(getBackupStorageKey());
+              if (bRaw) {
+                const bObj = JSON.parse(bRaw);
+                if (hasMeaningfulUserData(bObj)) {
+                  return `<div style="margin-bottom:12px;"><button type="button" class="btn btn-soft btn-sm" id="btnRestoreAutoBackup">↺ ${isEn ? 'Restore previous local snapshot' : 'Восстановить прошлую локальную копию'}</button></div>`;
+                }
+              }
+            } catch (e) {}
+            return '';
+          })()}
           <div style="font-size:12px;font-weight:800;color:var(--primary);text-transform:uppercase;margin:12px 0 6px;">${tr('cloudAccountTitle')}</div>
           <div style="background:var(--surface-soft);padding:12px;border-radius:16px;margin-bottom:14px;font-size:13px;">
             ${authSession && authSession.user
@@ -6591,6 +6662,22 @@
               localGuestMode = false;
               closeModal();
               render();
+            });
+          }
+
+          const restoreBakBtn = box.querySelector('#btnRestoreAutoBackup');
+          if (restoreBakBtn) {
+            restoreBakBtn.addEventListener('click', () => {
+              try {
+                const bRaw = localStorage.getItem(getBackupStorageKey());
+                if (bRaw) {
+                  state = normalizeLoadedState(JSON.parse(bRaw));
+                  saveState();
+                  closeModal();
+                  render();
+                  showToast(isEn ? 'Previous snapshot restored!' : 'Прошлая копия восстановлена!');
+                }
+              } catch (e) {}
             });
           }
 
@@ -7941,7 +8028,16 @@
 
       document.getElementById('btnSettings').addEventListener('click', openSettingsModal);
       document.getElementById('btnQuickAdd').addEventListener('click', () => openTaskModal(null, { date: todayISO(), slot: 'day' }));
-      document.getElementById('btnCloudSync').addEventListener('click', () => pullFromCloud(true));
+      document.getElementById('btnCloudSync').addEventListener('click', () => {
+        if (lastSyncError === '401') {
+          saveStoredSession(null);
+          localGuestMode = false;
+          render();
+          showToast(getLang() === 'en' ? 'Sign in again to resume cloud sync ☁' : 'Войдите заново, чтобы продолжить синхронизацию ☁');
+          return;
+        }
+        pullFromCloud(true);
+      });
       document.getElementById('btnTopAuth').addEventListener('click', () => {
         const isEn = getLang() === 'en';
         if (authSession && authSession.user) {
@@ -8125,9 +8221,9 @@
         loadUserLocalState();
         render();
         if (isCloudConfigured() && authSession && authSession.user) {
-          await pullFromCloud(false);
-          initialCloudSyncDone = true;
-          if (pendingCloudPush) {
+          const syncedOk = await pullFromCloud(false);
+          initialCloudSyncDone = Boolean(syncedOk);
+          if (syncedOk && pendingCloudPush) {
             pendingCloudPush = false;
             pushToCloud();
           }
