@@ -4733,8 +4733,10 @@
 
       function getHabitStreak(habit) {
         const t = todayISO();
+        const checkedDates = Object.keys(habit.logs || {}).filter(d => habit.logs[d] && d <= t).sort();
+        if (!checkedDates.length) return 0;
         let streak = 0;
-        let checkDate = habit.logs[t] ? t : addDaysISO(t, -1);
+        let checkDate = checkedDates[checkedDates.length - 1];
         while (habit.logs[checkDate]) {
           streak++;
           checkDate = addDaysISO(checkDate, -1);
