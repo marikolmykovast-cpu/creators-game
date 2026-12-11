@@ -2496,6 +2496,7 @@
           projFocusPlaceholder: 'Текущий фокус и ближайший шаг по проекту...',
           projNotesTitle: '✎ Ключевые заметки',
           projNotesPlaceholder: 'Запиши заметку, мысль или договорённость по проекту...',
+          btnAddProjNote: '+ Заметка',
           btnPublishProjNote: 'Опубликовать ✓',
           projNotesEmpty: 'Опубликованные заметки по проекту появятся здесь.',
           projLinksTitle: '🔗 Ссылки и материалы',
@@ -2684,6 +2685,7 @@
           projFocusPlaceholder: 'Current focus and next step...',
           projNotesTitle: '✎ Key Notes',
           projNotesPlaceholder: 'Write a note, thought, or decision for this project...',
+          btnAddProjNote: '+ Note',
           btnPublishProjNote: 'Publish ✓',
           projNotesEmpty: 'Published project notes will appear here.',
           projLinksTitle: '🔗 Links & Materials',
@@ -6218,32 +6220,26 @@
               <div class="card proj-card-notes">
                 <div class="card-head">
                   <div class="card-title">${tr('projNotesTitle')}</div>
-                  <span class="pill lilac">${formatDisplayDate(todayISO())}</span>
+                  <button class="btn btn-soft-lime btn-sm" id="btnAddProjNote">${tr('btnAddProjNote')}</button>
                 </div>
-                <div class="field" style="margin-bottom:10px;">
-                  <textarea id="projNoteInput" rows="3" placeholder="${tr('projNotesPlaceholder')}"></textarea>
-                </div>
-                <button class="btn btn-soft-lime" id="btnSaveProjNote">${tr('btnPublishProjNote')}</button>
-                <div style="margin-top:14px;">
-                  ${(Array.isArray(currentProj.noteEntries) && currentProj.noteEntries.length) ? `
-                    <div class="task-list">
-                      ${currentProj.noteEntries.map(entry => `
-                        <div class="task-row" style="background:var(--surface-soft);">
-                          <div class="task-body" style="flex:1 1 100%;">
-                            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
-                              <span style="font-size:12px;font-weight:700;color:var(--text-muted);">${formatDisplayDate(entry.date)}</span>
-                            </div>
-                            <div style="font-size:14px;line-height:1.55;color:var(--text);white-space:pre-wrap;">${esc(entry.text)}</div>
+                ${(Array.isArray(currentProj.noteEntries) && currentProj.noteEntries.length) ? `
+                  <div class="task-list">
+                    ${currentProj.noteEntries.map(entry => `
+                      <div class="task-row" style="background:var(--surface-soft);">
+                        <div class="task-body" style="flex:1 1 100%;">
+                          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
+                            <span style="font-size:12px;font-weight:700;color:var(--text-muted);">${formatDisplayDate(entry.date)}</span>
                           </div>
-                          <div class="task-actions">
-                            <button class="mini-action" data-edit-proj-note="${entry.id}">✎</button>
-                            <button class="mini-action del" data-del-proj-note="${entry.id}">✕</button>
-                          </div>
+                          <div style="font-size:14px;line-height:1.55;color:var(--text);white-space:pre-wrap;">${esc(entry.text)}</div>
                         </div>
-                      `).join('')}
-                    </div>
-                  ` : `<div class="empty-note">${tr('projNotesEmpty')}</div>`}
-                </div>
+                        <div class="task-actions">
+                          <button class="mini-action" data-edit-proj-note="${entry.id}">✎</button>
+                          <button class="mini-action del" data-del-proj-note="${entry.id}">✕</button>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                ` : `<div class="empty-note">${tr('projNotesEmpty')}</div>`}
               </div>
             </div>
 
@@ -6811,6 +6807,49 @@
             saveState();
             closeModal();
             render();
+          });
+        });
+      }
+
+      function openProjectNoteModal(projectId, noteId = null) {
+        const isEn = getLang() === 'en';
+        const proj = state.projects.find(p => p.id === projectId);
+        if (!proj) return;
+        if (!Array.isArray(proj.noteEntries)) proj.noteEntries = [];
+        const existing = noteId ? proj.noteEntries.find(n => n.id === noteId) : null;
+        openModal(`
+          <div class="modal-head">
+            <div class="card-title">${existing ? (isEn ? 'Edit note' : 'Редактировать заметку') : (isEn ? 'New note' : 'Новая заметка')}</div>
+            <button class="icon-btn" data-close-modal>✕</button>
+          </div>
+          <div style="margin-bottom:10px;">
+            <span class="pill lilac">${formatDisplayDate(existing ? existing.date : todayISO())}</span>
+          </div>
+          <div class="field">
+            <textarea id="projNoteModalText" rows="5" placeholder="${tr('projNotesPlaceholder')}">${esc(existing ? existing.text : '')}</textarea>
+          </div>
+          <div class="row-gap" style="justify-content:flex-end;">
+            <button class="btn btn-soft" data-close-modal>${tr('cancelBtn')}</button>
+            <button class="btn" id="btnSaveProjNoteModal">${existing ? tr('saveBtn') : tr('btnPublishProjNote')}</button>
+          </div>
+        `, (box) => {
+          const ta = box.querySelector('#projNoteModalText');
+          if (ta) ta.focus();
+          box.querySelector('#btnSaveProjNoteModal').addEventListener('click', () => {
+            const val = ta ? ta.value.trim() : '';
+            if (!val) {
+              if (ta) ta.focus();
+              return;
+            }
+            if (existing) {
+              existing.text = val;
+            } else {
+              proj.noteEntries.unshift({ id: 'pnote_' + uid(), date: todayISO(), text: val });
+            }
+            saveState();
+            closeModal();
+            render();
+            if (!existing) showToast(isEn ? 'Note published ✦' : 'Заметка опубликована ✦');
           });
         });
       }
@@ -8095,48 +8134,9 @@
             }
           });
         });
-        bind('btnSaveProjNote', 'click', () => {
-          const p = state.projects.find(x => x.id === state.activeProjectId);
-          const inp = document.getElementById('projNoteInput');
-          const txt = inp ? inp.value.trim() : '';
-          if (!p || !txt) return;
-          if (!Array.isArray(p.noteEntries)) p.noteEntries = [];
-          p.noteEntries.unshift({ id: 'pnote_' + uid(), date: todayISO(), text: txt });
-          inp.value = '';
-          saveState();
-          render();
-          showToast(getLang() === 'en' ? 'Note published ✦' : 'Заметка опубликована ✦');
-        });
+        bind('btnAddProjNote', 'click', () => openProjectNoteModal(state.activeProjectId));
         document.querySelectorAll('[data-edit-proj-note]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const p = state.projects.find(x => x.id === state.activeProjectId);
-            if (!p || !Array.isArray(p.noteEntries)) return;
-            const entry = p.noteEntries.find(n => n.id === btn.dataset.editProjNote);
-            if (!entry) return;
-            const isEn = getLang() === 'en';
-            openModal(`
-              <div class="modal-head">
-                <div class="card-title">${isEn ? 'Edit note' : 'Редактировать заметку'}</div>
-                <button class="icon-btn" data-close-modal>✕</button>
-              </div>
-              <div class="field">
-                <textarea id="editProjNoteText" rows="4">${esc(entry.text)}</textarea>
-              </div>
-              <div class="row-gap" style="justify-content:flex-end;">
-                <button class="btn btn-soft" data-close-modal>${tr('cancelBtn')}</button>
-                <button class="btn" id="btnSaveEditedProjNote">${tr('saveBtn')}</button>
-              </div>
-            `, (box) => {
-              box.querySelector('#btnSaveEditedProjNote').addEventListener('click', () => {
-                const val = box.querySelector('#editProjNoteText').value.trim();
-                if (!val) return;
-                entry.text = val;
-                saveState();
-                closeModal();
-                render();
-              });
-            });
-          });
+          btn.addEventListener('click', () => openProjectNoteModal(state.activeProjectId, btn.dataset.editProjNote));
         });
         document.querySelectorAll('[data-del-proj-note]').forEach(btn => {
           btn.addEventListener('click', () => {
