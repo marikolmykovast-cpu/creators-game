@@ -4500,10 +4500,62 @@
         } catch (e) {}
       }
 
+      let pendingOAuthError = '';
+
+      function formatAuthError(rawMsg) {
+        const msg = String(rawMsg || '').trim();
+        const low = msg.toLowerCase();
+        const isEn = getLang() === 'en';
+        if (!msg) return isEn ? 'Sign-in error. Please try again.' : 'Ошибка входа. Попробуйте ещё раз.';
+        if (low.includes('user already registered') || low.includes('already been registered')) {
+          return isEn
+            ? 'This email is already registered. Switch to "Sign in" above or click "Continue with Google".'
+            : 'Этот email уже зарегистрирован. Переключитесь на вкладку «Вход» или нажмите «Войти через Google».';
+        }
+        if (low.includes('invalid login credentials')) {
+          return isEn
+            ? 'Invalid email or password. If you previously signed in with Google, click "Continue with Google".'
+            : 'Неверный email или пароль. Если вы ранее регистрировались через Google — нажмите «Войти через Google».';
+        }
+        if (low.includes('email not confirmed')) {
+          return isEn
+            ? 'Email is not confirmed yet. Check your inbox and spam folder, or sign in with Google.'
+            : 'Почта ещё не подтверждена. Проверьте входящие и папку «Спам» или войдите через Google.';
+        }
+        if (low.includes('oauth state') || low.includes('bad_oauth_state')) {
+          return isEn
+            ? 'Google sign-in session expired or was interrupted. Open this page in a regular browser (Chrome, Safari, Yandex, etc.), not inside a messenger app, and try again.'
+            : 'Сессия входа через Google истекла или прервалась. Откройте кабинет в обычном браузере (Chrome, Safari, Яндекс и др.), а не внутри мессенджера, и попробуйте снова.';
+        }
+        if (low.includes('failed to fetch') || low.includes('load failed') || low.includes('networkerror')) {
+          return isEn
+            ? 'Could not reach the server. Please check your internet connection or try switching network / VPN.'
+            : 'Не удалось связаться с сервером. Проверьте интернет, отключите блокировщик или попробуйте сменить сеть / VPN.';
+        }
+        if (low.includes('rate limit') || low.includes('too many requests')) {
+          return isEn
+            ? 'Too many attempts in a row. Please wait a couple of minutes and try again.'
+            : 'Слишком много попыток подряд. Подождите пару минут и попробуйте снова.';
+        }
+        return msg;
+      }
+
       async function parseOAuthRedirectIfAny() {
+        const hashParams = window.location.hash ? new URLSearchParams(window.location.hash.slice(1)) : new URLSearchParams();
+        const searchParams = window.location.search ? new URLSearchParams(window.location.search) : new URLSearchParams();
+        const oauthErr = hashParams.get('error_description') || hashParams.get('error') || searchParams.get('error_description') || searchParams.get('error');
+        if (oauthErr) {
+          pendingOAuthError = formatAuthError(oauthErr);
+          const cleanParams = new URLSearchParams(window.location.search);
+          cleanParams.delete('error');
+          cleanParams.delete('error_code');
+          cleanParams.delete('error_description');
+          const qs = cleanParams.toString();
+          history.replaceState(null, '', window.location.pathname + (qs ? '?' + qs : ''));
+          return false;
+        }
         if (!window.location.hash) return false;
-        const hash = window.location.hash.slice(1);
-        const params = new URLSearchParams(hash);
+        const params = hashParams;
         const accessToken = params.get('access_token');
         const refreshToken = params.get('refresh_token');
         if (!accessToken) return false;
@@ -4922,16 +4974,20 @@
               <input type="password" id="authPassword" placeholder="••••••••" />
             </div>
 
-            <div id="authErrorBox" style="color:var(--danger);font-size:12.5px;font-weight:700;margin-bottom:10px;display:none;"></div>
+            <div id="authErrorBox" style="color:var(--danger);font-size:12.5px;font-weight:700;line-height:1.45;margin-bottom:10px;display:${pendingOAuthError ? 'block' : 'none'};">${pendingOAuthError ? esc(pendingOAuthError) : ''}</div>
+            <div id="authInfoBox" style="color:var(--primary);background:var(--accent-soft, #eef6e6);border-radius:12px;padding:10px 12px;font-size:12.5px;font-weight:600;line-height:1.45;margin-bottom:10px;display:none;"></div>
 
             <button class="btn" id="btnAuthSubmit" style="width:100%;margin-bottom:12px;">
               ${isSignup ? (isEn ? 'Create account' : 'Создать аккаунт') : (isEn ? 'Sign in with Email' : 'Войти по почте')}
             </button>
 
-            <button class="google-btn" id="btnGoogleAuth" style="margin-bottom:12px;">
+            <button class="google-btn" id="btnGoogleAuth" style="margin-bottom:8px;">
               <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/><path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.8-.4-2.8s.2-2 .4-2.8L1.6 6.4C.6 8.1 0 10 0 12s.6 3.9 1.6 5.6l3.7-2.8z"/><path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5L1.6 16.1C3.5 20.1 7.4 23 12 23z"/></svg>
               <span>${isEn ? 'Continue with Google' : 'Войти через Google'}</span>
             </button>
+            <div style="font-size:11.5px;line-height:1.4;color:var(--text-muted);text-align:center;margin-bottom:12px;">
+              ${isEn ? 'Tip: open this page in a regular browser (Chrome, Safari, Yandex, etc.), not inside a messenger app.' : 'Совет: открывайте кабинет в обычном браузере (Chrome, Safari, Яндекс и др.), а не внутри мессенджера.'}
+            </div>
 
             <button class="btn btn-soft" id="btnLocalGuest" style="width:100%;">
               ${isEn ? 'Try locally on this device' : 'Продолжить локально на этом устройстве'}
@@ -7466,7 +7522,10 @@
             const email = (document.getElementById('authEmail').value || '').trim();
             const password = document.getElementById('authPassword').value || '';
             const errBox = document.getElementById('authErrorBox');
+            const infoBox = document.getElementById('authInfoBox');
+            pendingOAuthError = '';
             errBox.style.display = 'none';
+            if (infoBox) infoBox.style.display = 'none';
 
             if (!email || password.length < 6) {
               errBox.textContent = getLang() === 'en' ? 'Enter a valid email and password (6+ chars)' : 'Введите email и пароль (от 6 символов)';
@@ -7492,7 +7551,14 @@
                   render();
                   pullFromCloud(false);
                 } else {
-                  showToast(getLang() === 'en' ? 'Check your email to confirm registration!' : 'Проверьте почту для подтверждения регистрации!');
+                  const confirmMsg = getLang() === 'en'
+                    ? 'Account created! Check your email (and spam folder) to confirm registration, then sign in.'
+                    : 'Аккаунт создан! Проверьте почту (и папку «Спам»), перейдите по ссылке из письма и затем войдите.';
+                  if (infoBox) {
+                    infoBox.textContent = confirmMsg;
+                    infoBox.style.display = 'block';
+                  }
+                  showToast(confirmMsg);
                 }
               } else {
                 const res = await fetch(`${PUBLIC_SUPABASE_URL}/auth/v1/token?grant_type=password`, {
@@ -7510,7 +7576,7 @@
                 initialCloudSyncDone = true;
               }
             } catch (err) {
-              errBox.textContent = err.message;
+              errBox.textContent = formatAuthError(err && err.message);
               errBox.style.display = 'block';
             }
           });
