@@ -2096,7 +2096,58 @@
       .proj-card-dated { order: 2; }
       .proj-card-backlog { order: 3; }
       .proj-card-notes { order: 4; }
-      .proj-card-all-status { order: 5; }
+      .proj-card-links { order: 5; }
+      .proj-card-all-status { order: 6; }
+    }
+    .proj-links-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .proj-link-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .proj-link-item:hover {
+      border-color: rgba(31, 58, 18, 0.25);
+    }
+    .proj-link-main {
+      min-width: 0;
+      flex: 1;
+    }
+    .proj-link-anchor {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--primary);
+      text-decoration: underline;
+      text-decoration-color: rgba(31, 58, 18, 0.28);
+      text-underline-offset: 3px;
+      word-break: break-word;
+    }
+    .proj-link-anchor:hover {
+      text-decoration-color: var(--primary);
+    }
+    .proj-link-ext {
+      font-size: 12px;
+      opacity: 0.72;
+      flex-shrink: 0;
+    }
+    .proj-link-comment {
+      margin-top: 4px;
+      font-size: 12.5px;
+      line-height: 1.4;
+      color: var(--text-muted);
+      word-break: break-word;
     }
     .all-proj-status-list {
       display: flex;
@@ -2443,8 +2494,11 @@
           btnAddUndatedTask: '+ Задача без даты',
           projFocusTitle: '✦ Статус / фокус проекта',
           projFocusPlaceholder: 'Текущий фокус и ближайший шаг по проекту...',
-          projNotesTitle: '✎ Ключевые заметки и материалы',
-          projNotesPlaceholder: 'Ссылки, мысли, гипотезы, контакты...',
+          projNotesTitle: '✎ Ключевые заметки',
+          projNotesPlaceholder: 'Мысли, гипотезы, контакты, важные детали...',
+          projLinksTitle: '🔗 Ссылки и материалы',
+          btnAddProjLink: '+ Ссылка',
+          projLinksEmpty: 'Добавьте ссылки на документы, папки, доски или Gemini Notebook по проекту.',
           diaryKicker: 'архив состояний и открытий',
           diaryTitle: 'Дневник',
           diarySub: 'Мысли и инсайты, итоги дня и события, которые уже проявились в реальности.',
@@ -2626,8 +2680,11 @@
           btnAddUndatedTask: '+ Backlog Task',
           projFocusTitle: '✦ Project Focus / Status',
           projFocusPlaceholder: 'Current focus and next step...',
-          projNotesTitle: '✎ Key Notes & Materials',
-          projNotesPlaceholder: 'Links, thoughts, ideas, contacts...',
+          projNotesTitle: '✎ Key Notes',
+          projNotesPlaceholder: 'Thoughts, ideas, contacts, key details...',
+          projLinksTitle: '🔗 Links & Materials',
+          btnAddProjLink: '+ Add link',
+          projLinksEmpty: 'Add links to project documents, folders, boards, or Gemini Notebook.',
           diaryKicker: 'archive of states & insights',
           diaryTitle: 'Diary',
           diarySub: 'Thoughts and insights, daily reflections, and manifested intentions.',
@@ -4242,7 +4299,8 @@
               shortTag: 'Проект',
               tagline: 'Опишите главную цель или вектор вашего проекта',
               status: '',
-              notes: ''
+              notes: '',
+              links: []
             }
           ],
           _updatedAt: 0
@@ -4272,6 +4330,14 @@
         if (!Array.isArray(s.blogPosts)) s.blogPosts = [];
         if (!Array.isArray(s.ideas)) s.ideas = [];
         if (!Array.isArray(s.projects)) s.projects = [];
+        s.projects = s.projects.map(p => Object.assign({ links: [] }, p, {
+          links: Array.isArray(p && p.links) ? p.links.map(l => ({
+            id: (l && l.id) || uid(),
+            title: String((l && l.title) || ''),
+            url: String((l && l.url) || ''),
+            comment: String((l && l.comment) || '')
+          })).filter(l => l.url || l.title) : []
+        }));
 
         const rawHealth = (raw && raw.health) || {};
         s.health = {
@@ -4487,7 +4553,7 @@
         const hasHabitLogs = Array.isArray(s.habits) && (
           s.habits.some(h => h && ((h.logs && Object.keys(h.logs).length > 0) || !['hab_1', 'hab_2', 'hab_3'].includes(h.id)))
         );
-        const hasMoreProjects = Array.isArray(s.projects) && (s.projects.length > 1 || (s.projects[0] && (s.projects[0].status || s.projects[0].notes || s.projects[0].id !== 'proj_1')));
+        const hasMoreProjects = Array.isArray(s.projects) && (s.projects.length > 1 || (s.projects[0] && (s.projects[0].status || s.projects[0].notes || (Array.isArray(s.projects[0].links) && s.projects[0].links.length > 0) || s.projects[0].id !== 'proj_1')));
         const hasStars = s.game && Number(s.game.stars || 0) > 0;
         const hasName = s.profile && Boolean((s.profile.name || '').trim() || s.profile.photoDataUrl);
         const hasDayText = (s.dayStart && Boolean((s.dayStart.answer || '').trim() || (s.dayStart.mainThing || '').trim())) || (s.dayEnd && Boolean((s.dayEnd.wentWell || '').trim()));
@@ -6148,6 +6214,34 @@
                 </div>
               </div>
 
+              <div class="card proj-card-links">
+                <div class="card-head">
+                  <div class="card-title">${tr('projLinksTitle')}</div>
+                  <button class="btn btn-soft-lime btn-sm" id="btnAddProjLink">${tr('btnAddProjLink')}</button>
+                </div>
+                <div class="proj-links-list">
+                  ${(Array.isArray(currentProj.links) && currentProj.links.length) ? currentProj.links.map(link => {
+                    const rawUrl = String(link.url || '').trim();
+                    const href = /^(javascript|data|vbscript):/i.test(rawUrl) ? '#' : (/^https?:\/\//i.test(rawUrl) ? rawUrl : (rawUrl ? 'https://' + rawUrl : '#'));
+                    return `
+                      <div class="proj-link-item">
+                        <div class="proj-link-main">
+                          <a class="proj-link-anchor" href="${esc(href)}" target="_blank" rel="noopener noreferrer">
+                            <span>${esc(link.title || link.url)}</span>
+                            <span class="proj-link-ext" aria-hidden="true">↗</span>
+                          </a>
+                          ${link.comment ? `<div class="proj-link-comment">${esc(link.comment)}</div>` : ''}
+                        </div>
+                        <div class="task-actions">
+                          <button class="mini-action" data-edit-proj-link="${link.id}">✎</button>
+                          <button class="mini-action del" data-del-proj-link="${link.id}">✕</button>
+                        </div>
+                      </div>
+                    `;
+                  }).join('') : `<div class="empty-note">${tr('projLinksEmpty')}</div>`}
+                </div>
+              </div>
+
               <div class="card proj-card-all-status">
                 <div class="card-head">
                   <div class="card-title">${getLang() === 'en' ? '✦ Status & focus across all projects' : '✦ Статус и фокус по всем проектам'}</div>
@@ -6664,9 +6758,66 @@
                 shortTag,
                 tagline,
                 status: '',
-                notes: ''
+                notes: '',
+                links: []
               });
               state.activeProjectId = newId;
+            }
+            saveState();
+            closeModal();
+            render();
+          });
+        });
+      }
+
+      function openProjectLinkModal(projectId, linkId = null) {
+        const isEn = getLang() === 'en';
+        const proj = state.projects.find(p => p.id === projectId);
+        if (!proj) return;
+        if (!Array.isArray(proj.links)) proj.links = [];
+        const existing = linkId ? proj.links.find(l => l.id === linkId) : null;
+        openModal(`
+          <div class="modal-head">
+            <div class="card-title">${existing ? (isEn ? 'Edit link' : 'Редактировать ссылку') : (isEn ? 'Add link / material' : 'Добавить ссылку или материал')}</div>
+            <button class="icon-btn" data-close-modal>✕</button>
+          </div>
+          <div class="field">
+            <label>${isEn ? 'Title' : 'Название'}</label>
+            <input type="text" id="projLinkTitleInput" value="${esc(existing ? existing.title : '')}" placeholder="${isEn ? 'e.g., Docs folder, Gemini Notebook, Contract...' : 'Например: Папка с документами, Gemini Notebook, Договор...'}" />
+          </div>
+          <div class="field">
+            <label>${isEn ? 'Link (URL)' : 'Ссылка (URL)'}</label>
+            <input type="url" id="projLinkUrlInput" value="${esc(existing ? existing.url : '')}" placeholder="https://..." />
+          </div>
+          <div class="field">
+            <label>${isEn ? 'Comment (optional)' : 'Комментарий (необязательно)'}</label>
+            <textarea id="projLinkCommentInput" rows="2" placeholder="${isEn ? 'What is inside or why this link matters...' : 'Кратко: что внутри или зачем эта ссылка...'}">${esc(existing ? existing.comment : '')}</textarea>
+          </div>
+          <div class="row-gap" style="justify-content:flex-end;">
+            <button class="btn btn-soft" data-close-modal>${tr('cancelBtn')}</button>
+            <button class="btn" id="btnSaveProjLink">${tr('saveBtn')}</button>
+          </div>
+        `, (box) => {
+          box.querySelector('#btnSaveProjLink').addEventListener('click', () => {
+            const url = box.querySelector('#projLinkUrlInput').value.trim();
+            if (!url) {
+              box.querySelector('#projLinkUrlInput').focus();
+              showToast(isEn ? 'Please enter a URL' : 'Введите ссылку');
+              return;
+            }
+            const title = box.querySelector('#projLinkTitleInput').value.trim() || url;
+            const comment = box.querySelector('#projLinkCommentInput').value.trim();
+            if (existing) {
+              existing.title = title;
+              existing.url = url;
+              existing.comment = comment;
+            } else {
+              proj.links.push({
+                id: 'lnk_' + uid(),
+                title,
+                url,
+                comment
+              });
             }
             saveState();
             closeModal();
@@ -7902,6 +8053,19 @@
         bind('projNotesInput', 'input', (e) => {
           const p = state.projects.find(x => x.id === state.activeProjectId);
           if (p) { p.notes = e.target.value; saveState(); }
+        });
+        bind('btnAddProjLink', 'click', () => openProjectLinkModal(state.activeProjectId));
+        document.querySelectorAll('[data-edit-proj-link]').forEach(btn => {
+          btn.addEventListener('click', () => openProjectLinkModal(state.activeProjectId, btn.dataset.editProjLink));
+        });
+        document.querySelectorAll('[data-del-proj-link]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const p = state.projects.find(x => x.id === state.activeProjectId);
+            if (!p || !Array.isArray(p.links)) return;
+            p.links = p.links.filter(l => l.id !== btn.dataset.delProjLink);
+            saveState();
+            render();
+          });
         });
 
         const watchTextareaResize = (el, getProj, key) => {
