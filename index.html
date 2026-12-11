@@ -5000,7 +5000,7 @@
         const t = todayISO();
         const lang = getLang();
         const regularTodayTasks = state.tasks.filter(x => {
-          if (x.inToCreate && !x.createdInWeekDay && (!x.date || !x.time)) return false;
+          if (x.inToCreate && !x.date) return false;
           return x.date === t || (!x.date && x.slot !== 'unscheduled');
         });
         const todayWorkouts = getTodayWorkouts();
@@ -5366,12 +5366,12 @@
               done: p.status === 'Опубликовано' || p.status === 'Published'
             }));
         };
-        const weekTasks = state.tasks.filter(x => (!x.inToCreate || x.createdInWeekDay || (x.date && x.time)) && days.some(d => d.iso === x.date));
+        const weekTasks = state.tasks.filter(x => x.date && days.some(d => d.iso === x.date));
         const weekWorkoutsAll = days.flatMap(d => getWorkoutsForDay(d.iso));
         const weekBlogAll = days.flatMap(d => getBlogPostsForDay(d.iso));
         const weekTotalCount = weekTasks.length + weekWorkoutsAll.length + weekBlogAll.length;
         const weekDone = weekTasks.filter(x => x.done).length + weekWorkoutsAll.filter(w => w.done).length + weekBlogAll.filter(b => b.done).length;
-        const overdueTasks = state.tasks.filter(x => x.date && x.date < t && !x.done && (!x.inToCreate || x.time));
+        const overdueTasks = state.tasks.filter(x => x.date && x.date < t && !x.done);
 
         return `
           <section class="section-hero">
@@ -5435,7 +5435,7 @@
 
           <div class="week-grid">
             ${days.map(d => {
-              const list = state.tasks.filter(x => x.date === d.iso && (!x.inToCreate || x.createdInWeekDay || (x.date && x.time))).map(task => ({ kind: 'task', time: task.time || '', task }));
+              const list = state.tasks.filter(x => x.date === d.iso).map(task => ({ kind: 'task', time: task.time || '', task }));
               const dayWorkouts = getWorkoutsForDay(d.iso);
               const dayBlogPosts = getBlogPostsForDay(d.iso);
               const combined = [...list, ...dayWorkouts, ...dayBlogPosts].sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
@@ -5446,7 +5446,10 @@
                       <div style="font-weight:800;font-size:15px;color:var(--primary);text-transform:capitalize;">${esc(d.name)}</div>
                       <div style="font-size:12px;color:var(--text-muted);">${esc(d.short)} ${d.isToday ? '· ' + tr('todayLabel') : ''}</div>
                     </div>
-                    <button class="icon-btn" style="width:30px;height:30px;font-size:16px;" data-add-task-date="${d.iso}" title="${tr('btnAdd')}">+</button>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                      <button class="icon-btn" style="width:30px;height:30px;font-size:13px;" data-pick-tocreate-date="${d.iso}" title="${lang === 'en' ? 'Add from To Create (no date)' : 'Добавить из To Create (без даты)'}">✦</button>
+                      <button class="icon-btn" style="width:30px;height:30px;font-size:16px;" data-add-task-date="${d.iso}" title="${tr('btnAdd')}">+</button>
+                    </div>
                   </div>
                   <div class="task-list">
                     ${combined.length ? combined.map(item => {
@@ -7394,7 +7397,61 @@
           render();
         });
         document.querySelectorAll('[data-add-task-date]').forEach(btn => {
-          btn.addEventListener('click', () => openTaskModal(null, { date: btn.dataset.addTaskDate, slot: 'day' }));
+          btn.addEventListener('click', () => openTaskModal(null, { date: btn.dataset.addTaskDate, slot: 'day', inToCreate: true }));
+        });
+        document.querySelectorAll('[data-pick-tocreate-date]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const targetDate = btn.dataset.pickTocreateDate;
+            const isEn = getLang() === 'en';
+            const undated = state.tasks.filter(x => x.inToCreate && !x.date && !x.done);
+            openModal(`
+              <div class="modal-head">
+                <div class="card-title">✦ ${isEn ? 'Add from To Create' : 'Добавить из To Create'}</div>
+                <button class="icon-btn" data-close-modal>✕</button>
+              </div>
+              <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:12px;">${isEn ? `Date: ${esc(targetDate)}` : `На дату: ${esc(targetDate)}`}</div>
+              <div style="max-height:320px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
+                ${undated.length ? undated.map(item => {
+                  const proj = state.projects.find(p => p.id === item.projectId);
+                  const tagText = proj ? (proj.shortTag || proj.name.split(' ')[0]) : '';
+                  return `
+                    <button type="button" class="task-row" data-assign-tocreate-id="${item.id}" style="width:100%;text-align:left;cursor:pointer;border:1px solid var(--border);">
+                      <div class="task-body" style="flex:1;">
+                        <div class="task-title">${esc(item.title)}</div>
+                        ${proj ? `<div class="task-meta" style="margin-top:4px;"><span class="pill lilac">${esc(tagText)}</span></div>` : ''}
+                      </div>
+                      <span class="pill lime" style="flex-shrink:0;">+ ${isEn ? 'Add' : 'Добавить'}</span>
+                    </button>
+                  `;
+                }).join('') : `<div class="empty-note">${isEn ? 'No undated tasks in To Create.' : 'В «To Create» сейчас нет задач без даты.'}</div>`}
+              </div>
+              <div class="row-gap" style="justify-content:space-between;">
+                <button type="button" class="btn btn-soft btn-sm" id="btnNewTaskInsteadOfPick">+ ${isEn ? 'Create new task' : 'Создать новую задачу'}</button>
+                <button type="button" class="btn btn-soft btn-sm" data-close-modal>${tr('cancelBtn')}</button>
+              </div>
+            `, (box) => {
+              box.querySelectorAll('[data-assign-tocreate-id]').forEach(row => {
+                row.addEventListener('click', () => {
+                  const task = state.tasks.find(x => x.id === row.dataset.assignTocreateId);
+                  if (task) {
+                    task.date = targetDate;
+                    if (!task.slot || task.slot === 'unscheduled') task.slot = 'day';
+                    saveState();
+                    closeModal();
+                    render();
+                    showToast(isEn ? 'Added to week plan ✦' : 'Добавлено в план дня ✦');
+                  }
+                });
+              });
+              const newBtn = box.querySelector('#btnNewTaskInsteadOfPick');
+              if (newBtn) {
+                newBtn.addEventListener('click', () => {
+                  closeModal();
+                  openTaskModal(null, { date: targetDate, slot: 'day', inToCreate: true });
+                });
+              }
+            });
+          });
         });
 
         // Tasks (Home, Week, Projects)
