@@ -2495,7 +2495,9 @@
           projFocusTitle: '✦ Статус / фокус проекта',
           projFocusPlaceholder: 'Текущий фокус и ближайший шаг по проекту...',
           projNotesTitle: '✎ Ключевые заметки',
-          projNotesPlaceholder: 'Мысли, гипотезы, контакты, важные детали...',
+          projNotesPlaceholder: 'Запиши заметку, мысль или договорённость по проекту...',
+          btnPublishProjNote: 'Опубликовать ✓',
+          projNotesEmpty: 'Опубликованные заметки по проекту появятся здесь.',
           projLinksTitle: '🔗 Ссылки и материалы',
           btnAddProjLink: '+ Ссылка',
           projLinksEmpty: 'Добавьте ссылки на документы, папки, доски или Gemini Notebook по проекту.',
@@ -2681,7 +2683,9 @@
           projFocusTitle: '✦ Project Focus / Status',
           projFocusPlaceholder: 'Current focus and next step...',
           projNotesTitle: '✎ Key Notes',
-          projNotesPlaceholder: 'Thoughts, ideas, contacts, key details...',
+          projNotesPlaceholder: 'Write a note, thought, or decision for this project...',
+          btnPublishProjNote: 'Publish ✓',
+          projNotesEmpty: 'Published project notes will appear here.',
           projLinksTitle: '🔗 Links & Materials',
           btnAddProjLink: '+ Add link',
           projLinksEmpty: 'Add links to project documents, folders, boards, or Gemini Notebook.',
@@ -4300,6 +4304,7 @@
               tagline: 'Опишите главную цель или вектор вашего проекта',
               status: '',
               notes: '',
+              noteEntries: [],
               links: []
             }
           ],
@@ -4330,14 +4335,32 @@
         if (!Array.isArray(s.blogPosts)) s.blogPosts = [];
         if (!Array.isArray(s.ideas)) s.ideas = [];
         if (!Array.isArray(s.projects)) s.projects = [];
-        s.projects = s.projects.map(p => Object.assign({ links: [] }, p, {
-          links: Array.isArray(p && p.links) ? p.links.map(l => ({
-            id: (l && l.id) || uid(),
-            title: String((l && l.title) || ''),
-            url: String((l && l.url) || ''),
-            comment: String((l && l.comment) || '')
-          })).filter(l => l.url || l.title) : []
-        }));
+        s.projects = s.projects.map(p => {
+          const noteEntries = Array.isArray(p && p.noteEntries)
+            ? p.noteEntries.map(n => ({
+                id: (n && n.id) || uid(),
+                date: String((n && n.date) || todayISO()),
+                text: String((n && n.text) || '')
+              })).filter(n => n.text.trim())
+            : [];
+          if (!noteEntries.length && p && typeof p.notes === 'string' && p.notes.trim()) {
+            noteEntries.push({
+              id: 'pnote_' + uid(),
+              date: todayISO(),
+              text: p.notes.trim()
+            });
+          }
+          return Object.assign({ links: [], noteEntries: [] }, p, {
+            notes: '',
+            noteEntries,
+            links: Array.isArray(p && p.links) ? p.links.map(l => ({
+              id: (l && l.id) || uid(),
+              title: String((l && l.title) || ''),
+              url: String((l && l.url) || ''),
+              comment: String((l && l.comment) || '')
+            })).filter(l => l.url || l.title) : []
+          });
+        });
 
         const rawHealth = (raw && raw.health) || {};
         s.health = {
@@ -4553,7 +4576,7 @@
         const hasHabitLogs = Array.isArray(s.habits) && (
           s.habits.some(h => h && ((h.logs && Object.keys(h.logs).length > 0) || !['hab_1', 'hab_2', 'hab_3'].includes(h.id)))
         );
-        const hasMoreProjects = Array.isArray(s.projects) && (s.projects.length > 1 || (s.projects[0] && (s.projects[0].status || s.projects[0].notes || (Array.isArray(s.projects[0].links) && s.projects[0].links.length > 0) || s.projects[0].id !== 'proj_1')));
+        const hasMoreProjects = Array.isArray(s.projects) && (s.projects.length > 1 || (s.projects[0] && (s.projects[0].status || s.projects[0].notes || (Array.isArray(s.projects[0].noteEntries) && s.projects[0].noteEntries.length > 0) || (Array.isArray(s.projects[0].links) && s.projects[0].links.length > 0) || s.projects[0].id !== 'proj_1')));
         const hasStars = s.game && Number(s.game.stars || 0) > 0;
         const hasName = s.profile && Boolean((s.profile.name || '').trim() || s.profile.photoDataUrl);
         const hasDayText = (s.dayStart && Boolean((s.dayStart.answer || '').trim() || (s.dayStart.mainThing || '').trim())) || (s.dayEnd && Boolean((s.dayEnd.wentWell || '').trim()));
@@ -6191,6 +6214,37 @@
                   ${undatedTasks.length ? undatedTasks.map(task => renderTaskRow(task, false)).join('') : `<div class="empty-note">${tr('noTasks')}</div>`}
                 </div>
               </div>
+
+              <div class="card proj-card-notes">
+                <div class="card-head">
+                  <div class="card-title">${tr('projNotesTitle')}</div>
+                  <span class="pill lilac">${formatDisplayDate(todayISO())}</span>
+                </div>
+                <div class="field" style="margin-bottom:10px;">
+                  <textarea id="projNoteInput" rows="3" placeholder="${tr('projNotesPlaceholder')}"></textarea>
+                </div>
+                <button class="btn btn-soft-lime" id="btnSaveProjNote">${tr('btnPublishProjNote')}</button>
+                <div style="margin-top:14px;">
+                  ${(Array.isArray(currentProj.noteEntries) && currentProj.noteEntries.length) ? `
+                    <div class="task-list">
+                      ${currentProj.noteEntries.map(entry => `
+                        <div class="task-row" style="background:var(--surface-soft);">
+                          <div class="task-body" style="flex:1 1 100%;">
+                            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
+                              <span style="font-size:12px;font-weight:700;color:var(--text-muted);">${formatDisplayDate(entry.date)}</span>
+                            </div>
+                            <div style="font-size:14px;line-height:1.55;color:var(--text);white-space:pre-wrap;">${esc(entry.text)}</div>
+                          </div>
+                          <div class="task-actions">
+                            <button class="mini-action" data-edit-proj-note="${entry.id}">✎</button>
+                            <button class="mini-action del" data-del-proj-note="${entry.id}">✕</button>
+                          </div>
+                        </div>
+                      `).join('')}
+                    </div>
+                  ` : `<div class="empty-note">${tr('projNotesEmpty')}</div>`}
+                </div>
+              </div>
             </div>
 
             <div class="projects-col">
@@ -6201,16 +6255,6 @@
                 <div class="field ta-resize-wrap" style="margin-bottom:0;">
                   <textarea id="projStatusInput" rows="3" style="min-height:54px;${currentProj.statusHeight ? `height:${currentProj.statusHeight}px;` : ''}" placeholder="${tr('projFocusPlaceholder')}">${esc(currentProj.status)}</textarea>
                   <div class="ta-resize-handle" data-resize-target="projStatusInput" data-resize-proj="${currentProj.id}" data-resize-key="statusHeight" title="${getLang() === 'en' ? 'Drag to resize' : 'Потяните, чтобы изменить высоту'}"><span></span></div>
-                </div>
-              </div>
-
-              <div class="card proj-card-notes">
-                <div class="card-head">
-                  <div class="card-title">${tr('projNotesTitle')}</div>
-                </div>
-                <div class="field ta-resize-wrap" style="margin-bottom:0;">
-                  <textarea id="projNotesInput" style="min-height:54px;height:${currentProj.notesHeight || 170}px;" placeholder="${tr('projNotesPlaceholder')}">${esc(currentProj.notes)}</textarea>
-                  <div class="ta-resize-handle" data-resize-target="projNotesInput" data-resize-proj="${currentProj.id}" data-resize-key="notesHeight" title="${getLang() === 'en' ? 'Drag to resize' : 'Потяните, чтобы изменить высоту'}"><span></span></div>
                 </div>
               </div>
 
@@ -6759,6 +6803,7 @@
                 tagline,
                 status: '',
                 notes: '',
+                noteEntries: [],
                 links: []
               });
               state.activeProjectId = newId;
@@ -8050,9 +8095,57 @@
             }
           });
         });
-        bind('projNotesInput', 'input', (e) => {
+        bind('btnSaveProjNote', 'click', () => {
           const p = state.projects.find(x => x.id === state.activeProjectId);
-          if (p) { p.notes = e.target.value; saveState(); }
+          const inp = document.getElementById('projNoteInput');
+          const txt = inp ? inp.value.trim() : '';
+          if (!p || !txt) return;
+          if (!Array.isArray(p.noteEntries)) p.noteEntries = [];
+          p.noteEntries.unshift({ id: 'pnote_' + uid(), date: todayISO(), text: txt });
+          inp.value = '';
+          saveState();
+          render();
+          showToast(getLang() === 'en' ? 'Note published ✦' : 'Заметка опубликована ✦');
+        });
+        document.querySelectorAll('[data-edit-proj-note]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const p = state.projects.find(x => x.id === state.activeProjectId);
+            if (!p || !Array.isArray(p.noteEntries)) return;
+            const entry = p.noteEntries.find(n => n.id === btn.dataset.editProjNote);
+            if (!entry) return;
+            const isEn = getLang() === 'en';
+            openModal(`
+              <div class="modal-head">
+                <div class="card-title">${isEn ? 'Edit note' : 'Редактировать заметку'}</div>
+                <button class="icon-btn" data-close-modal>✕</button>
+              </div>
+              <div class="field">
+                <textarea id="editProjNoteText" rows="4">${esc(entry.text)}</textarea>
+              </div>
+              <div class="row-gap" style="justify-content:flex-end;">
+                <button class="btn btn-soft" data-close-modal>${tr('cancelBtn')}</button>
+                <button class="btn" id="btnSaveEditedProjNote">${tr('saveBtn')}</button>
+              </div>
+            `, (box) => {
+              box.querySelector('#btnSaveEditedProjNote').addEventListener('click', () => {
+                const val = box.querySelector('#editProjNoteText').value.trim();
+                if (!val) return;
+                entry.text = val;
+                saveState();
+                closeModal();
+                render();
+              });
+            });
+          });
+        });
+        document.querySelectorAll('[data-del-proj-note]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const p = state.projects.find(x => x.id === state.activeProjectId);
+            if (!p || !Array.isArray(p.noteEntries)) return;
+            p.noteEntries = p.noteEntries.filter(n => n.id !== btn.dataset.delProjNote);
+            saveState();
+            render();
+          });
         });
         bind('btnAddProjLink', 'click', () => openProjectLinkModal(state.activeProjectId));
         document.querySelectorAll('[data-edit-proj-link]').forEach(btn => {
@@ -8138,11 +8231,6 @@
           document.getElementById('projStatusInput'),
           () => state.projects.find(x => x.id === state.activeProjectId),
           'statusHeight'
-        );
-        watchTextareaResize(
-          document.getElementById('projNotesInput'),
-          () => state.projects.find(x => x.id === state.activeProjectId),
-          'notesHeight'
         );
         document.querySelectorAll('[data-all-proj-status]').forEach(el => {
           const pid = el.dataset.allProjStatus;
