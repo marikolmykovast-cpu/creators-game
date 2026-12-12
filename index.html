@@ -997,6 +997,35 @@
       background: radial-gradient(circle at 50% 48%, rgba(201, 143, 211, 0.22) 0%, rgba(182, 217, 140, 0.18) 46%, rgba(255, 255, 255, 0) 75%);
       border-radius: 24px;
       min-height: 215px;
+      overflow: hidden;
+    }
+    .creator-stage-bg-stars {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .stage-bg-star {
+      position: absolute;
+      line-height: 1;
+      user-select: none;
+      pointer-events: none;
+      opacity: 0.72;
+      filter: drop-shadow(0 0 4px rgba(232, 168, 56, 0.45));
+    }
+    .creator-stage > :not(.creator-stage-bg-stars) {
+      position: relative;
+      z-index: 2;
+    }
+    .manifest-grounding-note {
+      margin-top: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #5C2866;
+      background: rgba(201, 143, 211, 0.16);
+      border-radius: 999px;
+      padding: 3px 9px;
+      display: inline-block;
     }
 
     .creator-orbit {
@@ -2097,7 +2126,6 @@
       .proj-card-backlog { order: 3; }
       .proj-card-notes { order: 4; }
       .proj-card-links { order: 5; }
-      .proj-card-all-status { order: 6; }
     }
     .proj-links-list {
       display: flex;
@@ -2406,6 +2434,8 @@
           manifestSub: 'Ощущение → Отражение в кадре → Объяснение умом',
           btnAddManifest: '+ Проявление',
           energyFlow: 'Энергия потока',
+          energyGrounding: '✦ Энергии достаточно — энергия заземляется',
+          starCycleLabel: 'Круг',
           wordTitle: 'Aa Слово дня',
           dictBtn: 'Словарь',
           studyLangLabel: 'Язык слова:',
@@ -2595,6 +2625,8 @@
           manifestSub: 'Feeling → Reflection in Frame → Mind Explanation',
           btnAddManifest: '+ Manifestation',
           energyFlow: 'Flow energy',
+          energyGrounding: '✦ Enough energy — grounding into reality',
+          starCycleLabel: 'Cycle',
           wordTitle: 'Aa Word of the Day',
           dictBtn: 'Dictionary',
           studyLangLabel: 'Study language:',
@@ -4458,24 +4490,21 @@
         ensureGameState();
         state.game.stars = Math.max(0, (state.game.stars || 0) + amount);
         state.game.todayStars = Math.max(0, (state.game.todayStars || 0) + amount);
-        let manifestedNow = 0;
+        let reachedThresholdNow = 0;
         if (amount > 0 && Array.isArray(state.manifestations)) {
           state.manifestations.forEach(m => {
             if (!m.manifested) {
-              m.energy = (m.energy || 0) + amount;
-              if (m.energy >= (m.targetEnergy || 10)) {
-                m.energy = m.targetEnergy || 10;
-                m.manifested = true;
-                m.status = 'Проявилось';
-                m.manifestedDate = todayISO();
-                manifestedNow++;
+              const target = m.targetEnergy || 10;
+              const prev = m.energy || 0;
+              m.energy = prev + amount;
+              if (prev < target && m.energy >= target) {
+                reachedThresholdNow++;
               }
             }
           });
         }
-        if (manifestedNow > 0) {
-          showToast(getLang() === 'en' ? '★ Goal manifested on your Board!' : '★ Цель проявилась на Доске проявлений!');
-          launchConfetti();
+        if (reachedThresholdNow > 0) {
+          showToast(getLang() === 'en' ? '✦ Enough energy — grounding into reality!' : '✦ Энергии достаточно — идёт заземление!');
         } else if (reasonText) {
           showToast(reasonText);
         }
@@ -5204,16 +5233,36 @@
           </section>
 
           <!-- Игра творца реальности (2 части: слева персонаж и звёзды, справа автор и ссылки) -->
+          ${(() => {
+            const totalStars = state.game ? (state.game.stars || 0) : 0;
+            const starCycle = totalStars > 0 ? Math.floor((totalStars - 1) / 12) : 0;
+            const litInOrbit = totalStars === 0 ? 0 : (((totalStars - 1) % 12) + 1);
+            const bgStarCount = Math.min(140, Math.max(0, totalStars - 12));
+            const bgColors = ['#E8A838', '#C98FD3', '#9AC46E', '#F0C76B'];
+            const bgGlyphs = ['✦', '★', '✧'];
+            const bgStarsHtml = Array.from({ length: bgStarCount }, (_, i) => {
+              const s1 = Math.sin((i + 1) * 12.9898) * 43758.5453;
+              const s2 = Math.sin((i + 1) * 78.233) * 43758.5453;
+              const rx = s1 - Math.floor(s1);
+              const ry = s2 - Math.floor(s2);
+              const leftPct = (4 + rx * 92).toFixed(1);
+              const topPct = (5 + ry * 90).toFixed(1);
+              const sz = 8 + (i % 6);
+              const col = bgColors[i % bgColors.length];
+              const glyph = bgGlyphs[i % bgGlyphs.length];
+              return `<span class="stage-bg-star" style="left:${leftPct}%;top:${topPct}%;font-size:${sz}px;color:${col};">${glyph}</span>`;
+            }).join('');
+            return `
           <section class="creator-game-card">
             <div class="creator-stage">
+              ${bgStarCount > 0 ? `<div class="creator-stage-bg-stars" aria-hidden="true">${bgStarsHtml}</div>` : ''}
               <div class="creator-orbit">
                 ${Array.from({ length: 12 }, (_, idx) => {
                   const angle = (idx * 30 - 90) * (Math.PI / 180);
                   const r = 78;
                   const x = 95 + r * Math.cos(angle) - 8;
                   const y = 95 + r * Math.sin(angle) - 8;
-                  const litCount = Math.min(12, state.game ? state.game.stars : 0);
-                  return `<span class="orbit-star ${idx < litCount ? 'lit' : ''}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;">★</span>`;
+                  return `<span class="orbit-star ${idx < litInOrbit ? 'lit' : ''}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;">★</span>`;
                 }).join('')}
                 <div class="mari-avatar-wrap" id="btnOpenAvatarSettings" style="cursor:pointer;" title="${tr('editAvatarBtn')}">
                   ${renderAvatarMarkup()}
@@ -5222,11 +5271,12 @@
               <div style="text-align:center;margin-top:6px;">
                 <div style="font-weight:800;font-size:16px;color:var(--primary);">${tr('gameTitle')}${userName}</div>
                 <div style="font-size:12.5px;color:var(--text-muted);margin-top:2px;">
-                  ★ <strong>${state.game ? state.game.stars : 0}</strong> ${tr('starsWord')} · ${tr('todayPlus')} +${state.game && state.game.lastStarDate === t ? state.game.todayStars : 0} ★ · <span style="color:#5C2866;font-weight:700;">${tr('starRules')}</span>
+                  ★ <strong>${totalStars}</strong> ${tr('starsWord')}${starCycle > 0 ? ` · <span class="pill lilac" style="padding:1px 7px;font-size:11px;">${tr('starCycleLabel')} ${starCycle + 1}</span>` : ''} · ${tr('todayPlus')} +${state.game && state.game.lastStarDate === t ? state.game.todayStars : 0} ★ · <span style="color:#5C2866;font-weight:700;">${tr('starRules')}</span>
                 </div>
                 <button class="btn btn-soft btn-sm avatar-edit-pill" id="btnEditCharacter">✎ ${tr('editAvatarBtn')}</button>
               </div>
-            </div>
+            </div>`;
+          })()}
 
             <div class="creator-right-panel">
               <div class="creator-panel-title">✦ ${tr('authorSpaceTitle')}</div>
@@ -5310,12 +5360,13 @@
                     ${m.feeling ? `<div style="font-size:12.5px;color:var(--text-muted);">${esc(m.feeling)}</div>` : ''}
                     ${!m.manifested ? `
                       <div style="margin-top:auto;padding-top:6px;">
-                        <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--text-muted);">
+                        <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:${(m.energy || 0) >= (m.targetEnergy || 10) ? '#5C2866' : 'var(--text-muted)'};">
                           <span>${tr('energyFlow')}</span><span>${m.energy || 0}/${m.targetEnergy || 10} ★</span>
                         </div>
                         <div class="progress-track" style="height:6px;margin-top:4px;">
                           <div class="progress-fill" style="width:${Math.min(100, Math.round(((m.energy || 0) / (m.targetEnergy || 10)) * 100))}%"></div>
                         </div>
+                        ${(m.energy || 0) >= (m.targetEnergy || 10) ? `<div class="manifest-grounding-note">${tr('energyGrounding')}</div>` : ''}
                       </div>
                     ` : ''}
                   </div>
@@ -6338,26 +6389,6 @@
                 </div>
               </div>
 
-              <div class="card proj-card-all-status">
-                <div class="card-head">
-                  <div class="card-title">${getLang() === 'en' ? '✦ Status & focus across all projects' : '✦ Статус и фокус по всем проектам'}</div>
-                  <span class="pill lime">${projects.length}</span>
-                </div>
-                <div class="all-proj-status-list">
-                  ${projects.map(p => `
-                    <div class="all-proj-status-item ${p.id === currentProj.id ? 'active' : ''}">
-                      <div class="all-proj-status-head">
-                        <span class="all-proj-status-name">${esc(p.name)}</span>
-                        ${p.id === currentProj.id ? `<span class="pill lime diary-tag-mini">${getLang() === 'en' ? 'Current' : 'Текущий'}</span>` : ''}
-                      </div>
-                      <div class="field ta-resize-wrap" style="margin-bottom:0;">
-                        <textarea class="proj-all-status-input" data-all-proj-status="${p.id}" rows="2" style="min-height:54px;${p.allStatusHeight ? `height:${p.allStatusHeight}px;` : ''}" placeholder="${tr('projFocusPlaceholder')}">${esc(p.status)}</textarea>
-                        <div class="ta-resize-handle" data-resize-all-proj="${p.id}" data-resize-proj="${p.id}" data-resize-key="allStatusHeight" title="${getLang() === 'en' ? 'Drag to resize' : 'Потяните, чтобы изменить высоту'}"><span></span></div>
-                      </div>
-                    </div>
-                  `).join('')}
-                </div>
-              </div>
             </div>
           </div>
         `;
@@ -8182,23 +8213,7 @@
           if (p) {
             p.status = e.target.value;
             saveState();
-            const mirror = document.querySelector(`[data-all-proj-status="${p.id}"]`);
-            if (mirror && mirror.value !== e.target.value) mirror.value = e.target.value;
           }
-        });
-        document.querySelectorAll('[data-all-proj-status]').forEach(el => {
-          el.addEventListener('input', (e) => {
-            const projId = el.dataset.allProjStatus;
-            const p = state.projects.find(x => x.id === projId);
-            if (p) {
-              p.status = e.target.value;
-              saveState();
-              if (projId === state.activeProjectId) {
-                const mainInp = document.getElementById('projStatusInput');
-                if (mainInp && mainInp.value !== e.target.value) mainInp.value = e.target.value;
-              }
-            }
-          });
         });
         bind('btnAddProjNote', 'click', () => openProjectNoteModal(state.activeProjectId));
         document.querySelectorAll('[data-edit-proj-note]').forEach(btn => {
@@ -8298,14 +8313,6 @@
           () => state.projects.find(x => x.id === state.activeProjectId),
           'statusHeight'
         );
-        document.querySelectorAll('[data-all-proj-status]').forEach(el => {
-          const pid = el.dataset.allProjStatus;
-          watchTextareaResize(
-            el,
-            () => state.projects.find(x => x.id === pid),
-            'allStatusHeight'
-          );
-        });
       }
 
       // Topbar permanent listeners
