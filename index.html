@@ -4491,13 +4491,13 @@
         state.game.stars = Math.max(0, (state.game.stars || 0) + amount);
         state.game.todayStars = Math.max(0, (state.game.todayStars || 0) + amount);
         let reachedThresholdNow = 0;
-        if (amount > 0 && Array.isArray(state.manifestations)) {
+        if (amount !== 0 && Array.isArray(state.manifestations)) {
           state.manifestations.forEach(m => {
             if (!m.manifested) {
               const target = m.targetEnergy || 10;
               const prev = m.energy || 0;
-              m.energy = prev + amount;
-              if (prev < target && m.energy >= target) {
+              m.energy = Math.max(0, prev + amount);
+              if (amount > 0 && prev < target && m.energy >= target) {
                 reachedThresholdNow++;
               }
             }
@@ -7700,7 +7700,7 @@
             if (w.doneWeekStart !== curWeek) { w.doneWeekStart = curWeek; w.doneDays = {}; }
             const wasDone = !!w.doneDays[wkKey];
             w.doneDays[wkKey] = !wasDone;
-            if (!wasDone) awardStar(1, '+1 ★');
+            awardStar(wasDone ? -1 : 1, wasDone ? '-1 ★' : '+1 ★');
             saveState();
             render();
           });
@@ -7711,7 +7711,7 @@
             if (!p) return;
             const isPub = p.status === 'Опубликовано' || p.status === 'Published';
             p.status = isPub ? (getLang() === 'en' ? 'In progress' : 'В работе') : (getLang() === 'en' ? 'Published' : 'Опубликовано');
-            if (!isPub) awardStar(1, '+1 ★');
+            awardStar(isPub ? -1 : 1, isPub ? '-1 ★' : '+1 ★');
             saveState();
             render();
           });
@@ -7795,7 +7795,7 @@
             if (!t) return;
             const wasDone = !!t.done;
             t.done = !wasDone;
-            if (!wasDone) awardStar(1, '+1 ★');
+            awardStar(wasDone ? -1 : 1, wasDone ? '-1 ★' : '+1 ★');
             saveState();
             render();
           });
@@ -8118,7 +8118,7 @@
             const wasAll = isWorkoutDoneThisWeek(w);
             const targetDays = (Array.isArray(w.days) && w.days.length) ? w.days : [getWeekdayKeyFromISO(todayISO())];
             targetDays.forEach(dk => { w.doneDays[dk] = !wasAll; });
-            if (!wasAll) awardStar(1, '+1 ★');
+            awardStar(wasAll ? -1 : 1, wasAll ? '-1 ★' : '+1 ★');
             saveState();
             render();
           });
@@ -8132,7 +8132,7 @@
             const dk = btn.dataset.dayKey;
             const was = !!w.doneDays[dk];
             w.doneDays[dk] = !was;
-            if (!was) awardStar(1, '+1 ★');
+            awardStar(was ? -1 : 1, was ? '-1 ★' : '+1 ★');
             saveState();
             render();
           });
