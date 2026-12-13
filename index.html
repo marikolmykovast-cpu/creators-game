@@ -911,6 +911,61 @@
       color: #9E2A2B;
     }
 
+    /* Idea cards: single-line tags + actions */
+    .idea-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: nowrap;
+      min-width: 0;
+      width: 100%;
+    }
+    .idea-card-tags {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: nowrap;
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .idea-card-tags::-webkit-scrollbar {
+      display: none;
+    }
+    .idea-card-tags .pill {
+      flex-shrink: 0;
+      white-space: nowrap;
+      font-size: 10.5px;
+      padding: 3px 8px;
+      line-height: 1.2;
+    }
+    .idea-card-actions {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+      flex-wrap: nowrap;
+      margin-left: auto;
+    }
+    .idea-card-actions .mini-action {
+      padding: 3px 7px;
+      font-size: 11px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    @media (max-width: 639px) {
+      .idea-card-tags .pill {
+        font-size: 10px;
+        padding: 2px 6px;
+      }
+      .idea-card-actions .mini-action {
+        font-size: 10.5px;
+        padding: 2px 6px;
+      }
+    }
+
     /* Habit Rows */
     .habit-row {
       display: flex;
@@ -5947,16 +6002,15 @@
               ${activeIdeas.map(idea => {
                 const isAllPlat = idea.platform === 'all';
                 const platLabel = isAllPlat ? (isEn ? '✦ All platforms' : '✦ Все площадки') : idea.platform;
-                const isEditingStage = idea.stage === 'editing';
-                const stageLabel = isEditingStage ? (isEn ? 'Needs editing' : 'Ждёт монтажа') : (isEn ? 'Idea' : 'Идея');
+                const fmtLabel = idea.format || (isEn ? 'Idea' : 'Идея');
                 return `
                 <div class="manifest-card">
-                  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
-                    <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;">
+                  <div class="idea-card-head">
+                    <div class="idea-card-tags">
                       <span class="pill ${isAllPlat ? 'lilac' : 'lime'}">${esc(platLabel)}</span>
-                      <button type="button" class="pill" data-toggle-idea-stage="${idea.id}" style="cursor:pointer;border:1px solid var(--border);background:${isEditingStage ? 'rgba(201,143,211,0.18)' : 'var(--surface)'};color:${isEditingStage ? '#5C2866' : 'var(--text-muted)'};" title="${isEn ? 'Click to switch stage' : 'Нажмите, чтобы сменить этап'}">${esc(stageLabel)}</button>
+                      <span class="pill">${esc(fmtLabel)}</span>
                     </div>
-                    <div style="display:flex;gap:4px;">
+                    <div class="idea-card-actions">
                       <button class="mini-action" data-idea-to-plan="${idea.id}">${tr('toPlanBtn')}</button>
                       <button class="mini-action" data-edit-idea="${idea.id}">✎</button>
                       <button class="mini-action del" data-del-idea="${idea.id}">✕</button>
@@ -7529,16 +7583,18 @@
               </select>
             </div>
             <div class="field">
-              <label>${isEn ? 'Stage' : 'Этап'}</label>
-              <select id="mIdeaStage">
-                <option value="idea" ${!existing || existing.stage !== 'editing' ? 'selected' : ''}>${isEn ? 'Idea' : 'Идея'}</option>
-                <option value="editing" ${existing && existing.stage === 'editing' ? 'selected' : ''}>${isEn ? 'Needs editing' : 'Ждёт монтажа'}</option>
+              <label>${isEn ? 'Format' : 'Формат'}</label>
+              <select id="mIdeaFormat">
+                ${(() => {
+                  const fmts = isEn
+                    ? ['Short video', 'Long video', 'Stories', 'Post', 'Carousel']
+                    : ['Короткое видео', 'Длинное видео', 'Сторис', 'Пост', 'Карусель'];
+                  const curFmt = (existing && existing.format) ? existing.format : fmts[0];
+                  return fmts.map(f => `<option value="${esc(f)}" ${curFmt === f ? 'selected' : ''}>${esc(f)}</option>`).join('')
+                    + (!fmts.includes(curFmt) && curFmt ? `<option value="${esc(curFmt)}" selected>${esc(curFmt)}</option>` : '');
+                })()}
               </select>
             </div>
-          </div>
-          <div class="field">
-            <label>${isEn ? 'Topic' : 'Рубрика'}</label>
-            <input type="text" id="mIdeaTopic" value="${esc(existing ? existing.topic : '')}" />
           </div>
           <div class="row-gap" style="justify-content:flex-end;">
             <button class="btn btn-soft" data-close-modal>${tr('cancelBtn')}</button>
@@ -7549,10 +7605,9 @@
             const title = box.querySelector('#mIdeaTitle').value.trim();
             if (!title) return;
             const platform = box.querySelector('#mIdeaPlatform').value;
-            const stage = box.querySelector('#mIdeaStage').value;
-            const topic = box.querySelector('#mIdeaTopic').value.trim();
-            if (existing) Object.assign(existing, { title, platform, stage, topic });
-            else state.ideas.push({ id: uid(), title, platform, stage, topic });
+            const format = box.querySelector('#mIdeaFormat').value;
+            if (existing) Object.assign(existing, { title, platform, format });
+            else state.ideas.push({ id: uid(), title, platform, format, topic: '' });
             saveState();
             closeModal();
             render();
@@ -8007,22 +8062,13 @@
             render();
           });
         });
-        document.querySelectorAll('[data-toggle-idea-stage]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const idea = state.ideas.find(x => x.id === btn.dataset.toggleIdeaStage);
-            if (!idea) return;
-            idea.stage = idea.stage === 'editing' ? 'idea' : 'editing';
-            saveState();
-            render();
-          });
-        });
         document.querySelectorAll('[data-idea-to-plan]').forEach(btn => {
           btn.addEventListener('click', () => {
             const idea = state.ideas.find(x => x.id === btn.dataset.ideaToPlan);
             if (!idea) return;
             const isEn = getLang() === 'en';
             const statuses = tr('blogStatuses');
-            const targetStatus = idea.stage === 'editing' ? statuses[1] : statuses[0];
+            const targetStatus = statuses[0];
             const formatsMap = BLOG_FORMATS[getLang()] || BLOG_FORMATS.ru;
             if (idea.platform === 'all') {
               const allPlats = ['TikTok', 'Instagram', 'Telegram', 'YouTube'];
@@ -8039,7 +8085,7 @@
                   id: uid(),
                   platform: pl,
                   title: idea.title,
-                  format: fmtList[0] || 'Post',
+                  format: idea.format || fmtList[0] || 'Post',
                   date: todayISO(),
                   status: targetStatus
                 });
@@ -8051,7 +8097,7 @@
                 id: uid(),
                 platform: idea.platform,
                 title: idea.title,
-                format: fmtList[0] || 'Post',
+                format: idea.format || fmtList[0] || 'Post',
                 date: todayISO(),
                 status: targetStatus
               });
