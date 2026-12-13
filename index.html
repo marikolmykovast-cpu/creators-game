@@ -428,13 +428,19 @@
 
     .grid-equal-2 {
       display: grid;
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 18px;
+      min-width: 0;
+      max-width: 100%;
+    }
+    .grid-equal-2 > * {
+      min-width: 0;
+      max-width: 100%;
     }
 
     @media (min-width: 820px) {
       .grid-equal-2 {
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         align-items: start;
       }
     }
@@ -458,6 +464,8 @@
       box-shadow: var(--shadow);
       border: 1px solid rgba(255, 255, 255, 0.9);
       margin-bottom: 18px;
+      min-width: 0;
+      max-width: 100%;
     }
 
     .card:last-child {
@@ -729,6 +737,8 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
+      min-width: 0;
+      max-width: 100%;
     }
 
     .task-row {
@@ -741,6 +751,8 @@
       border-radius: 18px;
       border: 1px solid transparent;
       transition: border-color 0.15s ease, background-color 0.15s ease;
+      min-width: 0;
+      max-width: 100%;
     }
 
     .task-row:hover {
@@ -799,13 +811,34 @@
       flex-shrink: 0;
       white-space: nowrap;
     }
+    .blog-platform-card {
+      background: var(--surface-soft);
+      border-radius: 22px;
+      padding: 16px;
+      min-width: 0;
+      max-width: 100%;
+    }
     @media (max-width: 639px) {
+      .card {
+        padding: 16px 14px;
+      }
+      .blog-platform-card {
+        padding: 12px;
+        border-radius: 18px;
+      }
+      .task-meta {
+        gap: 3px;
+      }
       .task-meta .pill {
-        padding: 3px 8px;
-        font-size: 10.5px;
+        padding: 2px 7px;
+        font-size: 10px;
+      }
+      .task-actions {
+        gap: 3px;
       }
       .task-actions .mini-action {
-        padding: 3px 6px;
+        padding: 2px 5px;
+        font-size: 11px;
       }
     }
 
@@ -1313,19 +1346,25 @@
     /* Week Columns */
     .week-grid {
       display: grid;
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 14px;
+      min-width: 0;
+      max-width: 100%;
+    }
+    .week-grid > * {
+      min-width: 0;
+      max-width: 100%;
     }
 
     @media (min-width: 768px) {
       .week-grid {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
 
     @media (min-width: 1080px) {
       .week-grid {
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(4, minmax(0, 1fr));
       }
     }
 
@@ -5958,7 +5997,7 @@
               ${platforms.map(pl => {
                 const posts = plannedPosts.filter(p => p.platform === pl);
                 return `
-                  <div style="background:var(--surface-soft);border-radius:22px;padding:16px;">
+                  <div class="blog-platform-card">
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
                       <span style="font-weight:800;font-size:15.5px;color:var(--primary);">${pl}</span>
                       <span class="pill lilac">${posts.length}</span>
