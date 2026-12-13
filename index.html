@@ -2891,13 +2891,13 @@
           Instagram: ['Рилс', 'Пост', 'Сторис', 'Видео', 'Карусель'],
           YouTube: ['Длинное видео', 'Shorts', 'Прямой эфир', 'Пост в сообществе'],
           Telegram: ['Пост', 'Кружок', 'Голосовой подкаст', 'Сторис', 'Эфир'],
-          TikTok: ['Короткое видео', 'Карусель (фото)', 'Прямой эфир']
+          TikTok: ['Короткое видео', 'Длинное видео', 'Карусель (фото)', 'Прямой эфир']
         },
         en: {
           Instagram: ['Reels', 'Post', 'Stories', 'Video', 'Carousel'],
           YouTube: ['Long Video', 'Shorts', 'Live Stream', 'Community Post'],
           Telegram: ['Post', 'Video Note', 'Voice Podcast', 'Stories', 'Live'],
-          TikTok: ['Short Video', 'Photo Carousel', 'Live']
+          TikTok: ['Short Video', 'Long Video', 'Photo Carousel', 'Live']
         }
       };
 
@@ -8133,34 +8133,68 @@
             const statuses = tr('blogStatuses');
             const targetStatus = statuses[0];
             const formatsMap = BLOG_FORMATS[getLang()] || BLOG_FORMATS.ru;
+            const normFmt = String(idea.format || '').trim().toLowerCase();
+            const isShortVid = normFmt === 'короткое видео' || normFmt === 'short video';
+            const isLongVid = normFmt === 'длинное видео' || normFmt === 'long video';
+            const isVideoFmt = isShortVid || isLongVid;
+            const isStoriesFmt = normFmt === 'сторис' || normFmt === 'stories';
+            const isPostFmt = normFmt === 'пост' || normFmt === 'post';
+            const isCarouselFmt = normFmt === 'карусель' || normFmt === 'carousel';
+            const mapIdeaFormat = (pl) => {
+              const fmtList = formatsMap[pl] || ['Post'];
+              if (isShortVid) {
+                if (pl === 'Instagram') return isEn ? 'Reels' : 'Рилс';
+                if (pl === 'YouTube') return 'Shorts';
+                if (pl === 'TikTok') return isEn ? 'Short Video' : 'Короткое видео';
+              } else if (isLongVid) {
+                if (pl === 'YouTube') return isEn ? 'Long Video' : 'Длинное видео';
+                if (pl === 'Instagram') return isEn ? 'Video' : 'Видео';
+                if (pl === 'TikTok') return isEn ? 'Long Video' : 'Длинное видео';
+              } else if (isPostFmt) {
+                if (pl === 'Instagram' || pl === 'Telegram') return isEn ? 'Post' : 'Пост';
+                if (pl === 'YouTube') return isEn ? 'Community Post' : 'Пост в сообществе';
+                if (pl === 'TikTok') return isEn ? 'Photo Carousel' : 'Карусель (фото)';
+              } else if (isStoriesFmt) {
+                if (pl === 'Instagram' || pl === 'Telegram') return isEn ? 'Stories' : 'Сторис';
+                if (pl === 'TikTok') return isEn ? 'Short Video' : 'Короткое видео';
+                if (pl === 'YouTube') return 'Shorts';
+              } else if (isCarouselFmt) {
+                if (pl === 'Instagram') return isEn ? 'Carousel' : 'Карусель';
+                if (pl === 'TikTok') return isEn ? 'Photo Carousel' : 'Карусель (фото)';
+                if (pl === 'Telegram') return isEn ? 'Post' : 'Пост';
+                if (pl === 'YouTube') return isEn ? 'Community Post' : 'Пост в сообществе';
+              }
+              return idea.format || fmtList[0] || 'Post';
+            };
             if (idea.platform === 'all') {
               const allPlats = ['TikTok', 'Instagram', 'Telegram', 'YouTube'];
-              const activePlats = (state.ui && Array.isArray(state.ui.blogPlatforms))
+              let activePlats = (state.ui && Array.isArray(state.ui.blogPlatforms))
                 ? allPlats.filter(pl => state.ui.blogPlatforms.includes(pl))
                 : allPlats;
+              if (!isPostFmt) {
+                activePlats = activePlats.filter(pl => pl !== 'Telegram');
+              }
               if (!activePlats.length) {
-                showToast(isEn ? 'Select at least one platform at the top' : 'Отметьте хотя бы одну площадку наверху');
+                showToast(isEn ? 'Select at least one matching platform at the top' : 'Отметьте подходящую площадку наверху');
                 return;
               }
               activePlats.forEach(pl => {
-                const fmtList = formatsMap[pl] || ['Post'];
                 state.blogPosts.push({
                   id: uid(),
                   platform: pl,
                   title: idea.title,
-                  format: idea.format || fmtList[0] || 'Post',
+                  format: mapIdeaFormat(pl),
                   date: '',
                   status: targetStatus
                 });
               });
-              showToast(isEn ? `Moved to plan across ${activePlats.length} platforms ✦` : `Перенесено в план для всех площадок (${activePlats.length}) ✦`);
+              showToast(isEn ? `Moved to plan across ${activePlats.length} platforms ✦` : `Перенесено в план (${activePlats.length} площ.) ✦`);
             } else {
-              const fmtList = formatsMap[idea.platform] || ['Post'];
               state.blogPosts.push({
                 id: uid(),
                 platform: idea.platform,
                 title: idea.title,
-                format: idea.format || fmtList[0] || 'Post',
+                format: mapIdeaFormat(idea.platform),
                 date: '',
                 status: targetStatus
               });
