@@ -8149,11 +8149,11 @@
                   platform: pl,
                   title: idea.title,
                   format: idea.format || fmtList[0] || 'Post',
-                  date: todayISO(),
+                  date: '',
                   status: targetStatus
                 });
               });
-              showToast(isEn ? `Added to plan across ${activePlats.length} platforms ✦` : `Добавлено в план для всех площадок (${activePlats.length}) ✦`);
+              showToast(isEn ? `Moved to plan across ${activePlats.length} platforms ✦` : `Перенесено в план для всех площадок (${activePlats.length}) ✦`);
             } else {
               const fmtList = formatsMap[idea.platform] || ['Post'];
               state.blogPosts.push({
@@ -8161,11 +8161,12 @@
                 platform: idea.platform,
                 title: idea.title,
                 format: idea.format || fmtList[0] || 'Post',
-                date: todayISO(),
+                date: '',
                 status: targetStatus
               });
-              showToast(isEn ? 'Added to publication plan ✦' : 'Перенесено в план публикаций ✦');
+              showToast(isEn ? 'Moved to publication plan ✦' : 'Перенесено в план публикаций ✦');
             }
+            state.ideas = state.ideas.filter(x => x.id !== idea.id);
             saveState();
             render();
           });
