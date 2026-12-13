@@ -2572,7 +2572,7 @@
           cycleHistoryTitle: 'История цикла',
           cycleHistoryEmpty: 'Пока нет сохранённых записей. Нажмите «Начало менструации», чтобы начать историю.',
           blogCalendarTitle: '📅 Календарь публикаций на неделю',
-          blogStatuses: ['Идея', 'В работе', 'Готово', 'Опубликовано']
+          blogStatuses: ['Идея', 'Монтаж', 'Ждёт публикации', 'Опубликовано']
         },
         en: {
           brandSuffix: 'being',
@@ -2763,7 +2763,7 @@
           cycleHistoryTitle: 'Cycle History',
           cycleHistoryEmpty: 'No saved records yet. Tap "Period started" to log your cycle.',
           blogCalendarTitle: '📅 Weekly Content Calendar',
-          blogStatuses: ['Idea', 'In progress', 'Ready', 'Published']
+          blogStatuses: ['Idea', 'Editing', 'Ready to publish', 'Published']
         }
       };
 
@@ -5826,7 +5826,7 @@
         const activePosts = state.blogPosts.filter(p => platforms.includes(p.platform));
         const plannedPosts = activePosts.filter(p => !isBlogPostPublished(p));
         const publishedPosts = activePosts.filter(p => isBlogPostPublished(p));
-        const activeIdeas = state.ideas.filter(i => platforms.includes(i.platform));
+        const activeIdeas = state.ideas.filter(i => i.platform === 'all' || platforms.includes(i.platform));
         const published = publishedPosts.length;
         const isEn = getLang() === 'en';
         const showPlan = state.ui.blogShowPlan !== false;
@@ -5918,7 +5918,7 @@
                           <div class="task-footer">
                             <div class="task-meta">
                               <span class="pill lime">${esc(p.format)}</span>
-                              ${p.date ? `<span class="pill">${esc(p.date)}</span>` : ''}
+                              <span class="pill">${p.date ? esc(p.date) : (isEn ? 'No date' : 'Без даты')}</span>
                               <span class="pill">${esc(p.status)}</span>
                             </div>
                             <div class="task-actions">
@@ -5944,10 +5944,18 @@
               <button class="btn btn-lilac btn-sm" id="btnAddIdea">${tr('btnAddIdea')}</button>
             </div>
             <div class="manifest-grid">
-              ${activeIdeas.map(idea => `
+              ${activeIdeas.map(idea => {
+                const isAllPlat = idea.platform === 'all';
+                const platLabel = isAllPlat ? (isEn ? '✦ All platforms' : '✦ Все площадки') : idea.platform;
+                const isEditingStage = idea.stage === 'editing';
+                const stageLabel = isEditingStage ? (isEn ? 'Needs editing' : 'Ждёт монтажа') : (isEn ? 'Idea' : 'Идея');
+                return `
                 <div class="manifest-card">
-                  <div style="display:flex;justify-content:space-between;align-items:center;">
-                    <span class="pill lime">${esc(idea.platform)}</span>
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+                    <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;">
+                      <span class="pill ${isAllPlat ? 'lilac' : 'lime'}">${esc(platLabel)}</span>
+                      <button type="button" class="pill" data-toggle-idea-stage="${idea.id}" style="cursor:pointer;border:1px solid var(--border);background:${isEditingStage ? 'rgba(201,143,211,0.18)' : 'var(--surface)'};color:${isEditingStage ? '#5C2866' : 'var(--text-muted)'};" title="${isEn ? 'Click to switch stage' : 'Нажмите, чтобы сменить этап'}">${esc(stageLabel)}</button>
+                    </div>
                     <div style="display:flex;gap:4px;">
                       <button class="mini-action" data-idea-to-plan="${idea.id}">${tr('toPlanBtn')}</button>
                       <button class="mini-action" data-edit-idea="${idea.id}">✎</button>
@@ -5955,9 +5963,10 @@
                     </div>
                   </div>
                   <div style="font-weight:700;font-size:14px;color:var(--primary);margin-top:4px;">${esc(idea.title)}</div>
-                  <div style="font-size:12px;color:var(--text-muted);">${tr('topicPrefix')} ${esc(idea.topic)}</div>
+                  ${idea.topic ? `<div style="font-size:12px;color:var(--text-muted);">${tr('topicPrefix')} ${esc(idea.topic)}</div>` : ''}
                 </div>
-              `).join('')}
+                `;
+              }).join('')}
             </div>
           </div>
           ` : ''}
@@ -7401,13 +7410,20 @@
           </div>
           <div class="grid-equal-2" style="gap:10px;">
             <div class="field">
-              <label>${isEn ? 'Date' : 'Дата'}</label>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
+                <label style="margin-bottom:0;">${isEn ? 'Date' : 'Дата'}</label>
+                <button type="button" class="mini-action" id="mPostNoDateBtn" style="font-size:11px;padding:2px 8px;">${isEn ? 'No date' : 'Без даты'}</button>
+              </div>
               <input type="date" id="mPostDate" value="${esc(initDate)}" />
             </div>
             <div class="field">
               <label>${isEn ? 'Status' : 'Статус'}</label>
               <select id="mPostStatus">
-                ${statuses.map(st => `<option value="${st}" ${existing && existing.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+                ${(() => {
+                  const legacyMap = { 'В работе': statuses[1], 'In progress': statuses[1], 'Готово': statuses[2], 'Ready': statuses[2] };
+                  const curSt = existing ? (legacyMap[existing.status] || existing.status) : statuses[0];
+                  return statuses.map(st => `<option value="${st}" ${curSt === st ? 'selected' : ''}>${st}</option>`).join('');
+                })()}
               </select>
             </div>
           </div>
@@ -7418,6 +7434,11 @@
         `, (box) => {
           const platSel = box.querySelector('#mPostPlatform');
           const fmtSel = box.querySelector('#mPostFormat');
+          const noDateBtn = box.querySelector('#mPostNoDateBtn');
+          const dateInp = box.querySelector('#mPostDate');
+          if (noDateBtn && dateInp) {
+            noDateBtn.addEventListener('click', () => { dateInp.value = ''; });
+          }
           platSel.addEventListener('change', () => {
             const list = formatsMap[platSel.value] || formatsMap.Instagram;
             fmtSel.innerHTML = list.map(fm => `<option value="${esc(fm)}">${esc(fm)}</option>`).join('');
@@ -7499,6 +7520,7 @@
             <div class="field">
               <label>${isEn ? 'Platform' : 'Площадка'}</label>
               <select id="mIdeaPlatform">
+                <option value="all" ${existing && existing.platform === 'all' ? 'selected' : ''}>${isEn ? '✦ All active platforms' : '✦ Все площадки'}</option>
                 ${(() => {
                   const sel = (state.ui && Array.isArray(state.ui.blogPlatforms) && state.ui.blogPlatforms.length) ? state.ui.blogPlatforms : ['TikTok', 'Instagram', 'Telegram', 'YouTube'];
                   const opts = ['TikTok', 'Instagram', 'Telegram', 'YouTube'].filter(pl => sel.includes(pl) || (existing && existing.platform === pl));
@@ -7507,9 +7529,16 @@
               </select>
             </div>
             <div class="field">
-              <label>${isEn ? 'Topic' : 'Рубрика'}</label>
-              <input type="text" id="mIdeaTopic" value="${esc(existing ? existing.topic : '')}" />
+              <label>${isEn ? 'Stage' : 'Этап'}</label>
+              <select id="mIdeaStage">
+                <option value="idea" ${!existing || existing.stage !== 'editing' ? 'selected' : ''}>${isEn ? 'Idea' : 'Идея'}</option>
+                <option value="editing" ${existing && existing.stage === 'editing' ? 'selected' : ''}>${isEn ? 'Needs editing' : 'Ждёт монтажа'}</option>
+              </select>
             </div>
+          </div>
+          <div class="field">
+            <label>${isEn ? 'Topic' : 'Рубрика'}</label>
+            <input type="text" id="mIdeaTopic" value="${esc(existing ? existing.topic : '')}" />
           </div>
           <div class="row-gap" style="justify-content:flex-end;">
             <button class="btn btn-soft" data-close-modal>${tr('cancelBtn')}</button>
@@ -7520,9 +7549,10 @@
             const title = box.querySelector('#mIdeaTitle').value.trim();
             if (!title) return;
             const platform = box.querySelector('#mIdeaPlatform').value;
+            const stage = box.querySelector('#mIdeaStage').value;
             const topic = box.querySelector('#mIdeaTopic').value.trim();
-            if (existing) Object.assign(existing, { title, platform, topic });
-            else state.ideas.push({ id: uid(), title, platform, topic });
+            if (existing) Object.assign(existing, { title, platform, stage, topic });
+            else state.ideas.push({ id: uid(), title, platform, stage, topic });
             saveState();
             closeModal();
             render();
@@ -7977,18 +8007,56 @@
             render();
           });
         });
+        document.querySelectorAll('[data-toggle-idea-stage]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idea = state.ideas.find(x => x.id === btn.dataset.toggleIdeaStage);
+            if (!idea) return;
+            idea.stage = idea.stage === 'editing' ? 'idea' : 'editing';
+            saveState();
+            render();
+          });
+        });
         document.querySelectorAll('[data-idea-to-plan]').forEach(btn => {
           btn.addEventListener('click', () => {
             const idea = state.ideas.find(x => x.id === btn.dataset.ideaToPlan);
             if (!idea) return;
-            state.blogPosts.push({
-              id: uid(),
-              platform: idea.platform,
-              title: idea.title,
-              format: 'Post',
-              date: todayISO(),
-              status: tr('blogStatuses')[0]
-            });
+            const isEn = getLang() === 'en';
+            const statuses = tr('blogStatuses');
+            const targetStatus = idea.stage === 'editing' ? statuses[1] : statuses[0];
+            const formatsMap = BLOG_FORMATS[getLang()] || BLOG_FORMATS.ru;
+            if (idea.platform === 'all') {
+              const allPlats = ['TikTok', 'Instagram', 'Telegram', 'YouTube'];
+              const activePlats = (state.ui && Array.isArray(state.ui.blogPlatforms))
+                ? allPlats.filter(pl => state.ui.blogPlatforms.includes(pl))
+                : allPlats;
+              if (!activePlats.length) {
+                showToast(isEn ? 'Select at least one platform at the top' : 'Отметьте хотя бы одну площадку наверху');
+                return;
+              }
+              activePlats.forEach(pl => {
+                const fmtList = formatsMap[pl] || ['Post'];
+                state.blogPosts.push({
+                  id: uid(),
+                  platform: pl,
+                  title: idea.title,
+                  format: fmtList[0] || 'Post',
+                  date: todayISO(),
+                  status: targetStatus
+                });
+              });
+              showToast(isEn ? `Added to plan across ${activePlats.length} platforms ✦` : `Добавлено в план для всех площадок (${activePlats.length}) ✦`);
+            } else {
+              const fmtList = formatsMap[idea.platform] || ['Post'];
+              state.blogPosts.push({
+                id: uid(),
+                platform: idea.platform,
+                title: idea.title,
+                format: fmtList[0] || 'Post',
+                date: todayISO(),
+                status: targetStatus
+              });
+              showToast(isEn ? 'Added to publication plan ✦' : 'Перенесено в план публикаций ✦');
+            }
             saveState();
             render();
           });
