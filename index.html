@@ -820,25 +820,29 @@
     }
     @media (max-width: 639px) {
       .card {
-        padding: 16px 14px;
+        padding: 15px 12px;
       }
       .blog-platform-card {
-        padding: 12px;
+        padding: 10px;
         border-radius: 18px;
+      }
+      .task-row {
+        padding: 8px 10px;
       }
       .task-meta {
         gap: 3px;
       }
       .task-meta .pill {
-        padding: 2px 7px;
-        font-size: 10px;
+        padding: 2px 6px;
+        font-size: 9.5px;
+        letter-spacing: -0.01em;
       }
       .task-actions {
-        gap: 3px;
+        gap: 2px;
       }
       .task-actions .mini-action {
         padding: 2px 5px;
-        font-size: 11px;
+        font-size: 10.5px;
       }
     }
 
@@ -949,7 +953,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 4px;
       flex-wrap: nowrap;
       min-width: 0;
       width: 100%;
@@ -957,7 +961,7 @@
     .idea-card-tags {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
       flex-wrap: nowrap;
       flex: 1 1 auto;
       min-width: 0;
@@ -970,33 +974,24 @@
     .idea-card-tags .pill {
       flex-shrink: 0;
       white-space: nowrap;
-      font-size: 10.5px;
-      padding: 3px 8px;
+      font-size: 9.5px;
+      padding: 2px 6px;
       line-height: 1.2;
+      letter-spacing: -0.01em;
     }
     .idea-card-actions {
       display: flex;
       align-items: center;
-      gap: 3px;
+      gap: 2px;
       flex-shrink: 0;
       flex-wrap: nowrap;
       margin-left: auto;
     }
     .idea-card-actions .mini-action {
-      padding: 3px 7px;
-      font-size: 11px;
+      padding: 2px 5px;
+      font-size: 10px;
       white-space: nowrap;
       flex-shrink: 0;
-    }
-    @media (max-width: 639px) {
-      .idea-card-tags .pill {
-        font-size: 10px;
-        padding: 2px 6px;
-      }
-      .idea-card-actions .mini-action {
-        font-size: 10.5px;
-        padding: 2px 6px;
-      }
     }
 
     /* Habit Rows */
@@ -1179,8 +1174,37 @@
     /* Manifestation Board */
     .manifest-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
       gap: 12px;
+      min-width: 0;
+      max-width: 100%;
+    }
+    @media (max-width: 639px) {
+      .manifest-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    .week-grid .day-card {
+      padding: 13px;
+    }
+    .week-grid .task-row {
+      padding: 8px 9px;
+      gap: 5px 6px;
+    }
+    .week-grid .task-footer {
+      gap: 4px;
+    }
+    .week-grid .task-meta {
+      gap: 3px;
+    }
+    .week-grid .task-meta .pill {
+      font-size: 9.5px;
+      padding: 2px 6px;
+      letter-spacing: -0.01em;
+    }
+    .week-grid .task-actions .mini-action {
+      padding: 2px 5px;
+      font-size: 10px;
     }
 
     .manifest-card {
@@ -6012,7 +6036,7 @@
                           <div class="task-footer">
                             <div class="task-meta">
                               <span class="pill lime">${esc(p.format)}</span>
-                              <span class="pill">${p.date ? esc(p.date) : (isEn ? 'No date' : 'Без даты')}</span>
+                              <span class="pill">${p.date ? esc(p.date.slice(8,10) + '.' + p.date.slice(5,7)) : (isEn ? 'No date' : 'Без даты')}</span>
                               <span class="pill">${esc(p.status)}</span>
                             </div>
                             <div class="task-actions">
@@ -6040,7 +6064,7 @@
             <div class="manifest-grid">
               ${activeIdeas.map(idea => {
                 const isAllPlat = idea.platform === 'all';
-                const platLabel = isAllPlat ? (isEn ? '✦ All platforms' : '✦ Все площадки') : idea.platform;
+                const platLabel = isAllPlat ? (isEn ? 'All' : 'Все') : idea.platform;
                 const fmtLabel = idea.format || (isEn ? 'Idea' : 'Идея');
                 return `
                 <div class="manifest-card">
