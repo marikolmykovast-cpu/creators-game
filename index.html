@@ -2658,7 +2658,7 @@
           projLinksEmpty: 'Добавьте ссылки на документы, папки, доски или Gemini Notebook по проекту.',
           diaryKicker: 'архив состояний и открытий',
           diaryTitle: 'Дневник',
-          diarySub: 'Мысли и инсайты, итоги дня и события, которые уже проявились в реальности.',
+          diarySub: 'Мысли и инсайты, итоги дня (попадают сюда автоматически при закрытии дня) и события, которые уже проявились в реальности.',
           diaryInsightsStat: 'инсайтов',
           diaryDaysStat: 'итогов дня',
           diaryManifestStat: 'проявилось',
@@ -2849,7 +2849,7 @@
           projLinksEmpty: 'Add links to project documents, folders, boards, or Gemini Notebook.',
           diaryKicker: 'archive of states & insights',
           diaryTitle: 'Diary',
-          diarySub: 'Thoughts and insights, daily reflections, and manifested intentions.',
+          diarySub: 'Thoughts and insights, daily recaps (automatically added when you close your day), and manifested intentions.',
           diaryInsightsStat: 'insights',
           diaryDaysStat: 'daily recaps',
           diaryManifestStat: 'manifested',
@@ -6365,25 +6365,24 @@
             ${entries.length ? `
               <div class="task-list">
                 ${entries.map(item => `
-                  <div class="task-row" style="background:${item.kind === 'manifest' ? 'linear-gradient(145deg,#F3FAF1 0%,#F9EFFB 100%)' : 'var(--surface-soft)'};">
-                    <div class="task-body" style="flex:1 1 100%;">
-                      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
-                        <span class="pill diary-tag-mini ${(item.kind === 'manifest' || item.kind === 'insight') ? 'lilac' : 'lime'}">
-                          ${item.kind === 'manifest' ? tr('badgeManifested') : (item.kind === 'insight' ? tr('badgeInsight') : tr('badgeDayEnd'))}
-                        </span>
+                  <div class="task-row" style="display:block;padding:10px 14px;background:${item.kind === 'manifest' ? 'linear-gradient(145deg,#F3FAF1 0%,#F9EFFB 100%)' : 'var(--surface-soft)'};">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap;">
+                      <span class="pill diary-tag-mini ${(item.kind === 'manifest' || item.kind === 'insight') ? 'lilac' : 'lime'}">
+                        ${item.kind === 'manifest' ? tr('badgeManifested') : (item.kind === 'insight' ? tr('badgeInsight') : tr('badgeDayEnd'))}
+                      </span>
+                      <div style="display:flex;align-items:center;gap:6px;">
                         <span style="font-size:12px;font-weight:700;color:var(--text-muted);">${formatDisplayDate(item.date)}</span>
+                        ${item.kind !== 'manifest' ? `
+                          <button class="mini-action" data-edit-diary="${item.id}" title="${getLang() === 'en' ? 'Edit' : 'Редактировать'}">✎</button>
+                          <button class="mini-action del" data-del-diary="${item.id}" title="${getLang() === 'en' ? 'Delete' : 'Удалить'}">✕</button>
+                        ` : ''}
                       </div>
-                      ${item.kind === 'manifest'
-                        ? `<div style="font-weight:800;font-size:15px;color:var(--primary);margin-bottom:4px;">${esc(item.title)}</div>
-                           ${item.feeling ? `<div style="font-size:13px;color:var(--text-muted);">${esc(item.feeling)}</div>` : ''}`
-                        : `<div style="font-size:14.5px;line-height:1.55;color:var(--text);white-space:pre-wrap;">${esc(item.text)}</div>`
-                      }
                     </div>
-                    ${item.kind !== 'manifest' ? `
-                      <div class="task-actions">
-                        <button class="mini-action del" data-del-diary="${item.id}">✕</button>
-                      </div>
-                    ` : ''}
+                    ${item.kind === 'manifest'
+                      ? `<div style="font-weight:800;font-size:15px;color:var(--primary);margin-bottom:2px;">${esc(item.title)}</div>
+                         ${item.feeling ? `<div style="font-size:13px;color:var(--text-muted);">${esc(item.feeling)}</div>` : ''}`
+                      : `<div style="font-size:14px;line-height:1.45;color:var(--text);white-space:pre-wrap;">${esc((item.text || '').trim())}</div>`
+                    }
                   </div>
                 `).join('')}
               </div>
@@ -8411,6 +8410,37 @@
           saveState();
           render();
           showToast(getLang() === 'en' ? 'Insight saved ✦' : 'Инсайт сохранён ✦');
+        });
+        document.querySelectorAll('[data-edit-diary]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const isEn = getLang() === 'en';
+            const entry = state.diary.find(x => x.id === btn.dataset.editDiary);
+            if (!entry) return;
+            openModal(`
+              <div class="modal-head">
+                <div class="card-title">${isEn ? 'Edit Diary Entry' : 'Редактировать запись'}</div>
+                <button class="icon-btn" data-close-modal>✕</button>
+              </div>
+              <div class="field">
+                <label>${isEn ? 'Entry text' : 'Текст записи'}</label>
+                <textarea id="mDiaryEditText" rows="5">${esc(entry.text || '')}</textarea>
+              </div>
+              <div class="row-gap" style="justify-content:flex-end;">
+                <button class="btn btn-soft" data-close-modal>${tr('cancelBtn')}</button>
+                <button class="btn" id="mDiaryEditSave">${tr('saveBtn')}</button>
+              </div>
+            `, (box) => {
+              box.querySelector('#mDiaryEditSave').addEventListener('click', () => {
+                const nextText = (box.querySelector('#mDiaryEditText').value || '').trim();
+                if (!nextText) return;
+                entry.text = nextText;
+                saveState();
+                closeModal();
+                render();
+                showToast(isEn ? 'Entry updated ✦' : 'Запись обновлена ✦');
+              });
+            });
+          });
         });
         document.querySelectorAll('[data-del-diary]').forEach(btn => {
           btn.addEventListener('click', () => {
