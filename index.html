@@ -2101,31 +2101,33 @@
       .creator-hide-mobile {
         display: none !important;
       }
-      .creator-right-panel {
-        padding: 10px 12px !important;
-        gap: 6px !important;
-      }
       .creator-all-buttons-row {
-        flex-direction: row;
+        flex-direction: column;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        overflow-x: visible;
+      }
+      .creator-pills-group {
+        display: flex;
         flex-wrap: nowrap;
         align-items: center;
         justify-content: center;
-        gap: 4px;
-        overflow-x: auto;
+        gap: 5px;
+        width: 100%;
+        max-width: 100%;
       }
-      .creator-pills-group,
+      .creator-pills-group .creator-pill-link {
+        padding: 5px 8px !important;
+        font-size: 10.5px !important;
+      }
       .creator-socials-group {
-        display: contents;
-      }
-      .creator-pill-link {
-        padding: 4px 8px !important;
-        font-size: 11px !important;
-        height: 28px;
-      }
-      .social-icon-only {
-        width: 28px !important;
-        height: 28px !important;
-        flex-shrink: 0;
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
       }
     }
 
