@@ -2580,7 +2580,7 @@
           wentWellLabel: 'Что получилось сегодня',
           wentWellPlaceholder: 'Даже маленькие шаги имеют значение...',
           btnCloseDay: 'Закрыть день с благодарностью ✨',
-          btnCloseDayAgain: 'День уже закрыт ✨ (нажать снова)',
+          btnCloseDayAgain: 'День закрыт ✨',
           weekKicker: 'неделя и задачи',
           weekTitle: 'Ритм этой недели',
           weekSub: 'To Create, расписание по дням и бережный перенос невыполненных дел без накопления долга.',
@@ -2771,7 +2771,7 @@
           wentWellLabel: 'What went well today',
           wentWellPlaceholder: 'Even small steps matter...',
           btnCloseDay: 'Close day with gratitude ✨',
-          btnCloseDayAgain: 'Day closed ✨ (click again)',
+          btnCloseDayAgain: 'Day closed ✨',
           weekKicker: 'week & tasks',
           weekTitle: 'This Week Rhythm',
           weekSub: 'To Create, daily schedule, and gentle rescheduling without guilt.',
@@ -4594,7 +4594,7 @@
           state.dayEnd = {
             date: targetEndISO,
             wentWell: '',
-            closed: closedList.includes(targetEndISO)
+            closed: false
           };
           changed = true;
         }
@@ -5601,9 +5601,9 @@
               const endPill = isClosingYesterday
                 ? `<span class="pill lilac">${lang === 'en' ? 'Closing ' + formatDisplayDate(endTarget) : 'Закрытие за ' + formatDisplayDate(endTarget)}</span>`
                 : (state.dayEnd.closed ? `<span class="pill lime">${tr('dayClosedPill')}</span>` : `<span class="pill">${tr('eveningRitualPill')}</span>`);
-              const closeBtnLabel = isClosingYesterday
-                ? (lang === 'en' ? `Close ${formatDisplayDate(endTarget)} with gratitude ✨` : `Закрыть ${formatDisplayDate(endTarget)} с благодарностью ✨`)
-                : (state.dayEnd.closed ? tr('btnCloseDayAgain') : tr('btnCloseDay'));
+              const closeBtnLabel = state.dayEnd.closed && !isClosingYesterday
+                ? tr('btnCloseDayAgain')
+                : (lang === 'en' ? `Close ${formatDisplayDate(endTarget)} with gratitude ✨` : `Закрыть ${formatDisplayDate(endTarget)} с благодарностью ✨`);
               return `
             <div class="card home-block-right home-block-dayend">
               <div class="card-head">
@@ -7909,7 +7909,7 @@
             state.dayEnd = {
               date: t,
               wentWell: '',
-              closed: state.game.closedBonusDates.includes(t)
+              closed: false
             };
           } else {
             state.dayEnd.wentWell = '';
