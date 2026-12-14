@@ -1521,7 +1521,7 @@
       background: var(--primary);
       color: #FFFFFF;
       padding: 10px 18px;
-      border-radius: 999px;
+      border-radius: 18px;
       font-size: 13.5px;
       font-weight: 700;
       box-shadow: 0 10px 28px rgba(31, 58, 18, 0.25);
@@ -1529,7 +1529,12 @@
       pointer-events: none;
       transition: opacity 0.25s ease, transform 0.25s ease;
       z-index: 95;
-      white-space: nowrap;
+      max-width: calc(100vw - 32px);
+      width: max-content;
+      white-space: normal;
+      text-align: center;
+      line-height: 1.4;
+      word-break: break-word;
     }
 
     @media (min-width: 768px) {
@@ -4551,6 +4556,19 @@
 
       let state = buildInitialState();
 
+      function getDayEndTargetISO() {
+        const t = todayISO();
+        const nowHour = new Date().getHours();
+        if (nowHour < 12) {
+          const yest = addDaysISO(t, -1);
+          const closedList = (state && state.game && Array.isArray(state.game.closedBonusDates)) ? state.game.closedBonusDates : [];
+          if (!closedList.includes(yest)) {
+            return yest;
+          }
+        }
+        return t;
+      }
+
       function rolloverNewDay(saveAfter = false) {
         const t = todayISO();
         let changed = false;
@@ -4570,11 +4588,13 @@
           changed = true;
         }
 
-        if (!state.dayEnd || state.dayEnd.date !== t) {
+        const targetEndISO = getDayEndTargetISO();
+        const closedList = (state.game && Array.isArray(state.game.closedBonusDates)) ? state.game.closedBonusDates : [];
+        if (!state.dayEnd || state.dayEnd.date !== targetEndISO) {
           state.dayEnd = {
-            date: t,
+            date: targetEndISO,
             wentWell: '',
-            closed: false
+            closed: closedList.includes(targetEndISO)
           };
           changed = true;
         }
@@ -5575,17 +5595,28 @@
             </div>
 
             <!-- Итог дня (на мобильном: последний!) -->
+            ${(() => {
+              const endTarget = getDayEndTargetISO();
+              const isClosingYesterday = endTarget !== t;
+              const endPill = isClosingYesterday
+                ? `<span class="pill lilac">${lang === 'en' ? 'Closing ' + formatDisplayDate(endTarget) : 'Закрытие за ' + formatDisplayDate(endTarget)}</span>`
+                : (state.dayEnd.closed ? `<span class="pill lime">${tr('dayClosedPill')}</span>` : `<span class="pill">${tr('eveningRitualPill')}</span>`);
+              const closeBtnLabel = isClosingYesterday
+                ? (lang === 'en' ? `Close ${formatDisplayDate(endTarget)} with gratitude ✨` : `Закрыть ${formatDisplayDate(endTarget)} с благодарностью ✨`)
+                : (state.dayEnd.closed ? tr('btnCloseDayAgain') : tr('btnCloseDay'));
+              return `
             <div class="card home-block-right home-block-dayend">
               <div class="card-head">
                 <div class="card-title">${tr('dayEndTitle')}</div>
-                ${state.dayEnd.closed ? `<span class="pill lime">${tr('dayClosedPill')}</span>` : `<span class="pill">${tr('eveningRitualPill')}</span>`}
+                ${endPill}
               </div>
               <div class="field">
                 <label>${tr('wentWellLabel')}</label>
                 <textarea id="dayEndWell" placeholder="${tr('wentWellPlaceholder')}">${esc(state.dayEnd.wentWell)}</textarea>
               </div>
-              <button class="btn btn-lime-lilac-grad" style="width:100%;" id="btnCloseDay">${state.dayEnd.closed ? tr('btnCloseDayAgain') : tr('btnCloseDay')}</button>
-            </div>
+              <button class="btn btn-lime-lilac-grad" style="width:100%;" id="btnCloseDay">${closeBtnLabel}</button>
+            </div>`;
+            })()}
             </div>
           </div>
         `;
@@ -7859,17 +7890,30 @@
         bind('btnCloseDay', 'click', () => {
           const well = (state.dayEnd.wentWell || '').trim();
           const t = todayISO();
+          const targetDate = getDayEndTargetISO();
+          const isClosingYesterday = targetDate !== t;
           if (well) {
-            state.diary.unshift({ id: uid(), type: 'Итог дня', date: t, text: well });
+            state.diary.unshift({ id: uid(), type: 'Итог дня', date: targetDate, text: well });
           }
-          state.dayEnd.wentWell = '';
-          state.dayEnd.closed = true;
           ensureGameState();
-          if (!state.game.closedBonusDates.includes(t)) {
-            state.game.closedBonusDates.push(t);
-            awardStar(5, getLang() === 'en' ? 'Day closed! +5 ★' : 'День закрыт! +5 ★');
+          if (!state.game.closedBonusDates.includes(targetDate)) {
+            state.game.closedBonusDates.push(targetDate);
+            const msg = isClosingYesterday
+              ? (getLang() === 'en' ? `Day ${formatDisplayDate(targetDate)} closed! +5 ★` : `День ${formatDisplayDate(targetDate)} закрыт! +5 ★`)
+              : (getLang() === 'en' ? 'Day closed! +5 ★' : 'День закрыт! +5 ★');
+            awardStar(5, msg);
           } else {
             showToast(getLang() === 'en' ? 'Saved to Diary ✨' : 'Сохранено в Дневник ✨');
+          }
+          if (isClosingYesterday) {
+            state.dayEnd = {
+              date: t,
+              wentWell: '',
+              closed: state.game.closedBonusDates.includes(t)
+            };
+          } else {
+            state.dayEnd.wentWell = '';
+            state.dayEnd.closed = true;
           }
           launchConfetti();
           saveState();
