@@ -1338,6 +1338,12 @@
       color: #FFFFFF;
     }
 
+    .tracker-cell.future-cell {
+      opacity: 0.32;
+      cursor: not-allowed;
+      pointer-events: none;
+      background: var(--surface-soft);
+    }
     .tracker-cell.today-col {
       outline: 2px solid var(--lilac);
       outline-offset: 1px;
@@ -2562,7 +2568,7 @@
           dictEmpty: 'Добавьте слова для этого языка в словарь',
           habitsTodayTitle: '◉ Привычки сегодня',
           ofWord: 'из',
-          streakPrefix: 'Серия:',
+          streakPrefix: 'Дней:',
           dayEndTitle: '☾ Итог дня',
           dayClosedPill: 'День закрыт ✓',
           eveningRitualPill: 'вечерний ритуал',
@@ -2587,13 +2593,13 @@
           tomorrowShort: '→ завтра',
           habitsKicker: 'трекер месяца',
           habitsTitle: 'Привычки и ритм',
-          habitsSub: 'Нажимай на клеточки, чтобы отмечать дни. Серии считаются автоматически.',
+          habitsSub: 'Нажимай на клеточки, чтобы отмечать дни. Подсчёт обновляется автоматически.',
           monthRhythm: 'ритм месяца',
           monthMarks: 'отметок за месяц',
           trackerGridTitle: '◉ Трекер клеточками',
           btnAddHabit: '+ Привычка',
           habitCol: 'Привычка',
-          streakCol: 'Серия',
+          streakCol: 'Дней',
           blogKicker: 'блог и контент',
           blogTitle: 'Контент-план и банк идей',
           blogSub: 'Все площадки в одном окне: Instagram, YouTube, Telegram и TikTok. Задачи с датой на сегодня попадают в «План на сегодня».',
@@ -2753,7 +2759,7 @@
           dictEmpty: 'Add words for this language to your dictionary',
           habitsTodayTitle: '◉ Habits Today',
           ofWord: 'of',
-          streakPrefix: 'Streak:',
+          streakPrefix: 'Days:',
           dayEndTitle: '☾ End of Day',
           dayClosedPill: 'Day closed ✓',
           eveningRitualPill: 'evening ritual',
@@ -2778,13 +2784,13 @@
           tomorrowShort: '→ tomorrow',
           habitsKicker: 'monthly tracker',
           habitsTitle: 'Habits & Rhythm',
-          habitsSub: 'Tap cells to mark days. Streaks update automatically.',
+          habitsSub: 'Tap cells to mark days. Totals update automatically.',
           monthRhythm: 'month rhythm',
           monthMarks: 'check-ins this month',
           trackerGridTitle: '◉ Habit Grid',
           btnAddHabit: '+ Habit',
           habitCol: 'Habit',
-          streakCol: 'Streak',
+          streakCol: 'Days',
           blogKicker: 'blog & content',
           blogTitle: 'Content Plan & Idea Bank',
           blogSub: 'All platforms in one view: Instagram, YouTube, Telegram, and TikTok. Posts dated today appear in Today Plan.',
@@ -5023,16 +5029,7 @@
 
       function getHabitStreak(habit) {
         const t = todayISO();
-        const checkedDates = Object.keys(habit.logs || {}).filter(d => habit.logs[d] && d <= t).sort();
-        if (!checkedDates.length) return 0;
-        let streak = 0;
-        let checkDate = checkedDates[checkedDates.length - 1];
-        while (habit.logs[checkDate]) {
-          streak++;
-          checkDate = addDaysISO(checkDate, -1);
-          if (streak > 365) break;
-        }
-        return streak;
+        return Object.keys(habit.logs || {}).filter(d => habit.logs[d] && d <= t).length;
       }
 
       function getCycleInfo() {
@@ -5904,21 +5901,26 @@
                 </thead>
                 <tbody>
                   ${state.habits.map(h => {
-                    const streak = getHabitStreak(h);
+                    let habitMonthCount = 0;
+                    for (let dd = 1; dd <= todayDay; dd++) {
+                      const dIso = formatISODate(new Date(year, month, dd));
+                      if (h.logs[dIso]) habitMonthCount++;
+                    }
                     return `
                       <tr>
                         <td class="habit-name-col">${esc(h.name)}</td>
                         ${Array.from({ length: daysInMonth }, (_, i) => {
                           const d = i + 1;
                           const iso = formatISODate(new Date(year, month, d));
-                          const on = !!h.logs[iso];
+                          const isFuture = d > todayDay;
+                          const on = !isFuture && !!h.logs[iso];
                           return `<td style="text-align:center;">
-                            <button class="tracker-cell ${on ? 'on' : ''} ${d === todayDay ? 'today-col' : ''}" data-habit-cell="${h.id}" data-date="${iso}">✓</button>
+                            <button class="tracker-cell ${on ? 'on' : ''} ${d === todayDay ? 'today-col' : ''} ${isFuture ? 'future-cell' : ''}" ${isFuture ? 'disabled aria-disabled="true"' : ''} data-habit-cell="${h.id}" data-date="${iso}">${isFuture ? '' : '✓'}</button>
                           </td>`;
                         }).join('')}
                         <td class="habit-end-col">
                           <div class="habit-end-wrap">
-                            <span class="habit-streak-val">${streak}${getLang() === 'en' ? 'd' : 'д'}</span>
+                            <span class="habit-streak-val">${habitMonthCount}${getLang() === 'en' ? 'd' : 'д'}</span>
                             <button class="mini-action" data-edit-habit="${h.id}">✎</button>
                             <button class="mini-action del" data-del-habit="${h.id}">✕</button>
                           </div>
@@ -8040,6 +8042,7 @@
             const h = state.habits.find(x => x.id === btn.dataset.habitCell);
             if (!h) return;
             const d = btn.dataset.date;
+            if (!d || d > todayISO()) return;
             h.logs[d] = !h.logs[d];
             if (!h.logs[d]) delete h.logs[d];
             saveState();
