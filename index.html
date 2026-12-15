@@ -4794,7 +4794,7 @@
               isSyncing = false;
               await pushToCloud();
               if (manual) showToast(getLang() === 'en' ? 'Synced to cloud ☁' : 'Отправлено в облако ☁');
-              return;
+              return true;
             }
 
             if (cloudTs > localTs || localEmpty) {
@@ -4810,7 +4810,7 @@
               isSyncing = false;
               await pushToCloud();
               if (manual) showToast(getLang() === 'en' ? 'Synced to cloud ☁' : 'Отправлено в облако ☁');
-              return;
+              return true;
             } else if (manual) {
               showToast(getLang() === 'en' ? 'Already up to date ☁' : 'Всё уже синхронизировано ☁');
             }
@@ -4818,7 +4818,7 @@
             state._updatedAt = state._updatedAt || Date.now();
             isSyncing = false;
             await pushToCloud();
-            return;
+            return true;
           }
           setSyncBadge('☁ Ок', 'Synced');
           return true;
@@ -8677,10 +8677,19 @@
         if (!e.target.closest('.search-wrap')) searchResults.classList.remove('open');
       });
 
-      document.addEventListener('visibilitychange', () => {
+      document.addEventListener('visibilitychange', async () => {
         if (document.visibilityState === 'visible') {
           if (rolloverNewDay(false)) render();
-          pullFromCloud(false);
+          if (isCloudConfigured() && authSession && authSession.user) {
+            const ok = await pullFromCloud(false);
+            if (!initialCloudSyncDone && ok) {
+              initialCloudSyncDone = true;
+              if (pendingCloudPush) {
+                pendingCloudPush = false;
+                pushToCloud();
+              }
+            }
+          }
         } else if (document.visibilityState === 'hidden') {
           if (syncTimer && isCloudConfigured() && authSession && authSession.user && initialCloudSyncDone) {
             clearTimeout(syncTimer);
