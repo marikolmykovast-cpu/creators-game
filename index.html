@@ -2533,6 +2533,18 @@
 
       const APP_UPDATES = [
         {
+          version: 'v1.2',
+          date: '2026-12-15',
+          title_ru: 'Безопасный откат локальной копии',
+          title_en: 'Safe Undo for Local Snapshot Restore',
+          items_ru: [
+            'Настройки: перед восстановлением прошлой локальной копии планер автоматически сохраняет текущую версию, чтобы её можно было вернуть в один клик.'
+          ],
+          items_en: [
+            'Settings: Before restoring a previous local snapshot, the planner now automatically saves your current version so you can revert in one click.'
+          ]
+        },
+        {
           version: 'v1.1',
           date: '2026-12-15',
           title_ru: 'Закрытие вчерашнего дня, Дневник и Привычки',
@@ -4715,6 +4727,13 @@
         return STORAGE_PREFIX + 'backup_' + uidPart;
       }
 
+      function getPreRestoreStorageKey() {
+        const uidPart = authSession && authSession.user && authSession.user.id
+          ? authSession.user.id
+          : 'local_guest';
+        return STORAGE_PREFIX + 'prerestore_' + uidPart;
+      }
+
       function saveAutoBackupIfMeaningful(s) {
         try {
           if (hasMeaningfulUserData(s)) {
@@ -6644,16 +6663,24 @@
           </div>
 
           ${(() => {
+            const btns = [];
             try {
               const bRaw = localStorage.getItem(getBackupStorageKey());
               if (bRaw) {
                 const bObj = JSON.parse(bRaw);
                 if (hasMeaningfulUserData(bObj)) {
-                  return `<div style="margin-bottom:12px;"><button type="button" class="btn btn-soft btn-sm" id="btnRestoreAutoBackup">↺ ${isEn ? 'Restore previous local snapshot' : 'Восстановить прошлую локальную копию'}</button></div>`;
+                  btns.push(`<button type="button" class="btn btn-soft btn-sm" id="btnRestoreAutoBackup">↺ ${isEn ? 'Restore previous local snapshot' : 'Восстановить прошлую локальную копию'}</button>`);
                 }
               }
             } catch (e) {}
-            return '';
+            try {
+              const pRaw = localStorage.getItem(getPreRestoreStorageKey());
+              if (pRaw) {
+                JSON.parse(pRaw);
+                btns.push(`<button type="button" class="btn btn-soft btn-sm" id="btnUndoRestore">↩ ${isEn ? 'Revert to version before restore' : 'Вернуть версию до восстановления'}</button>`);
+              }
+            } catch (e) {}
+            return btns.length ? `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">${btns.join('')}</div>` : '';
           })()}
           <div style="font-size:12px;font-weight:800;color:var(--primary);text-transform:uppercase;margin:12px 0 6px;">${tr('cloudAccountTitle')}</div>
           <div style="background:var(--surface-soft);padding:12px;border-radius:16px;margin-bottom:14px;font-size:13px;">
@@ -6865,11 +6892,33 @@
               try {
                 const bRaw = localStorage.getItem(getBackupStorageKey());
                 if (bRaw) {
+                  try {
+                    localStorage.setItem(getPreRestoreStorageKey(), JSON.stringify(state));
+                  } catch (e) {}
                   state = normalizeLoadedState(JSON.parse(bRaw));
                   saveState();
                   closeModal();
                   render();
-                  showToast(isEn ? 'Previous snapshot restored!' : 'Прошлая копия восстановлена!');
+                  showToast(isEn ? 'Previous snapshot restored! You can revert in Settings.' : 'Прошлая копия восстановлена! Вернуть прошлую версию можно в Настройках.');
+                }
+              } catch (e) {}
+            });
+          }
+
+          const undoRestoreBtn = box.querySelector('#btnUndoRestore');
+          if (undoRestoreBtn) {
+            undoRestoreBtn.addEventListener('click', () => {
+              try {
+                const pRaw = localStorage.getItem(getPreRestoreStorageKey());
+                if (pRaw) {
+                  const prevObj = JSON.parse(pRaw);
+                  saveAutoBackupIfMeaningful(state);
+                  state = normalizeLoadedState(prevObj);
+                  localStorage.removeItem(getPreRestoreStorageKey());
+                  saveState();
+                  closeModal();
+                  render();
+                  showToast(isEn ? 'Reverted to version before restore!' : 'Версия до восстановления возвращена!');
                 }
               } catch (e) {}
             });
