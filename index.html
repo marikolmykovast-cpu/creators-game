@@ -2450,6 +2450,7 @@
           </div>
           <button class="btn btn-soft btn-sm" id="btnCloudSync" title="Облако" style="padding:7px 10px;font-size:12px;white-space:nowrap;">☁</button>
           <button class="btn btn-soft btn-sm" id="btnTopAuth" style="padding:7px 10px;font-size:12px;white-space:nowrap;">Войти</button>
+          <button class="icon-btn" id="btnUpdates" title="Что нового">✨</button>
           <button class="icon-btn" id="btnSettings" title="Настройки">⚙</button>
           <button class="icon-btn primary" id="btnQuickAdd" title="Добавить">+</button>
         </div>
@@ -2526,8 +2527,28 @@
         instagram: 'https://www.instagram.com/mari.pure',
         telegram: 'https://t.me/mari_pure',
         youtube: 'https://youtube.com/@mariaboutbeing?si=ScFBjRGbWkpXJqpW',
-        tiktok: 'https://www.tiktok.com/@mari.pure'
+        tiktok: 'https://www.tiktok.com/@mari.pure',
+        support: 'mailto:marikolmykova.st@gmail.com?subject=Creators%20Game%20-%20Support'
       };
+
+      const APP_UPDATES = [
+        {
+          version: 'v1.1',
+          date: '2026-12-15',
+          title_ru: 'Закрытие вчерашнего дня, Дневник и Привычки',
+          title_en: 'Day Closing Grace Period, Diary Editing & Habits',
+          items_ru: [
+            'Итог дня: незакрытый вчерашний день можно закрыть до 12:00 следующего дня (с начислением +5 ★ и записью в Дневник), а затем сразу перейти к сегодняшнему.',
+            'Дневник: опубликованные записи можно редактировать в любой момент, а итоги закрытия дня автоматически сохраняются в Дневнике.',
+            'Привычки: месячный трекер считает общее количество выполненных дней по каждой привычке и открывает даты по мере их наступления.'
+          ],
+          items_en: [
+            'End of Day: Close yesterday’s unclosed day until 12:00 PM the next day (earning its +5 ★ and saving to Diary) before starting today.',
+            'Diary: Published entries can now be edited anytime, and End-of-Day reflections automatically appear in your Diary.',
+            'Habits: Monthly tracker now counts total completed days for each habit and unlocks dates day by day.'
+          ]
+        }
+      ];
 
       // ============================================================
       // МНОГОЯЗЫЧНЫЙ ИНТЕРФЕЙС (RU / EN)
@@ -2566,6 +2587,7 @@
           btnDonate: 'Поблагодарить',
           btnEnterSpace: '«Контекст Бытия»',
           btnBuyBook: 'Книга',
+          btnSupport: 'Поддержка',
           dayStartTitle: '✦ Старт дня',
           dayStartPill: 'из точки естьности',
           dayStartPrompt: '«Допустим, я есть центр вселенной, создающий все элементы мира, есть только то, что есть, и все бытие сейчас выглядит именно так — тогда что сегодня истинно должно быть проявлено, если этому не мешать?»',
@@ -2757,6 +2779,7 @@
           btnDonate: 'Thank Author',
           btnEnterSpace: '"Context of Being"',
           btnBuyBook: 'Book',
+          btnSupport: 'Support',
           dayStartTitle: '✦ Start of Day',
           dayStartPill: 'from presence',
           dayStartPrompt: '"Suppose I am the center of the universe creating every element of the world, there is only what is, and all of being looks just like this right now — then what is truly meant to be manifested today if nothing interferes?"',
@@ -2953,16 +2976,12 @@
       // ============================================================
       const BOOK_QUOTES = [
   {
-    "ru": "Наблюдение, ощущения и восприятие и есть жизнь.",
-    "en": "Observation, sensation, and perception are life itself."
+    "ru": "Наблюдение, ощущения- восприятие - это и есть жизнь.",
+    "en": "Observation, sensation, perception — that is life itself."
   },
   {
     "ru": "Остается только один вариант — доверие себе в настоящем моменте, вариант без логики и рациональности, вариант легкости и ощущения счастья.",
     "en": "Only one option remains — trusting yourself in the present moment, the path without logic or rationality, the path of lightness and feeling happy."
-  },
-  {
-    "ru": "Ярлыки и регалии были основой моей «любви к себе». Сейчас же приоритеты изменились. Что же осталось? Остаюсь я сама по себе и сама жизнь.",
-    "en": "Labels and accolades used to be the basis of my «self-love». Now priorities have shifted. What remains? Just myself as I am, and life itself."
   },
   {
     "ru": "Сам факт «Я есть» является достаточным.",
@@ -2989,8 +3008,8 @@
     "en": "This is why you have the physical world — to feel and recognize yourself through reflection."
   },
   {
-    "ru": "Ты себя увидел. Возникает уверенность в себе — уверенность в том, что ты существуешь. Вот что такое уверенность в себе на самом деле.",
-    "en": "You saw yourself. Self-confidence arises — the certainty that you exist. That is what self-confidence really is."
+    "ru": "Возникает уверенность в себе — уверенность в том, что ты существуешь. Вот что такое уверенность в себе на самом деле.",
+    "en": "True self-confidence arises — the quiet certainty that you exist. That is what self-confidence really is."
   },
   {
     "ru": "Объем, в котором ты воспринимаешь «все, что есть» прямо сейчас, — это и есть твоя реальная валюта изобилия. Не та, что на счету, а та, что в поле зрения. В прямом смысле.",
@@ -3041,7 +3060,7 @@
     "en": "\"You can watch life from only two angles: from the angle of a movie character, or from the angle of the director who observes self-expression with curiosity and love.\""
   },
   {
-    "ru": "«Самое главное „достижение“ — это просто осознать, что ты уже есть. Тебе не нужно что-то делать, чтобы быть достойным существования. Ты уже существуешь.»",
+    "ru": "«Самое главное “достижение” — это просто осознать, что ты уже есть. Тебе не нужно что-то делать, чтобы быть достойным существования. Ты уже существуешь.»",
     "en": "\"The greatest 'achievement' is simply realizing that you already are. You don't need to do anything to deserve existence. You already exist.\""
   },
   {
@@ -3049,7 +3068,7 @@
     "en": "\"A feeling of lightness, expansion, and freedom points to truth and alignment with your essence. Heaviness and contraction signal false identification. The body never lies.\""
   },
   {
-    "ru": "«Настоящий момент — это зеркало. Оно отражает только то, что ты считаешь возможным для себя. Когда ты знаешь себя как Естьность, контекст расширяется до „возможно всё“.»",
+    "ru": "«Настоящий момент — это зеркало. Оно отражает только то, что ты считаешь возможным для себя. Когда ты знаешь себя как Естьность, контекст расширяется до \"возможно всё\" .»",
     "en": "\"The present moment is a mirror. It reflects only what you believe is possible for yourself. When you know yourself as Being, the context expands to 'everything is possible'.\""
   },
   {
@@ -3057,11 +3076,11 @@
     "en": "\"Materialization is not magic. It is an instant refresh of the frame. As the source, you retuned the frequency of your attention, and the mirror of the moment immediately reflected it.\""
   },
   {
-    "ru": "«Осознавать, свидетельствовать, наблюдать — значит любить. Формула жизни не „стань кем-то“. Формула жизни — „Осознавай. Люби. Будь“.»",
+    "ru": "«Осознавать, свидетельствовать, наблюдать — значит любить. Формула жизни не „стань кем-то“. Формула жизни — \"Осознавай. Люби. Будь\".»",
     "en": "\"To be aware, to witness, to observe is to love. The formula of life is not 'become someone'. The formula of life is 'Be aware. Love. Be.'\""
   },
   {
-    "ru": "«Жизнь струится через три простых входа: Интерес („Что мне любопытно?“), Творчество („Что во мне просится наружу?“), Любовь („Что я люблю выражать?“).»",
+    "ru": "«Жизнь струится через три простых входа: Интерес (“Что мне любопытно?”), Творчество (“Что во мне просится наружу?”), Любовь (\"Что я люблю выражать?”).»",
     "en": "\"Life flows through three simple doors: Interest ('What makes me curious?'), Creativity ('What wants to come through me?'), and Love ('What do I love to express?').\""
   },
   {
@@ -3069,7 +3088,7 @@
     "en": "\"Scenery is secondary. Feeling is primary. You don't assemble the world brick by brick. You choose the state — and the world reflects endless pictures.\""
   },
   {
-    "ru": "«Твоя карта бытия не статична. Она — живой поток. Каждый миг — чистый лист. Каждое искреннее „хочу“ из тишины сердца — уже начало нового сюжета.»",
+    "ru": "«Твоя карта бытия не статична. Она — живой поток. Каждый миг — чистый лист. Каждое искреннее “хочу” из тишины сердца — уже начало нового сюжета.»",
     "en": "\"Your map of being is not static. It is a living flow. Every instant is a blank page. Every sincere desire from the quiet of the heart begins a new story.\""
   },
   {
@@ -3077,15 +3096,15 @@
     "en": "\"You don't control your heartbeat — you feel it. The entire frame unfolds on its own, with your presence participating, not by your command.\""
   },
   {
-    "ru": "«Так заканчивается война с реальностью. Начинается игра. А игрок, который знает, что он — и поле, и правила, и сама игра, всегда выигрывает.»",
-    "en": "\"That is how the war with reality ends, and the game begins. A player who knows they are the field, the rules, and the game itself always wins.\""
+    "ru": "«Начинается игра. А игрок, который знает, что он — и поле, и правила, и сама игра, всегда выигрывает.»",
+    "en": "The game begins. And the player who knows they are the field, the rules, and the game itself always wins."
   },
   {
     "ru": "«Не нужно контролировать сюжет. Ты — сознание, в котором сюжет разворачивается. И это сознание всегда в безопасности.»",
     "en": "\"There is no need to control the plot. You are the consciousness in which the plot unfolds. And this consciousness is always safe.\""
   },
   {
-    "ru": "«Когда в отражении что-то уходит, спроси: „А что остаётся?“ Отвечай тишиной. Это Ты. Неизменное Присутствие. Сам Покой.»",
+    "ru": "«Когда в отражении что-то уходит, спроси: “А что остаётся?” Отвечай тишиной. Это Ты. Неизменное Присутствие. Сам Покой.»",
     "en": "\"When something fades in the reflection, ask: 'What remains?' Answer with silence. That is You. Unchanging Presence. Peace itself.\""
   },
   {
@@ -3093,7 +3112,7 @@
     "en": "\"Life always takes care of you. Its task is to fulfill your impulse with minimal effort, moving along the path of least resistance.\""
   },
   {
-    "ru": "«Единственное твёрдое знание — это ощущение: „Прямо сейчас — всё хорошо. Потому что Я Есть“. Доверься этому потоку.»",
+    "ru": "«Единственное твёрдое знание — это ощущение: “Прямо сейчас — всё хорошо. Потому что Я Есть”. Доверься этому потоку.»",
     "en": "\"The only solid knowing is the feeling: 'Right now, all is well. Because I Am.' Trust this flow.\""
   },
   {
@@ -3113,28 +3132,12 @@
     "en": "As long as you look through your eyes, using your mind and five senses, you see your own movie. Everything discussed here happens not somewhere in theory, but right in life."
   },
   {
-    "ru": "Можно откладывать и возвращаться. Здесь нет правильного способа. Есть только то, как это откликается именно сейчас.",
-    "en": "You can set it aside and return to it. There is no right way. There is only how it resonates right now."
-  },
-  {
-    "ru": "Когда я начала внимательно исследовать мотивы (и в работе с собой, и в запросах клиентов), стало заметно, что за всеми целями часто стоят вовсе не «Любовь» или «Счастье».",
-    "en": "When I began closely examining motives (both in my own inner work and in clients' requests), it became clear that behind all goals there is often not 'Love' or 'Happiness' at all."
-  },
-  {
-    "ru": "Про то, как увидеть красоту, радость и жить с открытым сердцем в том, что есть. Со стороны кажется, что, имея материальные блага, легко быть счастливым, но опыт показал: моменты, когда я была по-настоящему счастлива, включали совсем иное.",
-    "en": "It is about how to see beauty and joy, and live with an open heart in what is. From the outside it seems easy to be happy when you have material wealth, yet experience showed that the moments I was truly happy involved something completely different."
-  },
-  {
     "ru": "Увидев контраст, я начала исследовать природу истинного счастья. Весь путь к осознанию свелся к тому, чтобы научиться быть счастливой независимо от атрибутов успеха или внешних обстоятельств.",
     "en": "Seeing the contrast, I began exploring the nature of true happiness. The whole path to awareness came down to learning to be happy regardless of the attributes of success or external circumstances."
   },
   {
-    "ru": "Знакомо ощущение: шкаф полон одежды, а надеть нечего? Спустя годы поиска я пришла к одной фразе: «Я не знаю». Точнее — я, как личность, не знаю.",
-    "en": "Familiar with the feeling: a closet full of clothes and nothing to wear? After years of searching, I arrived at one phrase: 'I don't know.' More precisely — I, as a personality, don't know."
-  },
-  {
-    "ru": "Ровно то же самое происходит, когда мы чего-то хотим из недостатка. Первая ступенька, от которой ты отталкиваешься, чтобы сделать шаг, — то, что есть здесь и сейчас.",
-    "en": "The exact same thing happens when we want something from a place of lack. The first step you push off from to take a stride is what is here and now."
+    "ru": "Первая ступенька, от которой ты отталкиваешься, чтобы сделать шаг, — то, что есть здесь и сейчас.",
+    "en": "The first step you push off from to move forward is simply what is here and now."
   },
   {
     "ru": "Кто вообще может ответить на вопрос, как правильно жить? Никто не знает. Каждый может поделиться лишь опытом своих проб.",
@@ -3143,14 +3146,6 @@
   {
     "ru": "«свой путь» — не конкретный план, составленный заранее по чужим правилам. Свой путь — каждое мгновение присутствовать и ощущать жизнь, основываясь на том, что есть здесь и сейчас.",
     "en": "'your own path' is not a specific plan drawn up in advance by someone else's rules. Your own path is being present in every moment and feeling life based on what is here and now."
-  },
-  {
-    "ru": "В момент исполнения желания набор внешних данных тоже соответствовал этому статусу: шесть отказов по ипотеке, оформление самозанятости с доходом в два раза меньше, чем был при официальном трудоустройстве, и очень низкий кредитный рейтинг.",
-    "en": "At the moment the wish came true, the set of external facts also matched that status: six mortgage rejections, self-employment registration with half the income I had during official employment, and a very low credit score."
-  },
-  {
-    "ru": "Состояние просто стерло все знания о кредитной истории, о самозанятости и страх отказа. Возник импульс, и тело само начало действовать.",
-    "en": "The state simply erased all knowledge about credit history, self-employment, and the fear of rejection. An impulse arose, and the body itself began to act."
   },
   {
     "ru": "Со временем я увидела, как часто привычка думать, анализировать и контролировать мешала простому счастью и легкому получению.",
@@ -3167,14 +3162,6 @@
   {
     "ru": "Нет разделения на «я» и «то, что я вижу». Есть просто то, что есть, и осознавание этого. Это не «высший» уровень, а просто другой способ сборки реальности — без границ между внутренним и внешним.",
     "en": "There is no separation into 'me' and 'what I see.' There is simply what is, and the awareness of it. This is not a 'higher' level, just a different way of assembling reality — without borders between inner and outer."
-  },
-  {
-    "ru": "Я узнавала в себе каждый из них. Они могут сменять друг друга мгновенно, стоит лишь позволить вниманию перестроиться. Ключ — не в оценке («я на первом, надо на пятый»), а в простом видении: «Ага, сейчас мой фокус вот такой».",
-    "en": "I recognized each of them in myself. They can replace one another instantly, as soon as you allow attention to shift. The key is not in judging ('I'm on the first, I need to get to the fifth'), but in simply seeing: 'Aha, right now my focus is like this.'"
-  },
-  {
-    "ru": "В пятом есть ты как пространство, которое включает все. Общее во всем — «есть». А разница лишь в объеме восприятия этого «есть».",
-    "en": "In the fifth, there is you as the space that includes everything. What is common to everything is 'is.' And the difference lies only in the volume of perception of this 'is.'"
   },
   {
     "ru": "Единственное, где продолжает мерцать эта разница — в уме, в виде слов и привычных шаблонов. Попробуй посмотреть сквозь слова, отодвинуть их на второй план, позволив себе просто быть тем пространством, в котором и слова, и образы возникают и исчезают.",
@@ -3205,14 +3192,6 @@
     "en": "If a character arises, a place and scenery always arise with them. Without one, the existence of the other is simply impossible."
   },
   {
-    "ru": "Используя определение «сценарист-режиссер», я указываю не на человека или сущность, а на место рождения импульса творения.",
-    "en": "By using the term 'writer-director,' I am pointing not to a person or an entity, but to the birthplace of the impulse of creation."
-  },
-  {
-    "ru": "Перед тем как пойти в опыт, тебе важно для себя отметить разницу между словом и объектом. Например, посмотри перед собой и выбери вниманием один объект.",
-    "en": "Before stepping into the experience, it is important for you to notice the difference between a word and an object. For instance, look in front of you and choose one object with your attention."
-  },
-  {
     "ru": "Слова — это всего лишь указатели на объекты или ощущения (на явления), но сами объекты или ощущения словами не являются. Слова — это то, что может описывать объекты, ощущения, указывая на них, но это просто набор букв.",
     "en": "Words are merely pointers to objects or sensations (phenomena), yet the objects or sensations themselves are not words. Words are what can describe objects and sensations by pointing to them, yet they are just a set of letters."
   },
@@ -3221,16 +3200,8 @@
     "en": "To live through an experience, an impulse arises as something already formed, and then comes the intention to express what already exists in order to set movement in motion."
   },
   {
-    "ru": "Ты редко подвергаешь его сомнению — он удобен, как родной язык. Но интерфейс — это не вся операционная система, а уж тем более не ее пользователь.",
-    "en": "You rarely question it — it's as convenient as a native language. Yet the interface is not the whole operating system, and certainly not its user."
-  },
-  {
     "ru": "Ты — это то, что стоит перед словами и определениями? Вдох — выдох, чувствуй… Давай поиграем и притворимся, что если тебе присвоили имя, то значит ты — имя.",
     "en": "Are you what stands before words and definitions? Inhale — exhale, feel... Let's play and pretend that if you were given a name, then you are the name."
-  },
-  {
-    "ru": "Сравнивая себя с другими ноутбуками, он всегда видит себя недостаточным. Это и создает страдания, чувство неполноценности. Он не знает, что существует как ноутбук.",
-    "en": "Comparing itself with other laptops, it always sees itself as insufficient. That is what creates suffering and a sense of inferiority. It doesn't know that it exists as a laptop."
   },
   {
     "ru": "Кто тот, кто наблюдал мир в четыре года, до всех этих слов — маркетинг, финансы, продажи?.. Давай попробуем найти его не в словах, а в ощущении.",
@@ -3241,16 +3212,8 @@
     "en": "By defining yourself as a profession, you did not become that profession. You remained unchanged — the one in whom this activity, or any other, can unfold."
   },
   {
-    "ru": "Вспомни учебник: «существо, обладающее речью, прямохождением, самосознанием…». Забавный парадокс: младенец, по этой логике, еще не человек.",
-    "en": "Recall the textbook: 'a being possessing speech, upright posture, self-awareness...' An amusing paradox: by that logic, an infant isn't human yet."
-  },
-  {
     "ru": "Ответ на вопрос «кто ты» — это не название. Это молчаливое самоощущение, которое предшествует любой мысли о себе.",
     "en": "The answer to the question 'who are you' is not a label. It is the silent self-sensation that precedes any thought about yourself."
-  },
-  {
-    "ru": "Ясность, которая и была там всегда. Простое, ничем не обусловленное присутствие. И вопрос «кто ты?», заданный из этого присутствия, больше не требует ответа.",
-    "en": "The clarity that was always there. Simple, unconditioned presence. And the question 'who are you?', asked from this presence, no longer requires an answer."
   },
   {
     "ru": "Единственный признак сущности или существа — факт его существования. Ты — это само существование. Я есть.",
@@ -3261,7 +3224,7 @@
     "en": "'I am' is the point that gives a 360-degree field of view. There are no more blind spots, no doubts, no wavering — only steadiness, flexibility, and ease."
   },
   {
-    "ru": "Про богатых людей говорят: „Он обладает целым состоянием“. Богатство — это состояние (целое, полное). А материя — просто его отражение.",
+    "ru": "Про богатых людей говорят: “Он обладает целым состоянием”. Богатство — это состояние (целое, полное). А материя — просто его отражение.",
     "en": "Of wealthy people they say: 'He possesses a whole fortune (state).' Wealth is a state — whole, complete. And matter is simply its reflection."
   },
   {
@@ -3301,10 +3264,6 @@
     "en": "You are the reason billions of bodies, situations, objects, and phenomena exist. And there is no one else. The entire picture is you, because the entire picture without labels simply IS, and you ARE."
   },
   {
-    "ru": "Когда я проживаю это осознание, все будто становится на свои места. Внутри возникает невероятное тепло, любовь и радость. В кино появляются и исчезают люди, явления, события.",
-    "en": "When I live through this realization, everything seems to fall into place. Incredible warmth, love, and joy arise inside. In the movie, people, phenomena, and events appear and disappear."
-  },
-  {
     "ru": "Ты же любишь смотреть фильмы? Так вот, представь, что ты 24 на 7 находишься в кинотеатре, в котором показывают твой фильм — про тебя.",
     "en": "You love watching movies, right? Well, imagine you are 24/7 inside a movie theater playing your movie — about you."
   },
@@ -3333,10 +3292,6 @@
     "en": "I am what I am. And it doesn't matter what that is! Words and definitions always feel like a cage, a limitation — which is no surprise, since through definitions you densify the objective world and make it material."
   },
   {
-    "ru": "Больше никаких сложных теорий. Тело никогда не врет. На 10 минут прими определение «я — человек, который всегда улыбается».",
-    "en": "No more complicated theories. The body never lies. For 10 minutes, adopt the definition 'I am a person who always smiles.'"
-  },
-  {
     "ru": "Истинный ты и описание — это большая разница. Ты можешь использовать слова, но не отдавай им силу проявления тебя. Используй их как инструмент, а не как фигуру, которая диктует, что тебе можно, а что нельзя.",
     "en": "The true you and the description are a huge difference. You may use words, yet do not hand over to them the power of expressing you. Use them as a tool, not as a figure dictating what you may or may not do."
   },
@@ -3347,10 +3302,6 @@
   {
     "ru": "Ты обнаруживаешь себя «всем» — тем пространством, в котором любые «кем-то» возникают и играют. Этот процесс не физический, а внутренний.",
     "en": "You discover yourself as 'everything' — the space in which any 'someones' arise and play. This process is not physical, but internal."
-  },
-  {
-    "ru": "Важно увидеть их не как отдельные ступени, а как нераздельные аспекты единого процесса — как свет, луч и картинка на экране. Каждый из них необходим.",
-    "en": "It is important to see them not as separate steps, but as inseparable aspects of a single process — like light, a beam, and the image on a screen. Each of them is necessary."
   },
   {
     "ru": "Отражение себя для самораспознавания — это единственное, что позволило существовать привычному тебе миру форм. Только принцип голографичности позволил действительно ощущать жизнь.",
@@ -3401,10 +3352,6 @@
     "en": "When there is no conscious contact with the present moment, a lack of grounding and anxiety are felt. No wonder — being lost in thoughts, you don't feel your body, don't feel confidence in yourself, and most importantly, don't feel your existence."
   },
   {
-    "ru": "Твой дом? Твой банковский счет? Они существуют не как физические факты, а как воспоминания или ожидания в твоем уме.",
-    "en": "Your home? Your bank account? They exist not as physical facts, but as memories or expectations in your mind."
-  },
-  {
     "ru": "Единственная реальность — это кадр «здесь и сейчас». Все остальное — суперпозиция, потенциал, возможность. Ты, как источник света, внутренним состоянием выбираешь, какой из бесчисленных потенциальных рисунков будет отражен в следующем мгновении.",
     "en": "The only reality is the frame 'here and now.' Everything else is superposition, potential, possibility. You, as the source of light, choose through your inner state which of countless potential drawings will be reflected in the next instant."
   },
@@ -3445,10 +3392,6 @@
     "en": "The frame shifted. It wasn't that an object 'arrived' linearly from the future. You, as the source, retuned the frequency of your attention, and the mirror of the moment immediately reflected it."
   },
   {
-    "ru": "Не объект «пришел» линейно из будущего. Ты, как источник, перенастроил частоту своего внимания, и зеркало момента это немедленно отразило.",
-    "en": "It wasn't that an object 'arrived' linearly from the future. You, as the source, retuned the frequency of your attention, and the mirror of the moment immediately reflected it."
-  },
-  {
     "ru": "Принцип явления в том, что оно возникает и растворяется. Ты же при этом остаешься неизменным. Одна картинка в кадре это одна вспышка тебя — вспышка твоего отражения.",
     "en": "The principle of a phenomenon is that it arises and dissolves. Meanwhile, you remain unchanged. One picture in a frame is one flash of you — a flash of your reflection."
   },
@@ -3457,20 +3400,8 @@
     "en": "Each time, a vibrational pattern is imprinted in the frame. Just like spontaneous breathing, the shift of the drawing in the frame also happens on its own."
   },
   {
-    "ru": "Сделай так несколько раз и обрати внимание на свое дыхание. Ты почувствуешь, что, когда ты представляешь остановку снега, дыхание прерывается, словно тоже замирает.",
-    "en": "Do this a few times and pay attention to your breathing. You will feel that when you imagine snow stopping, your breath pauses, as if freezing too."
-  },
-  {
     "ru": "Осознавание же того, что есть, позволяет не вовлекаться в рисунок, но и не отрицать его существование. Момент «здесь и сейчас» всегда отражает активный набор частот, а борьба с тем, что есть, — это попытка отменить себя же, отменить себя в отражении.",
     "en": "Awareness of what is allows you not to get entangled in the drawing, yet not to deny its existence either. The moment 'here and now' always reflects the active set of frequencies, and fighting what is means trying to cancel yourself — to cancel yourself in the reflection."
-  },
-  {
-    "ru": "Игра кошки с солнечным зайчиком. В эти мгновения ум отключается. Нет оценки («хорошо/плохо»), нет сравнения («было лучше/хуже»), нет желания что-то изменить.",
-    "en": "A cat playing with a sunbeam. In those moments, the mind switches off. There is no judgment ('good/bad'), no comparison ('better/worse'), no desire to change anything."
-  },
-  {
-    "ru": "Тренировать этот навык можно также наблюдая за дыханием. Только не превращай это в цель, просто проиграй с наблюдением.",
-    "en": "You can also train this skill by watching your breath. Just don't turn it into a goal — simply play with observing."
   },
   {
     "ru": "Ты — и студия, и свет, и режиссер, выбирающий пленку. Осознанно меняя пленку (фокус внимания) в проекторе (своем уме- теле), ты меняешь фильм своей жизни, не переставая быть светом, который его создает.",
@@ -3495,10 +3426,6 @@
   {
     "ru": "Тело ловит сигнал «ты такой счастливый» обратно через все органы восприятия и происходит синхронизация «все правильно» — ровное, спокойное состояние чистого осознавания.",
     "en": "The body catches the signal 'you are so happy' back through all sense organs, and synchronization occurs: 'everything is right' — an even, calm state of pure awareness."
-  },
-  {
-    "ru": "Мы были благодарны и этому — просто заметили: «Хорошо, что хоть это есть». На следующее утро идея о фруктах проснулась вместе со мной.",
-    "en": "We were grateful for that too — we simply noticed: 'Good that at least this is here.' The next morning, the idea of fruit woke up together with me."
   },
   {
     "ru": "Ты есть и этого достаточно, ведь именно поэтому жизнь создана в таком виде для тебя. Как в моей истории, все началось не с постановки цели, а с благодарности за то, что уже есть, и осознанного присутствия в моменте «здесь и сейчас».",
@@ -3617,10 +3544,6 @@
     "en": "You see everything that is as a reflection of you. And then you see the essence — abundance and love in their expression. Resistance simply vanishes; love remains."
   },
   {
-    "ru": "Выйди, когда готов. Осознавание ощущения его естественным образом растворяет и интерес проходит. Ты завершаешь один опыт и выбираешь следующий из бесконечного изобилия парка.",
-    "en": "Step out when you are ready. Awareness of a sensation naturally dissolves it, and interest fades. You complete one experience and choose the next from the park's infinite abundance."
-  },
-  {
     "ru": "В конечном счете, есть только Бытие. Нет «правильных» и «неправильных» частот. Есть только бесконечное разнообразие игры света в зеркале.",
     "en": "Ultimately, there is only Being. There are no 'right' and 'wrong' frequencies. There is only an endless variety of light playing in the mirror."
   },
@@ -3631,14 +3554,6 @@
   {
     "ru": "Соединиться с Естьностью с помощью «Я» (функции ЭГО) и ощутить чувство чистого присутствия: Я ЕСТЬ (Я дома). Позволь, я покажу это на себе.",
     "en": "To connect with Isness through 'I' (the Ego function) and feel the sense of pure presence: I AM (I am home). Let me show this through myself."
-  },
-  {
-    "ru": "На уровне сознания, на котором я была, ты не способен наполниться любовью. Вообще. Никто не сможет заполнить тебя любовью, как бы к тебе ни относились.",
-    "en": "At the level of consciousness I was on, you are unable to be filled with love. At all. No one can fill you with love, no matter how they treat you."
-  },
-  {
-    "ru": "Не нужно бесконечно ее заклеивать. Нужно заглянуть под капот. Как только ты видишь, что этот инструмент просто есть у тебя, и обращаешь внимание на то, где возникает этот инструмент, все становится на свои места.",
-    "en": "No need to endlessly tape over it. You need to look under the hood. As soon as you see that you simply have this tool, and turn your attention to where this tool arises, everything falls into place."
   },
   {
     "ru": "Уму кажется, что что-то приходит извне. Для «Я есть» — ты просто меняешь внутреннюю настройку, и зеркало момента мгновенно показывает новый рисунок.",
@@ -3701,10 +3616,6 @@
     "en": "You literally receive self-awareness through the picture tied to the body and through the sequence of situations filled by the character's role."
   },
   {
-    "ru": "Всю жизнь я желала одного — свободы от ограничений, и в моей голове казалось, что свобода — это когда внешние обстоятельства не влияют на меня.",
-    "en": "All my life I wished for one thing — freedom from limitations, and in my head it seemed that freedom meant external circumstances not affecting me."
-  },
-  {
     "ru": "Свобода же — это позволение себе быть любым. Свобода — это не количество ресурсов в твоей игре. Свобода — это право не играть по навязанным правилам.",
     "en": "Freedom, however, is allowing yourself to be any way at all. Freedom is not the amount of resources in your game. Freedom is the right not to play by imposed rules."
   },
@@ -3735,10 +3646,6 @@
   {
     "ru": "С точки обзора «я есть» ты будто наблюдаешь, как тело движется, как что-то говорится, что-то делается, но ты — это наблюдение (осознавание), а не тот, кто живет в этой игре.",
     "en": "From the vantage point of 'I am,' it is as if you watch the body move, words being spoken, things being done — yet you are that observation (awareness), not the one living inside this game."
-  },
-  {
-    "ru": "Знакомься с собой внимательно, попробуй поиграть с этим осознанием: вдруг у тебя получится увидеть тело отдельно от пространства?",
-    "en": "Get to know yourself attentively, try playing with this realization: what if you manage to see the body separate from space?"
   },
   {
     "ru": "Когда ты смотришь кино, ты присутствуешь в этом настолько, что тебе в какие- то моменты становится страшно, в какие-то смешно, в какие-то грустно, будто это с тобой происходит.",
@@ -3817,10 +3724,6 @@
     "en": "Every object is a portal. Touching it, you instantly 'drop' into the state in which it was created or received."
   },
   {
-    "ru": "Остальных блюд будто и нет. Но когда ты переводишь фокус с блюда на свое ощущение присутствия, вдруг становится видно, что ты стоишь перед шведским столом, и ты замечаешь новые блюда.",
-    "en": "It's as if the other dishes aren't even there. Yet when you shift focus from the dish to your feeling of presence, you suddenly see you are standing before a buffet, and you notice new dishes."
-  },
-  {
     "ru": "Возникает спонтанное желание сделать уборку, изменить стиль, переставить мебель. Это не насилие над собой. Это естественное отпадание того, что больше не соответствует твоей текущей частоте.",
     "en": "A spontaneous desire arises to clean up, change style, rearrange furniture. This is not forcing yourself. It is the natural falling away of what no longer matches your current frequency."
   },
@@ -3841,32 +3744,16 @@
     "en": "All of this is governed by a principle of being — self-organization. The simplest way to realize it here and now is to ask: who creates a child in a mother's womb?"
   },
   {
-    "ru": "Не твои сиюминутные мысли, а устоявшийся «багаж» — те внутренние состояния (частоты), в которых ты живешь чаще всего. Каждая вещь в твоем доме — это материализованное воспоминание, «запечатанное» ощущение.",
-    "en": "Not your fleeting thoughts, but your settled 'baggage' — the inner states (frequencies) you live in most often. Every object in your home is a materialized memory, a 'sealed' sensation."
-  },
-  {
-    "ru": "Как минимум воспоминания о том, как эта вещь появилась в твоей жизни. Соответственно, фундаментом состояния является то, чего в твоей жизни больше всего как объектов и ассоциаций с ними.",
-    "en": "At minimum, memories of how this thing appeared in your life. Accordingly, the foundation of your state is whatever fills your life most in objects and associations with them."
-  },
-  {
-    "ru": "Человек 21 день носил этот аромат, буквально вдыхая новую частоту. И картинка жизни начинала меняться. А самое удивительное происходило после реализации желания: парфюм исчезал.",
-    "en": "The person wore that scent for 21 days, literally breathing in a new frequency. And the picture of life began to shift. And the most astonishing thing happened after the wish came true: the perfume vanished."
+    "ru": "Каждая вещь в твоем доме — это материализованное воспоминание, «запечатанное» ощущение. Как минимум воспоминания о том, как эта вещь появилась в твоей жизни. Соответственно, фундаментом состояния является то, чего в твоей жизни больше всего как объектов и ассоциаций с ними.",
+    "en": "Every object in your home is a materialized memory, a 'sealed' sensation — at the very least, the memory of how it entered your life. What surrounds you most, through those objects and the associations they carry, becomes the foundation of your state."
   },
   {
     "ru": "Начни с того, кто в него смотрится. С того, какое ощущение себя ты выбираешь проживать сегодня. Все остальное — декорации — подтянется само.",
     "en": "Start with the one looking into it. With which sense of yourself you choose to live today. Everything else — the scenery — will pull itself into place."
   },
   {
-    "ru": "С точки зрения эго-личности, этого так мало. На это даже не обращается внимание, ведь эго-личность в этом процессе не участвует от слова «совсем».",
-    "en": "From the ego-personality's point of view, that is so little. It doesn't even notice it, for the ego-personality does not participate in this process at all."
-  },
-  {
     "ru": "Все остальное, что возникает после ощущения «Я есть», работает через принцип самоорганизации. Этот принцип работает безупречно, потому что он основывается на одном единственном качестве жизни — «ЕСТЬ»",
     "en": "Everything else that arises after the sensation 'I am' works through the principle of self-organization. This principle works flawlessly because it rests on one single quality of life — 'IS.'"
-  },
-  {
-    "ru": "Проведи эксперимент со словами, пройди по ним как по указателям. «Есть» — указывает на факт существования.",
-    "en": "Run an experiment with words; walk along them as pointers. 'Is' points to the fact of existence."
   },
   {
     "ru": "Весь физический мир — это и есть этот бесконечный, спонтанно организующийся узор в зеркальном шаре твоего сознания. Твоя суть — не контролировать узор.",
@@ -3885,10 +3772,6 @@
     "en": "Resistance also exists only when there is something to resist. Yet resistance itself points to the fact that you are not present right now."
   },
   {
-    "ru": "Не пытаешься рукой переставить декорации в кадре? Ты знаешь, что это — временный кадр. Даже если сцена страшная или грустная, ты продолжаешь смотреть, зная, что она сменится.",
-    "en": "You don't try to rearrange the scenery in the frame with your hand, do you? You know it's a temporary frame. Even if a scene is scary or sad, you keep watching, knowing it will change."
-  },
-  {
     "ru": "Если мы бегаем и сопротивляемся эмоциональному плану, то мы буквально ставим картинку на паузу. Картинку в своей жизни. Это, конечно же, невозможно физически, просто мы цепляемся за частоту, и она отражает всегда одну и ту же картинку.",
     "en": "If we run away and resist the emotional plane, we literally put the picture on pause — the picture in our life. Physically that is impossible, of course; we simply cling to a frequency, and it always reflects the very same picture."
   },
@@ -3901,8 +3784,8 @@
     "en": "The frame naturally and inevitably gives way to the next. You don't need to control the plot. You are the consciousness in which the plot unfolds."
   },
   {
-    "ru": "Не как наказание, а как закономерность. Кризис — это момент, когда старая «папка» под названием Личность (со всеми ее «должен», «я такой», «мое») окончательно перестает резонировать с твоей текущей частотой Бытия.",
-    "en": "Not as punishment, but as a natural law. A crisis is the moment when the old 'folder' called Personality (with all its 'shoulds,' 'I am like this,' 'mine') finally stops resonating with your current frequency of Being."
+    "ru": "Кризис — это момент, когда старая «папка» под названием Личность (со всеми ее «должен», «я такой», «мое») окончательно перестает резонировать с твоей текущей частотой Бытия.",
+    "en": "A crisis is the moment when the old 'folder' called Personality — with all its 'I should,' 'I am like this,' and 'mine' — finally stops resonating with your current frequency of Being."
   },
   {
     "ru": "Кризис — это благодатный период осознавания себя. Когда ты наконец-то видишь, что тебя больше не мотивирует то, что мотивировало раньше.",
@@ -3933,18 +3816,6 @@
     "en": "There cannot exist a 'place outside being' where what 'is not' is stored. Everything that is, is already here, inside being."
   },
   {
-    "ru": "В настоящий момент все бытие выглядит именно так, и это все, что существует вообще. И хорошо, что к этому моменту ты уже исследовал себя.",
-    "en": "Right now all of being looks exactly like this, and this is all that exists altogether. And it is good that by this point you have already explored yourself."
-  },
-  {
-    "ru": "Внешний мир догоняет и отражает процесс этого красивого преобразования. Почему есть «задержка»? Потому что ты протираешь линзу восприятия.",
-    "en": "The outer world catches up and reflects the process of this beautiful transformation. Why is there a 'delay'? Because you are wiping the lens of perception."
-  },
-  {
-    "ru": "Простые, бытовые, минимальные действия, в которых также есть состояние удовлетворения, тихой радости и тишины.",
-    "en": "Simple, everyday, minimal actions that also hold a state of satisfaction, quiet joy, and stillness."
-  },
-  {
     "ru": "Ты есть, а чувства — это лишь явления. Они возникают и проходят. В период тишины ты пробуешь делать, не делая, говорить, не говоря, слушать, не слушая.",
     "en": "You are, and feelings are merely phenomena. They arise and pass. In a period of stillness you try doing without doing, speaking without speaking, listening without listening."
   },
@@ -3973,16 +3844,12 @@
     "en": "What threat can a change of scenery pose to the one who is the unchanging Screen? When something leaves the reflection, ask: 'What remains?' Answer with silence."
   },
   {
-    "ru": "Представь: между тобой («Я есть») и миром стоит слоевое стекло. Чистая, незамутненная реальность — это то, что перед стеклом.",
+    "ru": "Представь: между тобой («Я есть») и миром стоит стекло. Чистая, незамутненная реальность — это то, что перед стеклом.",
     "en": "Imagine: between you ('I am') and the world stands layered glass. Pure, unclouded reality is what lies in front of the glass."
   },
   {
     "ru": "Достаточно просто перестать создавать сценарии «я же говорил» или «мне сказали, а я поверил» и присутствовать в том, что есть, без оценки.",
     "en": "It is enough simply to stop creating 'I told you so' or 'they told me and I believed it' scripts, and to be present in what is without judgment."
-  },
-  {
-    "ru": "Не через чувственный план, а именно фильтр слов. Это убежденность, тотальное знание, что это так. Однако если присмотреться, то фактически ты познаешь лишь саму фразу «я нет денег», которая в сути существует как «я отказываюсь видеть существование денег».",
-    "en": "Not through the sensory plane, but specifically a filter of words. It is conviction, total knowing that it is so. Yet if you look closely, you actually experience only the phrase itself 'I have no money,' which essentially exists as 'I refuse to see the existence of money.'"
   },
   {
     "ru": "В чистом восприятии есть все, что ты можешь определить. Деньги — это частота, та же самая, что и ты. А вот как это отражается, зависит от условия фильтра: «есть» или «нет».",
@@ -4037,16 +3904,8 @@
     "en": "Individual consciousness reads this as movement within the present moment, yet you already realize it is simply an imprint of that idea in the moment here and now."
   },
   {
-    "ru": "Импульс рожден «новая интересная работа». Сюжет 1: Звонит незнакомый номер, ты берешь трубку. Человек на другом конце объясняет, что звонит по поводу работы.",
-    "en": "An impulse is born: 'a new interesting job.' Plot 1: An unknown number calls, you pick up. The person on the other end explains they are calling about a job."
-  },
-  {
-    "ru": "Видишь баннер с картинкой, и вдруг всплывает мысль о знакомом, с которым давно хотел созвониться. Звонишь и на стандартный вопрос «как дела» говоришь, что ищешь работу и везде отказы.",
-    "en": "You see a billboard with an image, and suddenly a thought pops up about an acquaintance you've long wanted to call. You call, and to the standard question 'how are things' you say you're looking for work and getting rejected everywhere."
-  },
-  {
-    "ru": "Путь — разный. Жизнь всегда заботится о тебе. Ее задача — реализовать твой импульс с минимальными затратами твоей энергии.",
-    "en": "The path varies. Life always takes care of you. Its job is to realize your impulse with minimal expenditure of your energy."
+    "ru": "Жизнь всегда заботится о тебе. Ее задача — реализовать твой импульс с минимальными затратами твоей энергии.",
+    "en": "Life is always taking care of you. Its job is to fulfill your impulse with the least possible effort from you."
   },
   {
     "ru": "Ты замечал, что внимание всегда стремится к источнику? Если ты улавливаешь как-то запах или звук, то первым импульсом всегда идет поиск источника.",
@@ -4069,10 +3928,6 @@
     "en": "You see, following a frequency is the union of two opposites: the unmanifested form of the frequency with the manifested one inside the world."
   },
   {
-    "ru": "Твоего настоящего дома — источника «Я есть», который через эти формы нашептывает тебе: «Иди сюда. Смотри, какую красоту я для тебя разложил на этом луче нашего общего внимания».",
-    "en": "Of your true home — the source 'I am,' which through these forms whispers to you: 'Come here. Look what beauty I have laid out for you along this beam of our shared attention.'"
-  },
-  {
     "ru": "Никакой объект или ситуация не имеют никакого значения и смысла без ощущений. Не будь у тебя 5 органов чувств, не было бы факта осознавания себя живым.",
     "en": "No object or situation has any meaning or significance without sensations. Without your five senses, there would be no fact of knowing yourself alive."
   },
@@ -4089,10 +3944,6 @@
     "en": "Imagine the ocean is the space of life's energy flow. Water in the ocean is always moving in different directions. It is neither a static medium nor a one-way stream."
   },
   {
-    "ru": "Человек же в этой среде прет как танк, совершенно не ощущая синхронии, и проигрывает. Как отличить действие «из потока» от действия «надо»?",
-    "en": "A person in this medium charges forward like a tank, completely failing to feel synchronicity, and loses. How do you tell an action 'from flow' apart from an action 'out of obligation'?"
-  },
-  {
     "ru": "Спокойствие, тишина и тихое счастье — фундамент действия настоящего момента. Это всё применимо и ко всем рабочим процессам, когда руки делают, а ты наблюдаешь.",
     "en": "Calmness, silence, and quiet happiness are the foundation of action in the present moment. All of this applies to every work process too, when the hands do the work and you observe."
   },
@@ -4107,10 +3958,6 @@
   {
     "ru": "В этих действиях также нет ожидания, поскольку интерес заключается в том, чтобы попробовать новое, и ты не знаешь, как это будет.",
     "en": "In these actions there is no expectation either, because the curiosity is in trying something new, and you don't know how it will turn out."
-  },
-  {
-    "ru": "Не потому, что что-то плохо, а потому, что воодушевление и интерес запустили целый ситуативный ряд из движений в настоящем моменте.",
-    "en": "Not because something is wrong, but because inspiration and curiosity launched an entire sequence of situations out of movements in the present moment."
   },
   {
     "ru": "Пребывая в настоящем моменте, любое действие делается не ради чего-то, а как следствие самого факта твоего существования и ощущения частоты сейчас.",
@@ -5421,6 +5268,9 @@
                   <a class="social-icon-btn social-icon-only" href="${AUTHOR_LINKS.tiktok}" target="_blank" rel="noopener noreferrer" title="TikTok" aria-label="TikTok">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>
                   </a>
+                  <a class="creator-pill-link" href="${AUTHOR_LINKS.support}" title="marikolmykova.st@gmail.com">
+                    <span>✉</span><span>${tr('btnSupport')}</span>
+                  </a>
                 </div>
               </div>
             </div>
@@ -6675,8 +6525,7 @@
       function openModal(html, onBind) {
         modalContent.innerHTML = html;
         modalBackdrop.classList.add('open');
-        const closeBtn = modalContent.querySelector('[data-close-modal]');
-        if (closeBtn) closeBtn.addEventListener('click', closeModal);
+        modalContent.querySelectorAll('[data-close-modal]').forEach(btn => btn.addEventListener('click', closeModal));
         if (onBind) onBind(modalContent);
       }
 
@@ -6688,6 +6537,29 @@
       modalBackdrop.addEventListener('click', (e) => {
         if (e.target === modalBackdrop) closeModal();
       });
+
+      function openUpdatesModal() {
+        const isEn = getLang() === 'en';
+        openModal(`
+          <div class="modal-head">
+            <div class="card-title">✨ ${isEn ? "What's New" : 'Что нового'}</div>
+            <button class="icon-btn" data-close-modal>✕</button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            ${APP_UPDATES.map(u => `
+              <div style="background:var(--surface-soft);border:1px solid var(--border);border-radius:16px;padding:12px 14px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
+                  <span style="font-weight:800;font-size:14px;color:var(--primary);">${esc(isEn ? u.title_en : u.title_ru)}</span>
+                  <span class="pill lilac">${esc(u.version)} · ${esc(u.date)}</span>
+                </div>
+                <ul style="margin:0;padding-left:18px;font-size:12.5px;color:var(--text-muted);display:flex;flex-direction:column;gap:4px;">
+                  ${(isEn ? u.items_en : u.items_ru).map(it => `<li>${esc(it)}</li>`).join('')}
+                </ul>
+              </div>
+            `).join('')}
+          </div>
+        `);
+      }
 
       function openSettingsModal() {
         const isEn = getLang() === 'en';
@@ -6794,15 +6666,20 @@
             }
           </div>
 
-          <div class="row-gap" style="justify-content:flex-end;">
-            <button type="button" class="btn btn-soft" data-close-modal>${tr('cancelBtn')}</button>
-            <button type="button" class="btn" id="btnSaveSettings">${tr('saveBtn')}</button>
+          <div class="row-gap" style="justify-content:space-between;flex-wrap:wrap;gap:8px;">
+            <button type="button" class="btn btn-soft btn-sm" id="btnOpenUpdatesFromSettings">✨ ${isEn ? "What's New" : 'Что нового'}</button>
+            <div class="row-gap" style="justify-content:flex-end;">
+              <button type="button" class="btn btn-soft" data-close-modal>${tr('cancelBtn')}</button>
+              <button type="button" class="btn" id="btnSaveSettings">${tr('saveBtn')}</button>
+            </div>
           </div>
         `, (box) => {
           let tempGender = state.profile.gender || 'female';
           let tempPhoto = state.profile.photoDataUrl || '';
           const tempVis = Object.assign({}, state.ui.visibleTabs);
 
+          const btnUpd = box.querySelector('#btnOpenUpdatesFromSettings');
+          if (btnUpd) btnUpd.addEventListener('click', openUpdatesModal);
           const btnF = box.querySelector('#btnSetFemale');
           const btnM = box.querySelector('#btnSetMale');
           btnF.addEventListener('click', () => {
@@ -8639,6 +8516,7 @@
         });
       });
 
+      document.getElementById('btnUpdates').addEventListener('click', openUpdatesModal);
       document.getElementById('btnSettings').addEventListener('click', openSettingsModal);
       document.getElementById('btnQuickAdd').addEventListener('click', () => openTaskModal(null, { date: todayISO(), slot: 'day' }));
       document.getElementById('btnCloudSync').addEventListener('click', () => {
