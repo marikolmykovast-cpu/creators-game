@@ -5290,6 +5290,7 @@
       }
 
       function renderHome() {
+        const isEn = getLang() === 'en';
         const t = todayISO();
         const lang = getLang();
         const regularTodayTasks = state.tasks.filter(x => {
@@ -5475,19 +5476,32 @@
 
             <!-- Доска проявлений (на мобильном: предпоследняя, перед Итогом дня!) -->
             <div class="card home-block-left home-block-manifest">
+              ${(() => {
+                const showHiddenMan = !!(state.ui && state.ui.showHiddenManifestations);
+                const hiddenManCount = (state.manifestations || []).filter(m => m.manifested && m.hiddenFromBoard).length;
+                const visibleMans = (state.manifestations || []).filter(m => showHiddenMan || !(m.manifested && m.hiddenFromBoard));
+                return `
               <div class="card-head">
                 <div>
                   <div class="card-title">${tr('manifestTitle')}</div>
                   <div class="card-sub">${tr('manifestSub')}</div>
                 </div>
-                <button class="btn btn-lilac btn-sm" id="btnAddManifest">${tr('btnAddManifest')}</button>
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  ${hiddenManCount > 0 ? `
+                    <button type="button" class="btn btn-soft btn-sm" id="btnToggleHiddenManifests">
+                      ${showHiddenMan ? (isEn ? 'Hide archived' : 'Скрыть проявившиеся') : `👁 ${isEn ? 'Hidden' : 'Скрытые'} (${hiddenManCount})`}
+                    </button>
+                  ` : ''}
+                  <button class="btn btn-lilac btn-sm" id="btnAddManifest">${tr('btnAddManifest')}</button>
+                </div>
               </div>
               <div class="manifest-grid">
-                ${state.manifestations.map(m => `
-                  <div class="manifest-card ${m.manifested ? 'manifested' : ''}">
+                ${visibleMans.map(m => `
+                  <div class="manifest-card ${m.manifested ? 'manifested' : ''}" style="${m.manifested && m.hiddenFromBoard ? 'opacity:0.75;' : ''}">
                     <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
                       <span class="manifest-state">${esc(m.status)}</span>
-                      <div style="display:flex;gap:4px;">
+                      <div style="display:flex;gap:4px;align-items:center;">
+                        ${m.manifested ? `<button type="button" class="mini-action" data-hide-man="${m.id}" title="${m.hiddenFromBoard ? (isEn ? 'Restore to board' : 'Вернуть на доску') : (isEn ? 'Hide from board (keeps diary entry)' : 'Скрыть с доски (запись в дневнике сохранится)')}">${m.hiddenFromBoard ? (isEn ? 'Show' : 'Показать') : (isEn ? 'Hide' : 'Скрыть')}</button>` : ''}
                         <button class="mini-action" data-toggle-man="${m.id}"> ${m.manifested ? '✓' : '○'}</button>
                         <button class="mini-action" data-edit-man="${m.id}">✎</button>
                         <button class="mini-action del" data-del-man="${m.id}">✕</button>
@@ -5508,7 +5522,8 @@
                     ` : ''}
                   </div>
                 `).join('')}
-              </div>
+              </div>`;
+              })()}
             </div>
 
             </div>
@@ -8391,6 +8406,25 @@
         });
         document.querySelectorAll('[data-edit-man]').forEach(btn => {
           btn.addEventListener('click', () => openManifestModal(btn.dataset.editMan));
+        });
+        bind('btnToggleHiddenManifests', 'click', () => {
+          if (!state.ui) state.ui = {};
+          state.ui.showHiddenManifestations = !state.ui.showHiddenManifestations;
+          saveLocalOnly();
+          render();
+        });
+        document.querySelectorAll('[data-hide-man]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const m = state.manifestations.find(x => x.id === btn.dataset.hideMan);
+            if (!m) return;
+            m.hiddenFromBoard = !m.hiddenFromBoard;
+            saveState();
+            render();
+            const isEnNow = getLang() === 'en';
+            showToast(m.hiddenFromBoard
+              ? (isEnNow ? 'Hidden from board (kept in Diary) ✦' : 'Скрыто с доски (запись в дневнике сохранена) ✦')
+              : (isEnNow ? 'Restored to board ✦' : 'Возвращено на доску ✦'));
+          });
         });
         document.querySelectorAll('[data-del-man]').forEach(btn => {
           btn.addEventListener('click', () => {
