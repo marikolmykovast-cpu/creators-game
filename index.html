@@ -565,7 +565,7 @@
       padding: 4px 10px;
       border-radius: 999px;
       font-size: 11.5px;
-      font-weight: 700;
+      font-weight: 600;
       background: var(--surface-soft);
       color: var(--text-muted);
     }
@@ -765,8 +765,8 @@
       display: flex;
       flex-wrap: wrap;
       align-items: flex-start;
-      gap: 6px 10px;
-      padding: 10px 12px;
+      gap: 7px 11px;
+      padding: 11px 14px;
       background: var(--surface-soft);
       border-radius: 18px;
       border: 1px solid transparent;
@@ -793,9 +793,9 @@
     }
 
     .task-title {
-      font-weight: 600;
+      font-weight: 500;
       font-size: 13.5px;
-      line-height: 1.35;
+      line-height: 1.4;
       word-break: normal;
       overflow-wrap: break-word;
     }
@@ -815,13 +815,13 @@
     .task-meta {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
       flex-wrap: nowrap;
       flex: 1 1 auto;
       min-width: 0;
       overflow-x: auto;
       scrollbar-width: none;
-      font-size: 11.5px;
+      font-size: 10.5px;
       color: var(--text-muted);
     }
     .task-meta::-webkit-scrollbar {
@@ -830,6 +830,13 @@
     .task-meta .pill {
       flex-shrink: 0;
       white-space: nowrap;
+      font-size: 9.5px;
+      padding: 2px 6px;
+      letter-spacing: -0.01em;
+    }
+    .task-actions .mini-action {
+      padding: 2px 5px;
+      font-size: 10px;
     }
     .blog-platform-card {
       background: var(--surface-soft);
@@ -3082,13 +3089,15 @@
           Instagram: ['Рилс', 'Пост', 'Сторис', 'Видео', 'Карусель'],
           YouTube: ['Длинное видео', 'Shorts', 'Прямой эфир', 'Пост в сообществе'],
           Telegram: ['Пост', 'Кружок', 'Голосовой подкаст', 'Сторис', 'Эфир'],
-          TikTok: ['Короткое видео', 'Длинное видео', 'Карусель (фото)', 'Прямой эфир']
+          TikTok: ['Короткое видео', 'Длинное видео', 'Карусель (фото)', 'Прямой эфир'],
+          'Все платформы': ['Кросс-пост', 'Видео / Рилс / Shorts', 'Карусель / Тред', 'Анонс / Запуск']
         },
         en: {
           Instagram: ['Reels', 'Post', 'Stories', 'Video', 'Carousel'],
           YouTube: ['Long Video', 'Shorts', 'Live Stream', 'Community Post'],
           Telegram: ['Post', 'Video Note', 'Voice Podcast', 'Stories', 'Live'],
-          TikTok: ['Short Video', 'Long Video', 'Photo Carousel', 'Live']
+          TikTok: ['Short Video', 'Long Video', 'Photo Carousel', 'Live'],
+          'All Platforms': ['Cross-platform post', 'Video / Reels / Shorts', 'Carousel / Thread', 'Announcement / Launch']
         }
       };
 
@@ -5619,9 +5628,35 @@
         return !!(task && task.date && !task.done && task.date < todayISO());
       }
 
+      const ICS_WEEKDAY_MAP = { mon: 'MO', tue: 'TU', wed: 'WE', thu: 'TH', fri: 'FR', sat: 'SA', sun: 'SU' };
+
+      function getNextMatchingDateForItem(item) {
+        if (item && item.date) return item.date;
+        const days = Array.isArray(item && item.days) ? item.days : [];
+        if (!days.length) return todayISO();
+        const today = new Date();
+        for (let offset = 0; offset < 7; offset++) {
+          const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + offset);
+          const jsDay = d.getDay();
+          const key = WEEKDAY_KEYS[jsDay === 0 ? 6 : jsDay - 1];
+          if (days.includes(key)) {
+            const p = (n) => String(n).padStart(2, '0');
+            return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+          }
+        }
+        return todayISO();
+      }
+
+      function buildRRuleForItem(item) {
+        const days = Array.isArray(item && item.days) ? item.days : [];
+        const byday = days.map(d => ICS_WEEKDAY_MAP[d]).filter(Boolean);
+        return byday.length ? `RRULE:FREQ=WEEKLY;BYDAY=${byday.join(',')}` : '';
+      }
+
       function buildGoogleCalendarUrl(task) {
-        if (!task || !task.date) return '#';
-        const parts = String(task.date).split('-').map(Number);
+        if (!task) return '#';
+        const effectiveDate = getNextMatchingDateForItem(task);
+        const parts = String(effectiveDate).split('-').map(Number);
         if (parts.length !== 3 || parts.some(isNaN)) return '#';
         const [y, m, d] = parts;
         const pad2 = (n) => String(n).padStart(2, '0');
@@ -5645,7 +5680,126 @@
         url.searchParams.set('text', task.title || '');
         url.searchParams.set('dates', datesParam);
         url.searchParams.set('details', details);
+        const rrule = buildRRuleForItem(task);
+        if (rrule) url.searchParams.set('recur', rrule);
         return url.toString();
+      }
+
+      function buildAppleCalendarICS(task) {
+        const pad2 = (n) => String(n).padStart(2, '0');
+        const effectiveDate = getNextMatchingDateForItem(task);
+        const dateParts = effectiveDate.split('-').map(Number);
+        const dt = new Date(dateParts[0], (dateParts[1] || 1) - 1, dateParts[2] || 1);
+        let dtStart = '';
+        let dtEnd = '';
+        if (task.time && /^\d{1,2}:\d{2}$/.test(task.time.trim())) {
+          const [hh, mm] = task.time.trim().split(':').map(Number);
+          const s = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate(), hh, mm, 0);
+          const e = new Date(s.getTime() + 60 * 60 * 1000);
+          const fmt = (d) => `${d.getFullYear()}${pad2(d.getMonth()+1)}${pad2(d.getDate())}T${pad2(d.getHours())}${pad2(d.getMinutes())}00`;
+          dtStart = `DTSTART:${fmt(s)}`;
+          dtEnd = `DTEND:${fmt(e)}`;
+        } else {
+          const s = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());
+          const e = new Date(s.getTime() + 24 * 60 * 60 * 1000);
+          const fmtD = (d) => `${d.getFullYear()}${pad2(d.getMonth()+1)}${pad2(d.getDate())}`;
+          dtStart = `DTSTART;VALUE=DATE:${fmtD(s)}`;
+          dtEnd = `DTEND;VALUE=DATE:${fmtD(e)}`;
+        }
+        const proj = task.projectId ? state.projects.find(p => p.id === task.projectId) : null;
+        const desc = (proj ? `Проект: ${proj.name} — ` : '') + "Creator's Game";
+        const escIcs = (s) => String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+        const rrule = buildRRuleForItem(task);
+        const lines = [
+          'BEGIN:VCALENDAR',
+          'VERSION:2.0',
+          "PRODID:-//Creator's Game//Planner//RU",
+          'BEGIN:VEVENT',
+          `UID:${task.id || Date.now()}@creators-game`,
+          dtStart,
+          dtEnd
+        ];
+        if (rrule) lines.push(rrule);
+        lines.push(`SUMMARY:${escIcs(task.title)}`, `DESCRIPTION:${escIcs(desc)}`, 'END:VEVENT', 'END:VCALENDAR');
+        return lines.join('\r\n');
+      }
+
+      function openCalendarChooserModal(task) {
+        if (!task) return;
+        const isEn = getLang() === 'en';
+        const gcalUrl = buildGoogleCalendarUrl(task);
+        openModal(`
+          <div class="modal-head">
+            <div class="card-title">📅 ${isEn ? 'Add to Calendar' : 'Добавить в календарь'}</div>
+            <button class="icon-btn" data-close-modal>✕</button>
+          </div>
+          <p style="font-size:13.5px;color:var(--text-muted);margin-bottom:14px;">${esc(task.title)}</p>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <a class="btn" href="${esc(gcalUrl)}" target="_blank" rel="noopener noreferrer" onclick="closeModal()">
+              <span>Google Calendar</span>
+            </a>
+            <button type="button" class="btn btn-soft" id="btnAppleCalDownload">
+              <span> Apple Calendar (.ics)</span>
+            </button>
+          </div>
+        `);
+        const appleBtn = document.getElementById('btnAppleCalDownload');
+        if (appleBtn) {
+          appleBtn.addEventListener('click', () => {
+            const ics = buildAppleCalendarICS(task);
+            const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${(task.title || 'event').slice(0, 32).replace(/[^a-zA-Z0-9_-]+/g, '_')}.ics`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            closeModal();
+            showToast(isEn ? 'Calendar event (.ics) ready' : 'Файл события (.ics) создан');
+          });
+        }
+      }
+
+      function getWeekdayKeyFromISO(iso) {
+        if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return '';
+        const [y, m, d] = iso.split('-').map(Number);
+        const jsDay = new Date(y, m - 1, d).getDay();
+        return WEEKDAY_KEYS[jsDay === 0 ? 6 : jsDay - 1] || '';
+      }
+
+      function findTimeConflict({ date = '', days = [], time = '', ignoreType = '', ignoreId = '' }) {
+        const cleanTime = (time || '').trim();
+        if (!cleanTime || !/^\d{1,2}:\d{2}$/.test(cleanTime)) return null;
+        const targetDays = Array.isArray(days) ? days.slice() : [];
+        const dateWk = date ? getWeekdayKeyFromISO(date) : '';
+        if (dateWk && !targetDays.includes(dateWk)) targetDays.push(dateWk);
+        const today = todayISO();
+        const isEn = getLang() === 'en';
+
+        for (const t of (state.tasks || [])) {
+          if (ignoreType === 'task' && t.id === ignoreId) continue;
+          if (t.done || (t.time || '').trim() !== cleanTime || !t.date) continue;
+          if (date && t.date === date) {
+            return { source: isEn ? 'Task' : 'Задача', title: t.title, time: cleanTime, date: t.date };
+          }
+          if (!date && targetDays.length && t.date >= today && targetDays.includes(getWeekdayKeyFromISO(t.date))) {
+            return { source: isEn ? 'Task' : 'Задача', title: t.title, time: cleanTime, date: t.date };
+          }
+        }
+
+        for (const item of ((state.health && state.health.workouts) || [])) {
+          if (ignoreType === 'workout' && item.id === ignoreId) continue;
+          if ((item.time || '').trim() !== cleanTime) continue;
+          const itemDays = Array.isArray(item.days) ? item.days : [];
+          const sameDate = Boolean(date && item.date && item.date === date);
+          const sameDay = Boolean(targetDays.length && itemDays.some(dk => targetDays.includes(dk)));
+          if (sameDate || sameDay) {
+            return { source: isEn ? 'Workout' : 'Тренировка', title: item.title, time: cleanTime, date: item.date || '' };
+          }
+        }
+        return null;
       }
 
       function renderGCalMiniBtn(task) {
@@ -5967,7 +6121,7 @@
         const allPlatforms = ['TikTok', 'Instagram', 'Telegram', 'YouTube'];
         const selectedPlatforms = (state.ui && Array.isArray(state.ui.blogPlatforms)) ? state.ui.blogPlatforms : allPlatforms;
         const platforms = allPlatforms.filter(pl => selectedPlatforms.includes(pl));
-        const activePosts = state.blogPosts.filter(p => platforms.includes(p.platform));
+        const activePosts = state.blogPosts.filter(p => p.platform === 'All Platforms' || p.platform === 'Все платформы' || platforms.includes(p.platform));
         const plannedPosts = activePosts.filter(p => !isBlogPostPublished(p));
         const publishedPosts = activePosts.filter(p => isBlogPostPublished(p));
         const activeIdeas = state.ideas.filter(i => i.platform === 'all' || platforms.includes(i.platform));
@@ -6044,7 +6198,7 @@
             </div>
             ${platforms.length ? `
             <div class="grid-equal-2">
-              ${platforms.map(pl => {
+              ${[...platforms, ...(plannedPosts.some(p => p.platform === 'All Platforms' || p.platform === 'Все платформы') ? [isEn ? 'All Platforms' : 'Все платформы'] : [])].map(pl => {
                 const posts = plannedPosts.filter(p => p.platform === pl);
                 return `
                   <div class="blog-platform-card">
@@ -6314,6 +6468,7 @@
                             ${w.time ? `<span class="pill lilac">${esc(w.time)}</span>` : ''}
                           </div>
                           <div class="task-actions">
+                            <button type="button" class="mini-action" data-cal-workout="${w.id}" title="${isEn ? 'Add to Calendar (Google / Apple)' : 'Добавить в календарь (Google / Apple)'}" aria-label="${isEn ? 'Add to Calendar' : 'Добавить в календарь'}" style="display:inline-flex;align-items:center;justify-content:center;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></button>
                             <button class="mini-action" data-edit-workout="${w.id}">✎</button>
                             <button class="mini-action del" data-del-workout="${w.id}">✕</button>
                           </div>
@@ -6333,19 +6488,28 @@
         const diaryMode = (state.ui && state.ui.diaryInputMode === 'pencil') ? 'pencil' : 'text';
         const isDark = document.documentElement.getAttribute('data-mode') === 'dark';
         const pencilColors = isDark
-          ? ['#F4EFE6', '#E5B4BC', '#9AC46E', '#E8C57B']
-          : ['#1F3A12', '#5C2866', '#2D5A7B', '#B45309'];
+          ? ['#F4EFE6', '#E5B4BC', '#9AC46E', '#E8C57B', '#C3A8F0', '#8CD6B9', '#F0B397', '#8EC2F0']
+          : ['#1F3A12', '#5C2866', '#2D5A7B', '#B45309', '#9F7AEA', '#4E9F80', '#D97B59', '#4A89C7'];
         if (!window._diaryPencilState) {
           window._diaryPencilState = {
             tool: 'pen',
+            penStyle: 'pen',
             color: pencilColors[0],
+            isGradient: false,
+            thickness: 2.6,
             onlyPen: false,
             height: 260,
             hasDrawing: false,
+            strokes: [],
             undoStack: []
           };
-        } else if (!pencilColors.includes(window._diaryPencilState.color)) {
-          window._diaryPencilState.color = pencilColors[0];
+        } else {
+          if (!Array.isArray(window._diaryPencilState.strokes)) window._diaryPencilState.strokes = [];
+          if (!window._diaryPencilState.penStyle) window._diaryPencilState.penStyle = 'pen';
+          if (!window._diaryPencilState.thickness) window._diaryPencilState.thickness = 2.6;
+          if (!pencilColors.includes(window._diaryPencilState.color)) {
+            window._diaryPencilState.color = pencilColors[0];
+          }
         }
         const ps = window._diaryPencilState;
 
@@ -6413,11 +6577,26 @@
               <div class="diary-pencil-wrap">
                 <div class="diary-pencil-toolbar">
                   <div class="diary-pencil-group">
-                    <button type="button" class="pencil-tool-btn ${ps.tool === 'pen' ? 'active' : ''}" id="btnPencilPen">✒️ ${isEn ? 'Pen' : 'Перо'}</button>
-                    <button type="button" class="pencil-tool-btn ${ps.tool === 'eraser' ? 'active' : ''}" id="btnPencilEraser">⌫ ${isEn ? 'Eraser' : 'Ластик'}</button>
-                    ${pencilColors.map(col => `
-                      <button type="button" class="pencil-color-dot ${ps.color === col && ps.tool === 'pen' ? 'active' : ''}" data-pencil-color="${col}" style="background:${col};" title="${col}"></button>
+                    <button type="button" class="pencil-tool-btn ${ps.tool === 'pen' && ps.penStyle === 'pen' ? 'active' : ''}" data-pen-style="pen">🖊 ${isEn ? 'Pen' : 'Ручка'}</button>
+                    <button type="button" class="pencil-tool-btn ${ps.tool === 'pen' && ps.penStyle === 'pencil' ? 'active' : ''}" data-pen-style="pencil">✏️ ${isEn ? 'Pencil' : 'Карандаш'}</button>
+                    <button type="button" class="pencil-tool-btn ${ps.tool === 'pen' && ps.penStyle === 'nib' ? 'active' : ''}" data-pen-style="nib">✒️ ${isEn ? 'Nib' : 'Перо'}</button>
+                    <button type="button" class="pencil-tool-btn ${ps.tool === 'eraser' ? 'active' : ''}" id="btnPencilEraser" style="display:inline-flex;align-items:center;gap:5px;">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
+                      <span>${isEn ? 'Eraser' : 'Ластик'}</span>
+                    </button>
+                  </div>
+                  <div class="diary-pencil-group">
+                    ${[
+                      { k: 1.6, lbl: 'S' },
+                      { k: 2.6, lbl: 'M' },
+                      { k: 4.4, lbl: 'L' }
+                    ].map(sz => `
+                      <button type="button" class="pencil-tool-btn ${Math.abs((ps.thickness || 2.6) - sz.k) < 0.2 ? 'active' : ''}" data-pen-size="${sz.k}" style="padding:4px 8px;min-width:28px;">${sz.lbl}</button>
                     `).join('')}
+                    ${pencilColors.map(col => `
+                      <button type="button" class="pencil-color-dot ${!ps.isGradient && ps.color === col && ps.tool === 'pen' ? 'active' : ''}" data-pencil-color="${col}" style="background:${col};" title="${col}"></button>
+                    `).join('')}
+                    <button type="button" class="pencil-color-dot ${ps.isGradient && ps.tool === 'pen' ? 'active' : ''}" id="btnPencilGradient" style="background:linear-gradient(135deg,#B997E8 0%,#7CC4A6 35%,#E8A587 70%,#7EB6E8 100%);" title="${isEn ? 'Pastel gradient' : 'Пастельный градиент'}"></button>
                   </div>
                   <div class="diary-pencil-group">
                     <button type="button" class="pencil-tool-btn ${ps.onlyPen ? 'active' : ''}" id="btnPencilOnlyPen" title="${isEn ? 'Ignore finger/palm touches, draw with stylus only' : 'Игнорировать ладонь и палец, писать только стилусом'}">
@@ -7423,6 +7602,20 @@
             if (!title) return;
             const date = box.querySelector('#mTaskDate').value;
             const time = box.querySelector('#mTaskTime').value;
+            const conflict = findTimeConflict({
+              date,
+              time,
+              ignoreType: existing ? 'task' : '',
+              ignoreId: existing ? existing.id : ''
+            });
+            if (conflict) {
+              const msg = getLang() === 'en'
+                ? `Time conflict at ${conflict.time}: "${conflict.title}" (${conflict.source}) is already scheduled.`
+                : `Конфликт времени на ${conflict.time}: уже стоит «${conflict.title}» (${conflict.source}).`;
+              showToast(msg);
+              alert(msg);
+              return;
+            }
             const slot = box.querySelector('#mTaskSlot').value;
             const projectId = box.querySelector('#mTaskProj').value;
             const inToCreate = box.querySelector('#mTaskToCreate').checked;
@@ -7500,6 +7693,21 @@
             if (!title) return;
             const time = box.querySelector('#mWkTime').value;
             const date = box.querySelector('#mWkDate').value;
+            const conflict = findTimeConflict({
+              date,
+              days: selectedDays,
+              time,
+              ignoreType: existing ? 'workout' : '',
+              ignoreId: existing ? existing.id : ''
+            });
+            if (conflict) {
+              const msg = getLang() === 'en'
+                ? `Time conflict at ${conflict.time}: "${conflict.title}" (${conflict.source}) is already scheduled.`
+                : `Конфликт времени на ${conflict.time}: уже стоит «${conflict.title}» (${conflict.source}).`;
+              showToast(msg);
+              alert(msg);
+              return;
+            }
             const curWeek = getWeekStartISO(todayISO());
             if (existing) {
               existing.title = title;
@@ -7659,7 +7867,8 @@
               <select id="mPostPlatform">
                 ${(() => {
                   const sel = (state.ui && Array.isArray(state.ui.blogPlatforms) && state.ui.blogPlatforms.length) ? state.ui.blogPlatforms : ['TikTok', 'Instagram', 'Telegram', 'YouTube'];
-                  const opts = ['TikTok', 'Instagram', 'Telegram', 'YouTube'].filter(pl => sel.includes(pl) || pl === initPlatform);
+                  const allPlatsVal = isEn ? 'All Platforms' : 'Все платформы';
+                  const opts = [...['TikTok', 'Instagram', 'Telegram', 'YouTube'].filter(pl => sel.includes(pl) || pl === initPlatform), allPlatsVal];
                   return opts.map(pl => `<option value="${pl}" ${initPlatform === pl ? 'selected' : ''}>${pl}</option>`).join('');
                 })()}
               </select>
@@ -7728,7 +7937,7 @@
         const allPlatforms = ['TikTok', 'Instagram', 'Telegram', 'YouTube'];
         const sel = (state.ui && Array.isArray(state.ui.blogPlatforms)) ? state.ui.blogPlatforms : allPlatforms;
         const list = (state.blogPosts || [])
-          .filter(p => (p.status === 'Опубликовано' || p.status === 'Published') && sel.includes(p.platform))
+          .filter(p => (p.status === 'Опубликовано' || p.status === 'Published') && (p.platform === 'All Platforms' || p.platform === 'Все платформы' || sel.includes(p.platform)))
           .slice()
           .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 
@@ -8558,6 +8767,12 @@
         document.querySelectorAll('[data-edit-workout]').forEach(btn => {
           btn.addEventListener('click', () => openWorkoutModal(btn.dataset.editWorkout));
         });
+        document.querySelectorAll('[data-cal-workout]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const w = (state.health.workouts || []).find(x => x.id === btn.dataset.calWorkout);
+            if (w) openCalendarChooserModal(w);
+          });
+        });
         document.querySelectorAll('[data-del-workout]').forEach(btn => {
           btn.addEventListener('click', () => {
             state.health.workouts = state.health.workouts.filter(x => x.id !== btn.dataset.delWorkout);
@@ -8576,65 +8791,154 @@
           });
         });
 
+        // Shared vector stroke renderer (zero blur on resize/redraw)
+        const renderStrokeToCtx = (ctx, st, cssW, cssH) => {
+          if (!st || !Array.isArray(st.points) || !st.points.length) return;
+          ctx.save();
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          if (st.tool === 'eraser') {
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.strokeStyle = '#000';
+            ctx.fillStyle = '#000';
+          } else {
+            ctx.globalCompositeOperation = 'source-over';
+            if (st.isGradient) {
+              const grad = ctx.createLinearGradient(0, 0, cssW, Math.max(120, cssH));
+              grad.addColorStop(0, '#A882E0');
+              grad.addColorStop(0.35, '#5FB896');
+              grad.addColorStop(0.7, '#E08E6D');
+              grad.addColorStop(1, '#63A4E0');
+              ctx.strokeStyle = grad;
+              ctx.fillStyle = grad;
+            } else {
+              ctx.strokeStyle = st.color || '#1F3A12';
+              ctx.fillStyle = st.color || '#1F3A12';
+            }
+          }
+          const baseW = st.tool === 'eraser' ? Math.max(14, (st.width || 2.6) * 5.2) : (st.width || 2.6);
+          const style = st.style || 'pen';
+          if (style === 'pencil' && st.tool !== 'eraser') ctx.globalAlpha = 0.78;
+          const pts = st.points;
+          if (pts.length === 1) {
+            const p0 = pts[0];
+            const w0 = baseW * (style === 'nib' ? 1.15 : 1);
+            ctx.beginPath();
+            ctx.arc(p0.x, p0.y, w0 / 2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+            return;
+          }
+          if (style === 'nib' && st.tool !== 'eraser') {
+            for (let i = 1; i < pts.length; i++) {
+              const a = pts[i - 1];
+              const b = pts[i];
+              const dx = b.x - a.x;
+              const dy = b.y - a.y;
+              const ang = Math.abs(Math.sin(Math.atan2(dy, dx) - Math.PI / 4));
+              const press = (b.p && b.p > 0) ? (0.65 + b.p * 0.75) : 1;
+              ctx.lineWidth = Math.max(0.9, baseW * (0.55 + ang * 0.9) * press);
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(b.x, b.y);
+              ctx.stroke();
+            }
+          } else {
+            ctx.lineWidth = baseW;
+            ctx.beginPath();
+            ctx.moveTo(pts[0].x, pts[0].y);
+            for (let i = 1; i < pts.length - 1; i++) {
+              const midX = (pts[i].x + pts[i + 1].x) / 2;
+              const midY = (pts[i].y + pts[i + 1].y) / 2;
+              ctx.quadraticCurveTo(pts[i].x, pts[i].y, midX, midY);
+            }
+            const last = pts[pts.length - 1];
+            ctx.lineTo(last.x, last.y);
+            ctx.stroke();
+          }
+          ctx.restore();
+        };
+
+        const redrawCanvasFromStrokes = (canvas, strokes, cssW, cssH, bgImg = null) => {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.round(cssW * dpr);
+          canvas.height = Math.round(cssH * dpr);
+          canvas.style.height = cssH + 'px';
+          const ctx = canvas.getContext('2d');
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, cssW, cssH);
+          if (bgImg && bgImg.complete && bgImg.naturalWidth > 0) {
+            const imgH = bgImg.naturalHeight * (cssW / bgImg.naturalWidth);
+            ctx.drawImage(bgImg, 0, 0, cssW, imgH);
+          }
+          for (const st of (strokes || [])) {
+            renderStrokeToCtx(ctx, st, cssW, cssH);
+          }
+        };
+
+        const exportTrimmedCanvasData = (canvas, strokes, cssH) => {
+          const ctx = canvas.getContext('2d');
+          const w = canvas.width;
+          const h = canvas.height;
+          const imgData = ctx.getImageData(0, 0, w, h).data;
+          let maxY = 0;
+          for (let y = h - 1; y >= 0; y--) {
+            let found = false;
+            const rowOffset = y * w * 4;
+            for (let x = 0; x < w; x++) {
+              if (imgData[rowOffset + x * 4 + 3] > 8) {
+                found = true;
+                break;
+              }
+            }
+            if (found) { maxY = y; break; }
+          }
+          if (maxY === 0) return null;
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const cropH = Math.min(h, maxY + Math.round(28 * dpr));
+          const outCanvas = document.createElement('canvas');
+          outCanvas.width = w;
+          outCanvas.height = cropH;
+          outCanvas.getContext('2d').drawImage(canvas, 0, 0, w, cropH, 0, 0, w, cropH);
+          let dataUrl = '';
+          try { dataUrl = outCanvas.toDataURL('image/webp', 0.9); } catch (_) {}
+          if (!dataUrl || !dataUrl.startsWith('data:image/webp')) {
+            dataUrl = outCanvas.toDataURL('image/png');
+          }
+          return {
+            dataUrl,
+            strokes: deepClone(strokes || []),
+            height: Math.max(200, Math.round(cropH / dpr))
+          };
+        };
+
         // Initialize Diary Pencil Canvas if active
         const diaryCanvas = document.getElementById('diaryPencilCanvas');
         if (diaryCanvas) {
           const ps = window._diaryPencilState;
-          const dpr = Math.min(window.devicePixelRatio || 1, 2);
           const cssW = Math.max(260, diaryCanvas.parentElement ? diaryCanvas.parentElement.clientWidth : 600);
           let cssH = ps.height || 260;
 
-          const setupCanvasSize = (newH, preserve) => {
-            let snap = null;
-            if (preserve && diaryCanvas.width > 0 && diaryCanvas.height > 0) {
-              const prevCtx = diaryCanvas.getContext('2d');
-              snap = prevCtx.getImageData(0, 0, diaryCanvas.width, diaryCanvas.height);
-            }
+          const setupCanvasSize = (newH) => {
             cssH = newH;
             ps.height = newH;
-            diaryCanvas.width = Math.round(cssW * dpr);
-            diaryCanvas.height = Math.round(cssH * dpr);
-            diaryCanvas.style.height = cssH + 'px';
-            const ctx = diaryCanvas.getContext('2d');
-            if (snap) ctx.putImageData(snap, 0, 0);
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            ctx.lineCap = 'round';
-            ctx.lineJoin = 'round';
+            redrawCanvasFromStrokes(diaryCanvas, ps.strokes, cssW, cssH);
           };
 
-          setupCanvasSize(cssH, false);
-          if (ps.draftDataUrl) {
-            const img = new Image();
-            img.onload = () => {
-              const ctx = diaryCanvas.getContext('2d');
-              ctx.drawImage(img, 0, 0, cssW, img.height * (cssW / img.width));
-            };
-            img.src = ps.draftDataUrl;
-          }
+          setupCanvasSize(cssH);
 
           let drawing = false;
           let activePointerId = null;
-          let lastX = 0;
-          let lastY = 0;
+          let currentStroke = null;
           let didAutoExpand = false;
 
           const getCoords = (e) => {
             const rect = diaryCanvas.getBoundingClientRect();
             return {
               x: (e.clientX - rect.left) * (cssW / rect.width),
-              y: (e.clientY - rect.top) * (cssH / rect.height)
+              y: (e.clientY - rect.top) * (cssH / rect.height),
+              p: e.pointerType === 'pen' ? (e.pressure || 0.5) : 0.5
             };
-          };
-
-          const pushUndo = () => {
-            try {
-              const ctx = diaryCanvas.getContext('2d');
-              ps.undoStack.push({
-                img: ctx.getImageData(0, 0, diaryCanvas.width, diaryCanvas.height),
-                h: cssH
-              });
-              if (ps.undoStack.length > 20) ps.undoStack.shift();
-            } catch (_) {}
           };
 
           diaryCanvas.addEventListener('pointerdown', (e) => {
@@ -8645,80 +8949,88 @@
             activePointerId = e.pointerId;
             drawing = true;
             didAutoExpand = false;
-            pushUndo();
             const pt = getCoords(e);
-            lastX = pt.x;
-            lastY = pt.y;
-            const ctx = diaryCanvas.getContext('2d');
-            ctx.globalCompositeOperation = ps.tool === 'eraser' ? 'destination-out' : 'source-over';
-            ctx.strokeStyle = ps.color;
-            ctx.fillStyle = ps.color;
-            const baseW = ps.tool === 'eraser' ? 16 : 2.4;
-            const w = e.pointerType === 'pen' && e.pressure ? baseW * (0.65 + e.pressure * 0.7) : baseW;
-            ctx.beginPath();
-            ctx.arc(pt.x, pt.y, w / 2, 0, Math.PI * 2);
-            ctx.fill();
+            currentStroke = {
+              tool: ps.tool,
+              style: ps.penStyle || 'pen',
+              color: ps.color,
+              isGradient: Boolean(ps.isGradient),
+              width: ps.thickness || 2.6,
+              points: [pt]
+            };
+            ps.strokes.push(currentStroke);
             ps.hasDrawing = true;
+            redrawCanvasFromStrokes(diaryCanvas, ps.strokes, cssW, cssH);
           });
 
           diaryCanvas.addEventListener('pointermove', (e) => {
-            if (!drawing || e.pointerId !== activePointerId) return;
+            if (!drawing || e.pointerId !== activePointerId || !currentStroke) return;
             e.preventDefault();
             const pt = getCoords(e);
-            const ctx = diaryCanvas.getContext('2d');
-            ctx.globalCompositeOperation = ps.tool === 'eraser' ? 'destination-out' : 'source-over';
-            ctx.strokeStyle = ps.color;
-            const baseW = ps.tool === 'eraser' ? 16 : 2.4;
-            ctx.lineWidth = e.pointerType === 'pen' && e.pressure ? baseW * (0.65 + e.pressure * 0.7) : baseW;
-            ctx.beginPath();
-            ctx.moveTo(lastX, lastY);
-            ctx.lineTo(pt.x, pt.y);
-            ctx.stroke();
-            lastX = pt.x;
-            lastY = pt.y;
+            const lastPt = currentStroke.points[currentStroke.points.length - 1];
+            if (lastPt && Math.hypot(pt.x - lastPt.x, pt.y - lastPt.y) < 1.2) return;
+            currentStroke.points.push(pt);
             if (!didAutoExpand && pt.y > cssH - 55 && cssH < 1400) {
               didAutoExpand = true;
-              setupCanvasSize(cssH + 180, true);
+              cssH += 180;
+              ps.height = cssH;
             }
+            redrawCanvasFromStrokes(diaryCanvas, ps.strokes, cssW, cssH);
           });
 
           const endStroke = (e) => {
             if (!drawing || e.pointerId !== activePointerId) return;
             drawing = false;
             activePointerId = null;
-            try { ps.draftDataUrl = diaryCanvas.toDataURL('image/png'); } catch (_) {}
+            currentStroke = null;
           };
           diaryCanvas.addEventListener('pointerup', endStroke);
           diaryCanvas.addEventListener('pointercancel', endStroke);
 
-          bind('btnPencilPen', 'click', () => { ps.tool = 'pen'; render(); });
+          document.querySelectorAll('[data-pen-style]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              ps.tool = 'pen';
+              ps.penStyle = btn.dataset.penStyle;
+              render();
+            });
+          });
+          document.querySelectorAll('[data-pen-size]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              ps.thickness = parseFloat(btn.dataset.penSize) || 2.6;
+              render();
+            });
+          });
           bind('btnPencilEraser', 'click', () => { ps.tool = 'eraser'; render(); });
           document.querySelectorAll('[data-pencil-color]').forEach(dot => {
             dot.addEventListener('click', () => {
               ps.tool = 'pen';
+              ps.isGradient = false;
               ps.color = dot.dataset.pencilColor;
               render();
             });
           });
+          bind('btnPencilGradient', 'click', () => {
+            ps.tool = 'pen';
+            ps.isGradient = true;
+            render();
+          });
           bind('btnPencilOnlyPen', 'click', () => { ps.onlyPen = !ps.onlyPen; render(); });
           bind('btnPencilExpand', 'click', () => {
             if (cssH < 1600) {
-              setupCanvasSize(cssH + 180, true);
-              try { ps.draftDataUrl = diaryCanvas.toDataURL('image/png'); } catch (_) {}
+              setupCanvasSize(cssH + 180);
             }
           });
           bind('btnPencilUndo', 'click', () => {
-            if (!ps.undoStack.length) return;
-            const prev = ps.undoStack.pop();
-            setupCanvasSize(prev.h, false);
-            diaryCanvas.getContext('2d').putImageData(prev.img, 0, 0);
-            try { ps.draftDataUrl = diaryCanvas.toDataURL('image/png'); } catch (_) {}
+            if (!ps.strokes.length) return;
+            ps.strokes.pop();
+            ps.hasDrawing = ps.strokes.length > 0;
+            redrawCanvasFromStrokes(diaryCanvas, ps.strokes, cssW, cssH);
           });
           bind('btnPencilClear', 'click', () => {
+            ps.strokes = [];
             ps.undoStack = [];
             ps.hasDrawing = false;
-            ps.draftDataUrl = '';
-            setupCanvasSize(260, false);
+            setupCanvasSize(260);
           });
         }
 
@@ -8729,40 +9041,14 @@
           if (diaryMode === 'pencil') {
             const canvas = document.getElementById('diaryPencilCanvas');
             const ps = window._diaryPencilState;
-            if (!canvas || !ps || !ps.hasDrawing) {
+            if (!canvas || !ps || !ps.strokes || !ps.strokes.length) {
               showToast(isEn ? 'Write something first ✦' : 'Сначала напишите запись ✦');
               return;
             }
-            const ctx = canvas.getContext('2d');
-            const w = canvas.width;
-            const h = canvas.height;
-            const imgData = ctx.getImageData(0, 0, w, h).data;
-            let maxY = 0;
-            for (let y = h - 1; y >= 0; y--) {
-              let found = false;
-              const rowOffset = y * w * 4;
-              for (let x = 0; x < w; x++) {
-                if (imgData[rowOffset + x * 4 + 3] > 8) {
-                  found = true;
-                  break;
-                }
-              }
-              if (found) { maxY = y; break; }
-            }
-            if (maxY === 0) {
+            const exported = exportTrimmedCanvasData(canvas, ps.strokes, ps.height || 260);
+            if (!exported) {
               showToast(isEn ? 'Write something first ✦' : 'Сначала напишите запись ✦');
               return;
-            }
-            const dpr = Math.min(window.devicePixelRatio || 1, 2);
-            const cropH = Math.min(h, maxY + Math.round(28 * dpr));
-            const outCanvas = document.createElement('canvas');
-            outCanvas.width = w;
-            outCanvas.height = cropH;
-            outCanvas.getContext('2d').drawImage(canvas, 0, 0, w, cropH, 0, 0, w, cropH);
-            let dataUrl = '';
-            try { dataUrl = outCanvas.toDataURL('image/webp', 0.88); } catch (_) {}
-            if (!dataUrl || !dataUrl.startsWith('data:image/webp')) {
-              dataUrl = outCanvas.toDataURL('image/png');
             }
             const isDark = document.documentElement.getAttribute('data-mode') === 'dark';
             state.diary.unshift({
@@ -8770,11 +9056,13 @@
               type: 'Инсайт',
               date: todayISO(),
               text: '',
-              drawing: dataUrl,
+              drawing: exported.dataUrl,
+              drawingStrokes: exported.strokes,
+              drawingHeight: exported.height,
               drawingBg: isDark ? '#1B2133' : '#FCFBF8'
             });
+            ps.strokes = [];
             ps.hasDrawing = false;
-            ps.draftDataUrl = '';
             ps.undoStack = [];
             ps.height = 260;
             saveState();
@@ -8793,9 +9081,153 @@
         });
         document.querySelectorAll('[data-edit-diary]').forEach(btn => {
           btn.addEventListener('click', () => {
-            const isEn = getLang() === 'en';
             const entry = state.diary.find(x => x.id === btn.dataset.editDiary);
             if (!entry) return;
+            const isEn = getLang() === 'en';
+            const hasHandwriting = Boolean(entry.drawing || (Array.isArray(entry.drawingStrokes) && entry.drawingStrokes.length));
+            if (hasHandwriting) {
+              const isDark = document.documentElement.getAttribute('data-mode') === 'dark';
+              const editColors = isDark
+                ? ['#F4EFE6', '#E5B4BC', '#9AC46E', '#E8C57B', '#C3A8F0', '#8CD6B9', '#F0B397', '#8EC2F0']
+                : ['#1F3A12', '#5C2866', '#2D5A7B', '#B45309', '#9F7AEA', '#4E9F80', '#D97B59', '#4A89C7'];
+              const editState = {
+                tool: 'pen',
+                penStyle: 'pen',
+                color: editColors[0],
+                isGradient: false,
+                thickness: 2.6,
+                height: Math.max(260, entry.drawingHeight || 260),
+                strokes: Array.isArray(entry.drawingStrokes) ? deepClone(entry.drawingStrokes) : []
+              };
+              let legacyBgImg = null;
+              if ((!entry.drawingStrokes || !entry.drawingStrokes.length) && entry.drawing) {
+                legacyBgImg = new Image();
+                legacyBgImg.src = entry.drawing;
+              }
+              openModal(`
+                <div class="modal-head">
+                  <div class="card-title">${isEn ? 'Edit Handwritten Entry' : 'Редактировать рукописную запись'}</div>
+                  <button class="icon-btn" data-close-modal>✕</button>
+                </div>
+                <div class="diary-pencil-wrap" style="margin-bottom:12px;">
+                  <div class="diary-pencil-toolbar">
+                    <div class="diary-pencil-group">
+                      <button type="button" class="pencil-tool-btn active" data-ed-style="pen">🖊 ${isEn ? 'Pen' : 'Ручка'}</button>
+                      <button type="button" class="pencil-tool-btn" data-ed-style="pencil">✏️ ${isEn ? 'Pencil' : 'Карандаш'}</button>
+                      <button type="button" class="pencil-tool-btn" data-ed-style="nib">✒️ ${isEn ? 'Nib' : 'Перо'}</button>
+                      <button type="button" class="pencil-tool-btn" id="edPencilEraser" style="display:inline-flex;align-items:center;gap:5px;">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
+                        <span>${isEn ? 'Eraser' : 'Ластик'}</span>
+                      </button>
+                    </div>
+                    <div class="diary-pencil-group">
+                      <button type="button" class="pencil-tool-btn" data-ed-size="1.6">S</button>
+                      <button type="button" class="pencil-tool-btn active" data-ed-size="2.6">M</button>
+                      <button type="button" class="pencil-tool-btn" data-ed-size="4.4">L</button>
+                      ${editColors.map((col, idx) => `
+                        <button type="button" class="pencil-color-dot ${idx === 0 ? 'active' : ''}" data-ed-color="${col}" style="background:${col};"></button>
+                      `).join('')}
+                      <button type="button" class="pencil-color-dot" id="edPencilGradient" style="background:linear-gradient(135deg,#B997E8 0%,#7CC4A6 35%,#E8A587 70%,#7EB6E8 100%);" title="Gradient"></button>
+                    </div>
+                    <div class="diary-pencil-group">
+                      <button type="button" class="pencil-tool-btn" id="edPencilExpand">+ ${isEn ? 'Space' : 'Место'} ↓</button>
+                      <button type="button" class="pencil-tool-btn" id="edPencilUndo">↩ ${isEn ? 'Undo' : 'Отменить'}</button>
+                      <button type="button" class="pencil-tool-btn" id="edPencilClear">${isEn ? 'Clear' : 'Очистить'}</button>
+                    </div>
+                  </div>
+                  <div class="diary-canvas-box">
+                    <canvas id="diaryEditCanvas" class="diary-canvas"></canvas>
+                  </div>
+                </div>
+                <div class="row-gap" style="justify-content:flex-end;">
+                  <button class="btn btn-soft" data-close-modal>${tr('cancelBtn')}</button>
+                  <button class="btn" id="mDiaryPencilSave">${tr('saveBtn')}</button>
+                </div>
+              `, (box) => {
+                const edCanvas = box.querySelector('#diaryEditCanvas');
+                const cssW = Math.max(260, edCanvas.parentElement ? edCanvas.parentElement.clientWidth : 520);
+                const drawEd = () => redrawCanvasFromStrokes(edCanvas, editState.strokes, cssW, editState.height, legacyBgImg);
+                if (legacyBgImg) legacyBgImg.onload = drawEd;
+                drawEd();
+
+                let drawing = false;
+                let activeId = null;
+                let curSt = null;
+                const getPt = (e) => {
+                  const r = edCanvas.getBoundingClientRect();
+                  return {
+                    x: (e.clientX - r.left) * (cssW / r.width),
+                    y: (e.clientY - r.top) * (editState.height / r.height),
+                    p: e.pointerType === 'pen' ? (e.pressure || 0.5) : 0.5
+                  };
+                };
+                edCanvas.addEventListener('pointerdown', (e) => {
+                  if (e.button !== 0 && e.pointerType === 'mouse') return;
+                  e.preventDefault();
+                  edCanvas.setPointerCapture(e.pointerId);
+                  activeId = e.pointerId;
+                  drawing = true;
+                  curSt = {
+                    tool: editState.tool,
+                    style: editState.penStyle,
+                    color: editState.color,
+                    isGradient: editState.isGradient,
+                    width: editState.thickness,
+                    points: [getPt(e)]
+                  };
+                  editState.strokes.push(curSt);
+                  drawEd();
+                });
+                edCanvas.addEventListener('pointermove', (e) => {
+                  if (!drawing || e.pointerId !== activeId || !curSt) return;
+                  e.preventDefault();
+                  const pt = getPt(e);
+                  const prev = curSt.points[curSt.points.length - 1];
+                  if (prev && Math.hypot(pt.x - prev.x, pt.y - prev.y) < 1.2) return;
+                  curSt.points.push(pt);
+                  if (pt.y > editState.height - 50 && editState.height < 1400) editState.height += 160;
+                  drawEd();
+                });
+                const stopEd = (e) => {
+                  if (!drawing || e.pointerId !== activeId) return;
+                  drawing = false;
+                  activeId = null;
+                  curSt = null;
+                };
+                edCanvas.addEventListener('pointerup', stopEd);
+                edCanvas.addEventListener('pointercancel', stopEd);
+
+                const syncEdToolbar = () => {
+                  box.querySelectorAll('[data-ed-style]').forEach(b => b.classList.toggle('active', editState.tool === 'pen' && editState.penStyle === b.dataset.edStyle));
+                  box.querySelector('#edPencilEraser').classList.toggle('active', editState.tool === 'eraser');
+                  box.querySelectorAll('[data-ed-size]').forEach(b => b.classList.toggle('active', Math.abs(editState.thickness - parseFloat(b.dataset.edSize)) < 0.2));
+                  box.querySelectorAll('[data-ed-color]').forEach(b => b.classList.toggle('active', editState.tool === 'pen' && !editState.isGradient && editState.color === b.dataset.edColor));
+                  box.querySelector('#edPencilGradient').classList.toggle('active', editState.tool === 'pen' && editState.isGradient);
+                };
+                box.querySelectorAll('[data-ed-style]').forEach(b => b.addEventListener('click', () => { editState.tool = 'pen'; editState.penStyle = b.dataset.edStyle; syncEdToolbar(); }));
+                box.querySelector('#edPencilEraser').addEventListener('click', () => { editState.tool = 'eraser'; syncEdToolbar(); });
+                box.querySelectorAll('[data-ed-size]').forEach(b => b.addEventListener('click', () => { editState.thickness = parseFloat(b.dataset.edSize) || 2.6; syncEdToolbar(); }));
+                box.querySelectorAll('[data-ed-color]').forEach(b => b.addEventListener('click', () => { editState.tool = 'pen'; editState.isGradient = false; editState.color = b.dataset.edColor; syncEdToolbar(); }));
+                box.querySelector('#edPencilGradient').addEventListener('click', () => { editState.tool = 'pen'; editState.isGradient = true; syncEdToolbar(); });
+                box.querySelector('#edPencilExpand').addEventListener('click', () => { if (editState.height < 1600) { editState.height += 160; drawEd(); } });
+                box.querySelector('#edPencilUndo').addEventListener('click', () => { editState.strokes.pop(); drawEd(); });
+                box.querySelector('#edPencilClear').addEventListener('click', () => { editState.strokes = []; legacyBgImg = null; drawEd(); });
+
+                box.querySelector('#mDiaryPencilSave').addEventListener('click', () => {
+                  const exported = exportTrimmedCanvasData(edCanvas, editState.strokes, editState.height);
+                  if (!exported) return;
+                  entry.drawing = exported.dataUrl;
+                  entry.drawingStrokes = exported.strokes;
+                  entry.drawingHeight = exported.height;
+                  entry.drawingBg = isDark ? '#1B2133' : '#FCFBF8';
+                  saveState();
+                  closeModal();
+                  render();
+                  showToast(isEn ? 'Entry updated ✦' : 'Запись обновлена ✦');
+                });
+              });
+              return;
+            }
             openModal(`
               <div class="modal-head">
                 <div class="card-title">${isEn ? 'Edit Diary Entry' : 'Редактировать запись'}</div>
