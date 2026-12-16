@@ -782,6 +782,10 @@
     .task-row.done {
       opacity: 0.65;
     }
+    .task-row.overdue {
+      background: #FDF3F3 !important;
+      border: 1px solid rgba(196, 61, 61, 0.28) !important;
+    }
 
     .task-row.done .task-title {
       text-decoration: line-through;
@@ -5828,7 +5832,7 @@
         const tagText = proj ? (proj.shortTag || proj.name.split(' ')[0]) : '';
         const overdue = isTaskOverdue(task);
         return `
-          <div class="task-row ${task.done ? 'done' : ''}">
+          <div class="task-row ${task.done ? 'done' : ''} ${overdue ? 'overdue' : ''}">
             <button class="check-btn ${task.done ? 'checked' : ''}" data-toggle-task="${task.id}">${task.done ? '✓' : ''}</button>
             <div class="task-body">
               <div class="task-title">${esc(task.title)}</div>
@@ -5954,15 +5958,16 @@
               ${toCreateItems.length ? toCreateItems.map(item => {
                 const proj = state.projects.find(p => p.id === item.projectId);
                 const tagText = proj ? (proj.shortTag || proj.name.split(' ')[0]) : '';
+                const ov = isTaskOverdue(item);
                 return `
-                  <div class="task-row ${item.done ? 'done' : ''}">
+                  <div class="task-row ${item.done ? 'done' : ''} ${ov ? 'overdue' : ''}">
                     <button class="check-btn ${item.done ? 'checked' : ''}" data-toggle-task="${item.id}">${item.done ? '✓' : ''}</button>
                     <div class="task-body">
                       <div class="task-title">${esc(item.title)}</div>
                     </div>
                     <div class="task-footer">
                       <div class="task-meta">
-                        ${item.date ? `<span class="pill ${isTaskOverdue(item) ? 'danger' : 'lime'}">${esc(item.date)}</span>` : `<span class="pill">${tr('noDate')}</span>`}
+                        ${item.date ? `<span class="pill ${ov ? 'danger' : 'lime'}">${ov ? '⏳ ' : ''}${esc(item.date)}</span>` : `<span class="pill">${tr('noDate')}</span>`}
                         ${item.time ? `<span class="pill">${esc(item.time)}</span>` : ''}
                         ${proj ? `<span class="pill lilac">${esc(tagText)}</span>` : ''}
                       </div>
@@ -6222,8 +6227,10 @@
                       <span class="pill lilac">${posts.length}</span>
                     </div>
                     <div class="task-list">
-                      ${posts.length ? posts.map(p => `
-                        <div class="task-row" style="background:#FFFFFF;">
+                      ${posts.length ? posts.map(p => {
+                        const postOverdue = !!(p.date && !isBlogPostPublished(p) && p.date < todayISO());
+                        return `
+                        <div class="task-row ${postOverdue ? 'overdue' : ''}" style="${postOverdue ? '' : 'background:#FFFFFF;'}">
                           <button class="check-btn" data-publish-post="${p.id}" title="${isEn ? 'Mark as published' : 'Отметить опубликованным'}"></button>
                           <div class="task-body">
                             <div class="task-title">${esc(p.title)}</div>
@@ -6231,7 +6238,7 @@
                           <div class="task-footer">
                             <div class="task-meta">
                               <span class="pill lime">${esc(p.format)}</span>
-                              <span class="pill">${p.date ? esc(p.date.slice(8,10) + '.' + p.date.slice(5,7)) : (isEn ? 'No date' : 'Без даты')}</span>
+                              <span class="pill ${postOverdue ? 'danger' : ''}">${postOverdue ? '⏳ ' : ''}${p.date ? esc(p.date.slice(8,10) + '.' + p.date.slice(5,7)) : (isEn ? 'No date' : 'Без даты')}</span>
                               <span class="pill">${esc(p.status)}</span>
                             </div>
                             <div class="task-actions">
@@ -6240,7 +6247,7 @@
                             </div>
                           </div>
                         </div>
-                      `).join('') : `<div class="empty-note" style="background:#FFFFFF;">${tr('noPosts')}</div>`}
+                      `; }).join('') : `<div class="empty-note" style="background:#FFFFFF;">${tr('noPosts')}</div>`}
                     </div>
                   </div>
                 `;
