@@ -1114,7 +1114,7 @@
       line-height: 1;
       user-select: none;
       pointer-events: none;
-      opacity: 0.72;
+      opacity: 0.85;
       filter: drop-shadow(0 0 4px rgba(232, 168, 56, 0.45));
     }
     .creator-stage > :not(.creator-stage-bg-stars) {
@@ -5223,16 +5223,35 @@
             const bgColors = ['#E8A838', '#C98FD3', '#9AC46E', '#F0C76B'];
             const bgGlyphs = ['✦', '★', '✧'];
             const bgStarsHtml = Array.from({ length: bgStarCount }, (_, i) => {
-              const s1 = Math.sin((i + 1) * 12.9898) * 43758.5453;
-              const s2 = Math.sin((i + 1) * 78.233) * 43758.5453;
-              const rx = s1 - Math.floor(s1);
-              const ry = s2 - Math.floor(s2);
-              const leftPct = (4 + rx * 92).toFixed(1);
-              const topPct = (5 + ry * 90).toFixed(1);
-              const sz = 6 + (i % 4);
+              let leftPct = 0;
+              let topPct = 0;
+              let placed = false;
+              for (let attempt = 0; attempt < 40; attempt++) {
+                const seed = (i + 1) * 100 + attempt + 1;
+                const s1 = Math.sin(seed * 12.9898) * 43758.5453;
+                const s2 = Math.sin(seed * 78.233) * 43758.5453;
+                const rx = s1 - Math.floor(s1);
+                const ry = s2 - Math.floor(s2);
+                const lx = 4 + rx * 91;
+                const ty = 6 + ry * 86;
+                const inOrbit = lx >= 23 && lx <= 77 && ty >= 5 && ty <= 64;
+                const inBottomText = lx >= 14 && lx <= 86 && ty >= 64;
+                const inTopRightBadge = lx >= 66 && ty <= 17;
+                if (!inOrbit && !inBottomText && !inTopRightBadge) {
+                  leftPct = lx;
+                  topPct = ty;
+                  placed = true;
+                  break;
+                }
+              }
+              if (!placed) {
+                leftPct = i % 2 === 0 ? 6 + (i % 15) : 80 + (i % 14);
+                topPct = 18 + ((i * 19) % 70);
+              }
+              const sz = 8 + (i % 5);
               const col = bgColors[i % bgColors.length];
               const glyph = bgGlyphs[i % bgGlyphs.length];
-              return `<span class="stage-bg-star" style="left:${leftPct}%;top:${topPct}%;font-size:${sz}px;color:${col};">${glyph}</span>`;
+              return `<span class="stage-bg-star" style="left:${leftPct.toFixed(1)}%;top:${topPct.toFixed(1)}%;font-size:${sz}px;color:${col};">${glyph}</span>`;
             }).join('');
             return `
           <section class="creator-game-card">
