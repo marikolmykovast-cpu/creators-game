@@ -8891,8 +8891,8 @@
             for (let x = 0; x < 48; x++) {
               const s = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
               const r = s - Math.floor(s);
-              if (r > 0.24) {
-                tctx.globalAlpha = 0.35 + (r - 0.24) * 0.82;
+              if (r > 0.08) {
+                tctx.globalAlpha = 0.62 + (r - 0.08) * 0.41;
                 tctx.fillRect(x, y, 1, 1);
               }
             }
@@ -8958,13 +8958,13 @@
 
           if (style === 'pencil' && !isEraser) {
             // Fast single-pass graphite pencil using cached noise pattern (stays thin even at L)
-            const pencilW = Math.max(0.75, baseW * 0.88);
+            const pencilW = Math.max(0.85, baseW * 0.92);
             if (!st.isGradient) {
               const pat = getPencilGrainPattern(ctx, baseColor);
               ctx.strokeStyle = pat;
             }
             ctx.lineWidth = pencilW;
-            ctx.globalAlpha = st.isGradient ? 0.68 : 0.86;
+            ctx.globalAlpha = st.isGradient ? 0.78 : 0.92;
             ctx.beginPath();
             ctx.moveTo(pts[0].x, pts[0].y);
             for (let i = 1; i < pts.length - 1; i++) {
@@ -9004,10 +9004,10 @@
               }
             }
             if (samples.length >= 2) {
-              let smoothW = Math.max(0.95, baseW * 0.85);
+              let smoothW = baseW * 0.8;
               let prevL = null;
               let prevR = null;
-              ctx.lineWidth = 0.45; // seals sub-pixel hairline seams so S never has gaps
+              ctx.lineWidth = 0.22; // tiny seam-seal that preserves thin vs thick contrast even at S
               for (let i = 1; i < samples.length; i++) {
                 const a = samples[i - 1];
                 const b = samples[i];
@@ -9017,9 +9017,12 @@
                 if (len < 0.05) continue;
                 const dir = Math.atan2(dy, dx);
                 const factor = Math.abs(Math.sin(dir - nibAngle));
-                const press = (b.p && b.p > 0) ? (0.85 + b.p * 0.35) : 1;
-                const targetW = Math.max(0.95, baseW * (0.48 + factor * 1.15) * press);
-                smoothW = smoothW * 0.72 + targetW * 0.28;
+                const press = (b.p && b.p > 0) ? (0.82 + b.p * 0.42) : 1;
+                // True italic/fountain contrast (~4:1) at S, M, and L
+                const thin = Math.max(0.32, baseW * 0.26);
+                const thick = baseW * 1.95;
+                const targetW = (thin + (thick - thin) * Math.pow(factor, 0.85)) * press;
+                smoothW = smoothW * 0.62 + targetW * 0.38;
                 const nx = -dy / len * (smoothW / 2);
                 const ny = dx / len * (smoothW / 2);
                 const cL = { x: b.x + nx, y: b.y + ny };
@@ -9062,8 +9065,12 @@
 
         const redrawCanvasFromStrokes = (canvas, strokes, cssW, cssH, bgImg = null) => {
           const dpr = Math.min(window.devicePixelRatio || 1, 2);
-          canvas.width = Math.round(cssW * dpr);
-          canvas.height = Math.round(cssH * dpr);
+          const targetW = Math.round(cssW * dpr);
+          const targetH = Math.round(cssH * dpr);
+          if (canvas.width !== targetW || canvas.height !== targetH) {
+            canvas.width = targetW;
+            canvas.height = targetH;
+          }
           canvas.style.height = cssH + 'px';
           const ctx = canvas.getContext('2d');
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -9075,6 +9082,51 @@
           for (const st of (strokes || [])) {
             renderStrokeToCtx(ctx, st, cssW, cssH);
           }
+        };
+
+        // Fast incremental layer cache for 120Hz tablet drawing without redrawing finished strokes
+        const createStrokeLayerCache = (canvas, cssW, cssH, bgImg = null) => {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const cache = document.createElement('canvas');
+          const syncCache = (strokes, w, h) => {
+            const tw = Math.round(w * dpr);
+            const th = Math.round(h * dpr);
+            if (cache.width !== tw || cache.height !== th) {
+              cache.width = tw;
+              cache.height = th;
+            }
+            const cctx = cache.getContext('2d');
+            cctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            cctx.clearRect(0, 0, w, h);
+            if (bgImg && bgImg.complete && bgImg.naturalWidth > 0) {
+              const imgH = bgImg.naturalHeight * (w / bgImg.naturalWidth);
+              cctx.drawImage(bgImg, 0, 0, w, imgH);
+            }
+            for (const st of (strokes || [])) {
+              renderStrokeToCtx(cctx, st, w, h);
+            }
+          };
+          const drawActiveFrame = (activeStroke, w, h) => {
+            const tw = Math.round(w * dpr);
+            const th = Math.round(h * dpr);
+            if (canvas.width !== tw || canvas.height !== th) {
+              canvas.width = tw;
+              canvas.height = th;
+            }
+            canvas.style.height = h + 'px';
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.clearRect(0, 0, w, h);
+            ctx.drawImage(cache, 0, 0, w, h);
+            if (activeStroke) renderStrokeToCtx(ctx, activeStroke, w, h);
+          };
+          const commitStroke = (st, w, h) => {
+            if (!st) return;
+            const cctx = cache.getContext('2d');
+            cctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            renderStrokeToCtx(cctx, st, w, h);
+          };
+          return { syncCache, drawActiveFrame, commitStroke };
         };
 
         const exportTrimmedCanvasData = (canvas, strokes, cssH) => {
@@ -9120,10 +9172,12 @@
           const cssW = Math.max(260, diaryCanvas.parentElement ? diaryCanvas.parentElement.clientWidth : 600);
           let cssH = ps.height || 260;
 
+          const layerCache = createStrokeLayerCache(diaryCanvas, cssW, cssH);
           const setupCanvasSize = (newH) => {
             cssH = newH;
             ps.height = newH;
-            redrawCanvasFromStrokes(diaryCanvas, ps.strokes, cssW, cssH);
+            layerCache.syncCache(ps.strokes, cssW, cssH);
+            layerCache.drawActiveFrame(null, cssW, cssH);
           };
 
           setupCanvasSize(cssH);
@@ -9132,6 +9186,7 @@
           let activePointerId = null;
           let currentStroke = null;
           let didAutoExpand = false;
+          let rafPending = false;
 
           const getCoords = (e) => {
             const rect = diaryCanvas.getBoundingClientRect();
@@ -9140,6 +9195,15 @@
               y: (e.clientY - rect.top) * (cssH / rect.height),
               p: e.pointerType === 'pen' ? (e.pressure || 0.5) : 0.5
             };
+          };
+
+          const scheduleFrame = () => {
+            if (rafPending) return;
+            rafPending = true;
+            requestAnimationFrame(() => {
+              rafPending = false;
+              layerCache.drawActiveFrame(currentStroke, cssW, cssH);
+            });
           };
 
           diaryCanvas.addEventListener('pointerdown', (e) => {
@@ -9160,9 +9224,8 @@
               smoothing: typeof ps.smoothing === 'number' ? ps.smoothing : 1.5,
               points: [pt]
             };
-            ps.strokes.push(currentStroke);
             ps.hasDrawing = true;
-            redrawCanvasFromStrokes(diaryCanvas, ps.strokes, cssW, cssH);
+            scheduleFrame();
           });
 
           diaryCanvas.addEventListener('pointermove', (e) => {
@@ -9176,15 +9239,21 @@
               didAutoExpand = true;
               cssH += 180;
               ps.height = cssH;
+              layerCache.syncCache(ps.strokes, cssW, cssH);
             }
-            redrawCanvasFromStrokes(diaryCanvas, ps.strokes, cssW, cssH);
+            scheduleFrame();
           });
 
           const endStroke = (e) => {
             if (!drawing || e.pointerId !== activePointerId) return;
             drawing = false;
             activePointerId = null;
-            currentStroke = null;
+            if (currentStroke) {
+              ps.strokes.push(currentStroke);
+              layerCache.commitStroke(currentStroke, cssW, cssH);
+              layerCache.drawActiveFrame(null, cssW, cssH);
+              currentStroke = null;
+            }
           };
           diaryCanvas.addEventListener('pointerup', endStroke);
           diaryCanvas.addEventListener('pointercancel', endStroke);
@@ -9225,7 +9294,8 @@
               if (lbl) lbl.textContent = String(v);
               if (ps.strokes && ps.strokes.length) {
                 ps.strokes.forEach(s => { if (s.tool !== 'eraser') s.smoothing = v; });
-                redrawCanvasFromStrokes(diaryCanvas, ps.strokes, cssW, cssH);
+                layerCache.syncCache(ps.strokes, cssW, cssH);
+                layerCache.drawActiveFrame(null, cssW, cssH);
               }
             });
           }
@@ -9239,7 +9309,8 @@
             if (!ps.strokes.length) return;
             ps.strokes.pop();
             ps.hasDrawing = ps.strokes.length > 0;
-            redrawCanvasFromStrokes(diaryCanvas, ps.strokes, cssW, cssH);
+            layerCache.syncCache(ps.strokes, cssW, cssH);
+            layerCache.drawActiveFrame(null, cssW, cssH);
           });
           bind('btnPencilClear', 'click', () => {
             ps.strokes = [];
