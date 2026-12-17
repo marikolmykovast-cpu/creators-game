@@ -4790,6 +4790,26 @@
         return hasTasks || hasDiary || hasBlog || hasIdeas || hasHabitLogs || hasMoreProjects || hasStars || hasName || hasDayText || hasManifest || hasCycleHist || hasWorkouts;
       }
 
+      function stripBloatFromState(s) {
+        if (!s || !Array.isArray(s.diary)) return s;
+        for (const entry of s.diary) {
+          if (!entry || !Array.isArray(entry.drawingStrokes)) continue;
+          for (const st of entry.drawingStrokes) {
+            if (!st) continue;
+            if ('_smoothPts' in st) delete st._smoothPts;
+            if ('_smoothKey' in st) delete st._smoothKey;
+            if (Array.isArray(st.points)) {
+              st.points = st.points.map(pt => ({
+                x: Math.round((pt.x || 0) * 10) / 10,
+                y: Math.round((pt.y || 0) * 10) / 10,
+                p: Math.round((pt.p || 0.5) * 100) / 100
+              }));
+            }
+          }
+        }
+        return s;
+      }
+
       async function pushToCloud(keepalive = false) {
         if (!isCloudConfigured() || !authSession || !authSession.user) {
           setSyncBadge('☁ Лок', getLang() === 'en' ? 'Saved locally in browser' : 'Сохранено локально в браузере');
@@ -4805,7 +4825,7 @@
           const userId = authSession.user.id;
           const payload = JSON.stringify({
             user_id: userId,
-            data: state,
+            data: stripBloatFromState(state),
             updated_at: new Date(state._updatedAt || Date.now()).toISOString()
           });
           const fetchOpts = {
@@ -4969,6 +4989,7 @@
 
       function saveLocalOnly() {
         try {
+          stripBloatFromState(state);
           localStorage.setItem(getUserStorageKey(), JSON.stringify(state));
         } catch (e) {}
       }
@@ -8934,15 +8955,18 @@
           const baseW = isEraser ? Math.max(12, rawW * 6.5) : rawW;
           const smoothLv = typeof st.smoothing === 'number' ? st.smoothing : 1.5;
 
-          // Cache smoothed points per stroke so finished strokes never lag live drawing
+          // Cache smoothed points in a WeakMap so duplicate point arrays are NEVER saved to JSON/Supabase
+          if (!window._strokeSmoothCache) window._strokeSmoothCache = new WeakMap();
           let pts = st.points;
           if (!isEraser && smoothLv > 0 && st.points.length >= 3) {
             const cacheKey = `${st.points.length}_${smoothLv}`;
-            if (st._smoothKey !== cacheKey || !st._smoothPts) {
-              st._smoothPts = smoothStrokePoints(st.points, smoothLv);
-              st._smoothKey = cacheKey;
+            const cached = window._strokeSmoothCache.get(st);
+            if (cached && cached.key === cacheKey) {
+              pts = cached.pts;
+            } else {
+              pts = smoothStrokePoints(st.points, smoothLv);
+              window._strokeSmoothCache.set(st, { key: cacheKey, pts });
             }
-            pts = st._smoothPts;
           }
 
           if (pts.length === 1) {
@@ -9268,7 +9292,19 @@
           }
           return {
             dataUrl,
-            strokes: deepClone(strokes || []),
+            strokes: (strokes || []).map(st => ({
+              tool: st.tool,
+              style: st.style,
+              color: st.color,
+              isGradient: Boolean(st.isGradient),
+              width: st.width,
+              smoothing: st.smoothing,
+              points: Array.isArray(st.points) ? st.points.map(pt => ({
+                x: Math.round((pt.x || 0) * 10) / 10,
+                y: Math.round((pt.y || 0) * 10) / 10,
+                p: Math.round((pt.p || 0.5) * 100) / 100
+              })) : []
+            })),
             height: Math.max(200, Math.round(cropH / dpr))
           };
         };
