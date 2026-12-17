@@ -6519,7 +6519,7 @@
             penStyle: 'pen',
             color: pencilColors[0],
             isGradient: false,
-            thickness: 2.6,
+            thickness: 1.6,
             onlyPen: false,
             height: 260,
             hasDrawing: false,
@@ -6529,7 +6529,7 @@
         } else {
           if (!Array.isArray(window._diaryPencilState.strokes)) window._diaryPencilState.strokes = [];
           if (!window._diaryPencilState.penStyle) window._diaryPencilState.penStyle = 'pen';
-          if (!window._diaryPencilState.thickness) window._diaryPencilState.thickness = 2.6;
+          if (!window._diaryPencilState.thickness) window._diaryPencilState.thickness = 1.6;
           if (!pencilColors.includes(window._diaryPencilState.color)) {
             window._diaryPencilState.color = pencilColors[0];
           }
@@ -6603,18 +6603,17 @@
                     <button type="button" class="pencil-tool-btn ${ps.tool === 'pen' && ps.penStyle === 'pen' ? 'active' : ''}" data-pen-style="pen">🖊 ${isEn ? 'Pen' : 'Ручка'}</button>
                     <button type="button" class="pencil-tool-btn ${ps.tool === 'pen' && ps.penStyle === 'pencil' ? 'active' : ''}" data-pen-style="pencil">✏️ ${isEn ? 'Pencil' : 'Карандаш'}</button>
                     <button type="button" class="pencil-tool-btn ${ps.tool === 'pen' && ps.penStyle === 'nib' ? 'active' : ''}" data-pen-style="nib">✒️ ${isEn ? 'Nib' : 'Перо'}</button>
-                    <button type="button" class="pencil-tool-btn ${ps.tool === 'eraser' ? 'active' : ''}" id="btnPencilEraser" style="display:inline-flex;align-items:center;gap:5px;">
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
-                      <span>${isEn ? 'Eraser' : 'Ластик'}</span>
+                    <button type="button" class="pencil-tool-btn ${ps.tool === 'eraser' ? 'active' : ''}" id="btnPencilEraser" title="${isEn ? 'Eraser' : 'Ластик'}" aria-label="${isEn ? 'Eraser' : 'Ластик'}" style="display:inline-flex;align-items:center;justify-content:center;padding:5px 8px;">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
                     </button>
                   </div>
                   <div class="diary-pencil-group">
                     ${[
-                      { k: 1.6, lbl: 'S' },
-                      { k: 2.6, lbl: 'M' },
-                      { k: 4.4, lbl: 'L' }
+                      { k: 0.9, lbl: 'S' },
+                      { k: 1.6, lbl: 'M' },
+                      { k: 2.6, lbl: 'L' }
                     ].map(sz => `
-                      <button type="button" class="pencil-tool-btn ${Math.abs((ps.thickness || 2.6) - sz.k) < 0.2 ? 'active' : ''}" data-pen-size="${sz.k}" style="padding:4px 8px;min-width:28px;">${sz.lbl}</button>
+                      <button type="button" class="pencil-tool-btn ${Math.abs((ps.thickness || 1.6) - sz.k) < 0.2 ? 'active' : ''}" data-pen-size="${sz.k}" style="padding:4px 8px;min-width:28px;">${sz.lbl}</button>
                     `).join('')}
                     ${pencilColors.map(col => `
                       <button type="button" class="pencil-color-dot ${!ps.isGradient && ps.color === col && ps.tool === 'pen' ? 'active' : ''}" data-pencil-color="${col}" style="background:${col};" title="${col}"></button>
@@ -6626,7 +6625,7 @@
                       ${isEn ? 'Stylus only' : 'Только стилус'}
                     </button>
                     <button type="button" class="pencil-tool-btn" id="btnPencilExpand">+ ${isEn ? 'Space' : 'Место'} ↓</button>
-                    <button type="button" class="pencil-tool-btn" id="btnPencilUndo">↩ ${isEn ? 'Undo' : 'Отменить'}</button>
+                    <button type="button" class="pencil-tool-btn" id="btnPencilUndo" title="${isEn ? 'Undo' : 'Отменить'}" aria-label="${isEn ? 'Undo' : 'Отменить'}" style="display:inline-flex;align-items:center;justify-content:center;padding:5px 8px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></svg></button>
                     <button type="button" class="pencil-tool-btn" id="btnPencilClear">${isEn ? 'Clear' : 'Очистить'}</button>
                   </div>
                 </div>
@@ -8833,6 +8832,28 @@
           });
         });
 
+        // Smooth handwriting points with Laplacian moving-average (keeps endpoints anchored)
+        const smoothStrokePoints = (pts, passes = 2) => {
+          if (!Array.isArray(pts) || pts.length < 3) return pts || [];
+          let cur = pts;
+          for (let pass = 0; pass < passes; pass++) {
+            const next = [cur[0]];
+            for (let i = 1; i < cur.length - 1; i++) {
+              const a = cur[i - 1];
+              const b = cur[i];
+              const c = cur[i + 1];
+              next.push({
+                x: a.x * 0.22 + b.x * 0.56 + c.x * 0.22,
+                y: a.y * 0.22 + b.y * 0.56 + c.y * 0.22,
+                p: b.p || 0.5
+              });
+            }
+            next.push(cur[cur.length - 1]);
+            cur = next;
+          }
+          return cur;
+        };
+
         // Shared vector stroke renderer (zero blur on resize/redraw)
         const renderStrokeToCtx = (ctx, st, cssW, cssH) => {
           if (!st || !Array.isArray(st.points) || !st.points.length) return;
@@ -8858,34 +8879,76 @@
               ctx.fillStyle = st.color || '#1F3A12';
             }
           }
-          const baseW = st.tool === 'eraser' ? Math.max(14, (st.width || 2.6) * 5.2) : (st.width || 2.6);
+          const rawW = st.width || 1.6;
+          const baseW = st.tool === 'eraser' ? Math.max(12, rawW * 6.5) : rawW;
           const style = st.style || 'pen';
-          if (style === 'pencil' && st.tool !== 'eraser') ctx.globalAlpha = 0.78;
-          const pts = st.points;
+          const pts = st.tool === 'eraser' ? st.points : smoothStrokePoints(st.points, 2);
+
           if (pts.length === 1) {
             const p0 = pts[0];
-            const w0 = baseW * (style === 'nib' ? 1.15 : 1);
+            ctx.globalAlpha = (style === 'pencil' && st.tool !== 'eraser') ? 0.55 : 1;
+            const w0 = baseW * (style === 'nib' ? 1.35 : 1);
             ctx.beginPath();
             ctx.arc(p0.x, p0.y, w0 / 2, 0, Math.PI * 2);
             ctx.fill();
             ctx.restore();
             return;
           }
-          if (style === 'nib' && st.tool !== 'eraser') {
+
+          if (style === 'pencil' && st.tool !== 'eraser') {
+            // Graphite pencil effect: softer core + subtle scattered grain passes
+            const tracePath = (ox, oy) => {
+              ctx.beginPath();
+              ctx.moveTo(pts[0].x + ox, pts[0].y + oy);
+              for (let i = 1; i < pts.length - 1; i++) {
+                const mx = (pts[i].x + pts[i + 1].x) / 2 + ox;
+                const my = (pts[i].y + pts[i + 1].y) / 2 + oy;
+                ctx.quadraticCurveTo(pts[i].x + ox, pts[i].y + oy, mx, my);
+              }
+              const last = pts[pts.length - 1];
+              ctx.lineTo(last.x + ox, last.y + oy);
+              ctx.stroke();
+            };
+            ctx.globalAlpha = 0.42;
+            ctx.lineWidth = baseW * 1.15;
+            tracePath(0, 0);
+            ctx.globalAlpha = 0.24;
+            ctx.lineWidth = Math.max(0.6, baseW * 0.72);
+            ctx.setLineDash([2.2, 1.8]);
+            tracePath(0.65, 0.35);
+            tracePath(-0.55, -0.35);
+            ctx.setLineDash([]);
+            // Tiny deterministic graphite grain specks
+            ctx.globalAlpha = 0.22;
+            for (let i = 0; i < pts.length; i += 2) {
+              const p = pts[i];
+              const seed = Math.sin(p.x * 12.9898 + p.y * 78.233) * 43758.5453;
+              const r1 = (seed - Math.floor(seed)) - 0.5;
+              const seed2 = Math.sin(p.x * 39.3468 + p.y * 11.135) * 19341.231;
+              const r2 = (seed2 - Math.floor(seed2)) - 0.5;
+              const spread = Math.max(1.4, baseW * 1.35);
+              ctx.fillRect(p.x + r1 * spread, p.y + r2 * spread, 0.9, 0.9);
+            }
+          } else if (style === 'nib' && st.tool !== 'eraser') {
+            // Fountain pen / calligraphy nib: crisp thick downstrokes & hairline cross-strokes
+            const nibAngle = -Math.PI / 5; // 36 deg italic nib
             for (let i = 1; i < pts.length; i++) {
               const a = pts[i - 1];
               const b = pts[i];
               const dx = b.x - a.x;
               const dy = b.y - a.y;
-              const ang = Math.abs(Math.sin(Math.atan2(dy, dx) - Math.PI / 4));
-              const press = (b.p && b.p > 0) ? (0.65 + b.p * 0.75) : 1;
-              ctx.lineWidth = Math.max(0.9, baseW * (0.55 + ang * 0.9) * press);
+              const dir = Math.atan2(dy, dx);
+              const thicknessFactor = Math.abs(Math.sin(dir - nibAngle));
+              const press = (b.p && b.p > 0) ? (0.8 + b.p * 0.55) : 1;
+              const w = Math.max(0.45, baseW * (0.28 + thicknessFactor * 1.85) * press);
+              ctx.lineWidth = w;
               ctx.beginPath();
               ctx.moveTo(a.x, a.y);
               ctx.lineTo(b.x, b.y);
               ctx.stroke();
             }
           } else {
+            // Clean smooth ballpoint/gel pen or eraser
             ctx.lineWidth = baseW;
             ctx.beginPath();
             ctx.moveTo(pts[0].x, pts[0].y);
@@ -8997,7 +9060,7 @@
               style: ps.penStyle || 'pen',
               color: ps.color,
               isGradient: Boolean(ps.isGradient),
-              width: ps.thickness || 2.6,
+              width: ps.thickness || 1.6,
               points: [pt]
             };
             ps.strokes.push(currentStroke);
@@ -9010,7 +9073,7 @@
             e.preventDefault();
             const pt = getCoords(e);
             const lastPt = currentStroke.points[currentStroke.points.length - 1];
-            if (lastPt && Math.hypot(pt.x - lastPt.x, pt.y - lastPt.y) < 1.2) return;
+            if (lastPt && Math.hypot(pt.x - lastPt.x, pt.y - lastPt.y) < 2.2) return;
             currentStroke.points.push(pt);
             if (!didAutoExpand && pt.y > cssH - 55 && cssH < 1400) {
               didAutoExpand = true;
@@ -9038,7 +9101,7 @@
           });
           document.querySelectorAll('[data-pen-size]').forEach(btn => {
             btn.addEventListener('click', () => {
-              ps.thickness = parseFloat(btn.dataset.penSize) || 2.6;
+              ps.thickness = parseFloat(btn.dataset.penSize) || 1.6;
               render();
             });
           });
@@ -9137,7 +9200,7 @@
                 penStyle: 'pen',
                 color: editColors[0],
                 isGradient: false,
-                thickness: 2.6,
+                thickness: 1.6,
                 height: Math.max(260, entry.drawingHeight || 260),
                 strokes: Array.isArray(entry.drawingStrokes) ? deepClone(entry.drawingStrokes) : []
               };
@@ -9157,15 +9220,14 @@
                       <button type="button" class="pencil-tool-btn active" data-ed-style="pen">🖊 ${isEn ? 'Pen' : 'Ручка'}</button>
                       <button type="button" class="pencil-tool-btn" data-ed-style="pencil">✏️ ${isEn ? 'Pencil' : 'Карандаш'}</button>
                       <button type="button" class="pencil-tool-btn" data-ed-style="nib">✒️ ${isEn ? 'Nib' : 'Перо'}</button>
-                      <button type="button" class="pencil-tool-btn" id="edPencilEraser" style="display:inline-flex;align-items:center;gap:5px;">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
-                        <span>${isEn ? 'Eraser' : 'Ластик'}</span>
+                      <button type="button" class="pencil-tool-btn" id="edPencilEraser" title="${isEn ? 'Eraser' : 'Ластик'}" aria-label="${isEn ? 'Eraser' : 'Ластик'}" style="display:inline-flex;align-items:center;justify-content:center;padding:5px 8px;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
                       </button>
                     </div>
                     <div class="diary-pencil-group">
-                      <button type="button" class="pencil-tool-btn" data-ed-size="1.6">S</button>
-                      <button type="button" class="pencil-tool-btn active" data-ed-size="2.6">M</button>
-                      <button type="button" class="pencil-tool-btn" data-ed-size="4.4">L</button>
+                      <button type="button" class="pencil-tool-btn" data-ed-size="0.9">S</button>
+                      <button type="button" class="pencil-tool-btn active" data-ed-size="1.6">M</button>
+                      <button type="button" class="pencil-tool-btn" data-ed-size="2.6">L</button>
                       ${editColors.map((col, idx) => `
                         <button type="button" class="pencil-color-dot ${idx === 0 ? 'active' : ''}" data-ed-color="${col}" style="background:${col};"></button>
                       `).join('')}
@@ -9173,7 +9235,7 @@
                     </div>
                     <div class="diary-pencil-group">
                       <button type="button" class="pencil-tool-btn" id="edPencilExpand">+ ${isEn ? 'Space' : 'Место'} ↓</button>
-                      <button type="button" class="pencil-tool-btn" id="edPencilUndo">↩ ${isEn ? 'Undo' : 'Отменить'}</button>
+                      <button type="button" class="pencil-tool-btn" id="edPencilUndo" title="${isEn ? 'Undo' : 'Отменить'}" aria-label="${isEn ? 'Undo' : 'Отменить'}" style="display:inline-flex;align-items:center;justify-content:center;padding:5px 8px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></svg></button>
                       <button type="button" class="pencil-tool-btn" id="edPencilClear">${isEn ? 'Clear' : 'Очистить'}</button>
                     </div>
                   </div>
@@ -9225,7 +9287,7 @@
                   e.preventDefault();
                   const pt = getPt(e);
                   const prev = curSt.points[curSt.points.length - 1];
-                  if (prev && Math.hypot(pt.x - prev.x, pt.y - prev.y) < 1.2) return;
+                  if (prev && Math.hypot(pt.x - prev.x, pt.y - prev.y) < 2.2) return;
                   curSt.points.push(pt);
                   if (pt.y > editState.height - 50 && editState.height < 1400) editState.height += 160;
                   drawEd();
@@ -9248,7 +9310,7 @@
                 };
                 box.querySelectorAll('[data-ed-style]').forEach(b => b.addEventListener('click', () => { editState.tool = 'pen'; editState.penStyle = b.dataset.edStyle; syncEdToolbar(); }));
                 box.querySelector('#edPencilEraser').addEventListener('click', () => { editState.tool = 'eraser'; syncEdToolbar(); });
-                box.querySelectorAll('[data-ed-size]').forEach(b => b.addEventListener('click', () => { editState.thickness = parseFloat(b.dataset.edSize) || 2.6; syncEdToolbar(); }));
+                box.querySelectorAll('[data-ed-size]').forEach(b => b.addEventListener('click', () => { editState.thickness = parseFloat(b.dataset.edSize) || 1.6; syncEdToolbar(); }));
                 box.querySelectorAll('[data-ed-color]').forEach(b => b.addEventListener('click', () => { editState.tool = 'pen'; editState.isGradient = false; editState.color = b.dataset.edColor; syncEdToolbar(); }));
                 box.querySelector('#edPencilGradient').addEventListener('click', () => { editState.tool = 'pen'; editState.isGradient = true; syncEdToolbar(); });
                 box.querySelector('#edPencilExpand').addEventListener('click', () => { if (editState.height < 1600) { editState.height += 160; drawEd(); } });
