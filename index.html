@@ -6520,6 +6520,7 @@
             color: pencilColors[0],
             isGradient: false,
             thickness: 1.6,
+            smoothing: 2,
             onlyPen: false,
             height: 260,
             hasDrawing: false,
@@ -6530,6 +6531,7 @@
           if (!Array.isArray(window._diaryPencilState.strokes)) window._diaryPencilState.strokes = [];
           if (!window._diaryPencilState.penStyle) window._diaryPencilState.penStyle = 'pen';
           if (!window._diaryPencilState.thickness) window._diaryPencilState.thickness = 1.6;
+          if (typeof window._diaryPencilState.smoothing !== 'number') window._diaryPencilState.smoothing = 2;
           if (!pencilColors.includes(window._diaryPencilState.color)) {
             window._diaryPencilState.color = pencilColors[0];
           }
@@ -6621,6 +6623,11 @@
                     <button type="button" class="pencil-color-dot ${ps.isGradient && ps.tool === 'pen' ? 'active' : ''}" id="btnPencilGradient" style="background:linear-gradient(135deg,#B997E8 0%,#7CC4A6 35%,#E8A587 70%,#7EB6E8 100%);" title="${isEn ? 'Pastel gradient' : 'Пастельный градиент'}"></button>
                   </div>
                   <div class="diary-pencil-group">
+                    <label class="pencil-tool-btn" style="display:inline-flex;align-items:center;gap:5px;padding:4px 8px;cursor:pointer;" title="${isEn ? 'Handwriting smoothing (0–5)' : 'Сглаживание почерка (0–5)'}">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 15c2.5-6 5-6 7.5 0s5 6 7.5 0 4-6 5-2"/></svg>
+                      <input type="range" id="pencilSmoothRange" min="0" max="5" step="1" value="${typeof ps.smoothing === 'number' ? ps.smoothing : 2}" style="width:52px;height:14px;accent-color:var(--primary);cursor:pointer;margin:0;padding:0;border:none;background:transparent;" />
+                      <span id="pencilSmoothVal" style="font-size:11px;min-width:9px;text-align:center;">${typeof ps.smoothing === 'number' ? ps.smoothing : 2}</span>
+                    </label>
                     <button type="button" class="pencil-tool-btn ${ps.onlyPen ? 'active' : ''}" id="btnPencilOnlyPen" title="${isEn ? 'Ignore finger/palm touches, draw with stylus only' : 'Игнорировать ладонь и палец, писать только стилусом'}">
                       ${isEn ? 'Stylus only' : 'Только стилус'}
                     </button>
@@ -8882,7 +8889,8 @@
           const rawW = st.width || 1.6;
           const baseW = st.tool === 'eraser' ? Math.max(12, rawW * 6.5) : rawW;
           const style = st.style || 'pen';
-          const pts = st.tool === 'eraser' ? st.points : smoothStrokePoints(st.points, 2);
+          const smoothLv = typeof st.smoothing === 'number' ? st.smoothing : 2;
+          const pts = (st.tool === 'eraser' || smoothLv <= 0) ? st.points : smoothStrokePoints(st.points, smoothLv);
 
           if (pts.length === 1) {
             const p0 = pts[0];
@@ -9061,6 +9069,7 @@
               color: ps.color,
               isGradient: Boolean(ps.isGradient),
               width: ps.thickness || 1.6,
+              smoothing: typeof ps.smoothing === 'number' ? ps.smoothing : 2,
               points: [pt]
             };
             ps.strokes.push(currentStroke);
@@ -9119,6 +9128,19 @@
             ps.isGradient = true;
             render();
           });
+          const smoothInp = document.getElementById('pencilSmoothRange');
+          if (smoothInp) {
+            smoothInp.addEventListener('input', () => {
+              const v = Math.max(0, Math.min(5, parseInt(smoothInp.value, 10) || 0));
+              ps.smoothing = v;
+              const lbl = document.getElementById('pencilSmoothVal');
+              if (lbl) lbl.textContent = String(v);
+              if (ps.strokes && ps.strokes.length) {
+                ps.strokes.forEach(s => { if (s.tool !== 'eraser') s.smoothing = v; });
+                redrawCanvasFromStrokes(diaryCanvas, ps.strokes, cssW, cssH);
+              }
+            });
+          }
           bind('btnPencilOnlyPen', 'click', () => { ps.onlyPen = !ps.onlyPen; render(); });
           bind('btnPencilExpand', 'click', () => {
             if (cssH < 1600) {
@@ -9201,6 +9223,7 @@
                 color: editColors[0],
                 isGradient: false,
                 thickness: 1.6,
+                smoothing: 2,
                 height: Math.max(260, entry.drawingHeight || 260),
                 strokes: Array.isArray(entry.drawingStrokes) ? deepClone(entry.drawingStrokes) : []
               };
@@ -9234,6 +9257,11 @@
                       <button type="button" class="pencil-color-dot" id="edPencilGradient" style="background:linear-gradient(135deg,#B997E8 0%,#7CC4A6 35%,#E8A587 70%,#7EB6E8 100%);" title="Gradient"></button>
                     </div>
                     <div class="diary-pencil-group">
+                      <label class="pencil-tool-btn" style="display:inline-flex;align-items:center;gap:5px;padding:4px 8px;cursor:pointer;" title="${isEn ? 'Handwriting smoothing (0–5)' : 'Сглаживание почерка (0–5)'}">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 15c2.5-6 5-6 7.5 0s5 6 7.5 0 4-6 5-2"/></svg>
+                        <input type="range" id="edSmoothRange" min="0" max="5" step="1" value="2" style="width:52px;height:14px;accent-color:var(--primary);cursor:pointer;margin:0;padding:0;border:none;background:transparent;" />
+                        <span id="edSmoothVal" style="font-size:11px;min-width:9px;text-align:center;">2</span>
+                      </label>
                       <button type="button" class="pencil-tool-btn" id="edPencilExpand">+ ${isEn ? 'Space' : 'Место'} ↓</button>
                       <button type="button" class="pencil-tool-btn" id="edPencilUndo" title="${isEn ? 'Undo' : 'Отменить'}" aria-label="${isEn ? 'Undo' : 'Отменить'}" style="display:inline-flex;align-items:center;justify-content:center;padding:5px 8px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></svg></button>
                       <button type="button" class="pencil-tool-btn" id="edPencilClear">${isEn ? 'Clear' : 'Очистить'}</button>
@@ -9277,6 +9305,7 @@
                     color: editState.color,
                     isGradient: editState.isGradient,
                     width: editState.thickness,
+                    smoothing: typeof editState.smoothing === 'number' ? editState.smoothing : 2,
                     points: [getPt(e)]
                   };
                   editState.strokes.push(curSt);
@@ -9313,6 +9342,17 @@
                 box.querySelectorAll('[data-ed-size]').forEach(b => b.addEventListener('click', () => { editState.thickness = parseFloat(b.dataset.edSize) || 1.6; syncEdToolbar(); }));
                 box.querySelectorAll('[data-ed-color]').forEach(b => b.addEventListener('click', () => { editState.tool = 'pen'; editState.isGradient = false; editState.color = b.dataset.edColor; syncEdToolbar(); }));
                 box.querySelector('#edPencilGradient').addEventListener('click', () => { editState.tool = 'pen'; editState.isGradient = true; syncEdToolbar(); });
+                const edSmoothInp = box.querySelector('#edSmoothRange');
+                if (edSmoothInp) {
+                  edSmoothInp.addEventListener('input', () => {
+                    const v = Math.max(0, Math.min(5, parseInt(edSmoothInp.value, 10) || 0));
+                    editState.smoothing = v;
+                    const lbl = box.querySelector('#edSmoothVal');
+                    if (lbl) lbl.textContent = String(v);
+                    editState.strokes.forEach(s => { if (s.tool !== 'eraser') s.smoothing = v; });
+                    drawEd();
+                  });
+                }
                 box.querySelector('#edPencilExpand').addEventListener('click', () => { if (editState.height < 1600) { editState.height += 160; drawEd(); } });
                 box.querySelector('#edPencilUndo').addEventListener('click', () => { editState.strokes.pop(); drawEd(); });
                 box.querySelector('#edPencilClear').addEventListener('click', () => { editState.strokes = []; legacyBgImg = null; drawEd(); });
