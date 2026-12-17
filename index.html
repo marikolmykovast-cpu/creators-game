@@ -9084,10 +9084,11 @@
           }
         };
 
-        // Fast incremental layer cache for 120Hz tablet drawing without redrawing finished strokes
+        // Ultra-low-latency O(1) incremental ink layer cache (Honor/Apple Notes style: zero redraw during pointermove)
         const createStrokeLayerCache = (canvas, cssW, cssH, bgImg = null) => {
           const dpr = Math.min(window.devicePixelRatio || 1, 2);
           const cache = document.createElement('canvas');
+          const getCtx = () => canvas.getContext('2d');
           const syncCache = (strokes, w, h) => {
             const tw = Math.round(w * dpr);
             const th = Math.round(h * dpr);
@@ -9114,7 +9115,7 @@
               canvas.height = th;
             }
             canvas.style.height = h + 'px';
-            const ctx = canvas.getContext('2d');
+            const ctx = getCtx();
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             ctx.clearRect(0, 0, w, h);
             ctx.drawImage(cache, 0, 0, w, h);
@@ -9126,7 +9127,114 @@
             cctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             renderStrokeToCtx(cctx, st, w, h);
           };
-          return { syncCache, drawActiveFrame, commitStroke };
+          const beginLive = (st, pt, w, h) => {
+            const ctx = getCtx();
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            const isEraser = st.tool === 'eraser';
+            const style = st.style || 'pen';
+            const baseColor = st.color || '#1F3A12';
+            const rawW = st.width || 1.6;
+            const baseW = isEraser ? Math.max(12, rawW * 6.5) : rawW;
+            let inkStyle = baseColor;
+            if (isEraser) {
+              inkStyle = '#000';
+            } else if (st.isGradient) {
+              const grad = ctx.createLinearGradient(0, 0, w, Math.max(120, h));
+              grad.addColorStop(0, '#A882E0');
+              grad.addColorStop(0.35, '#5FB896');
+              grad.addColorStop(0.7, '#E08E6D');
+              grad.addColorStop(1, '#63A4E0');
+              inkStyle = grad;
+            } else if (style === 'pencil') {
+              inkStyle = getPencilGrainPattern(ctx, baseColor);
+            }
+            const stateObj = {
+              isEraser, style, inkStyle, baseW,
+              prevPt: pt,
+              prevMid: { x: pt.x, y: pt.y },
+              smoothW: baseW * 0.8,
+              prevL: null,
+              prevR: null
+            };
+            ctx.save();
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.globalCompositeOperation = isEraser ? 'destination-out' : 'source-over';
+            ctx.fillStyle = inkStyle;
+            ctx.strokeStyle = inkStyle;
+            ctx.globalAlpha = (style === 'pencil' && !isEraser) ? (st.isGradient ? 0.78 : 0.92) : 1;
+            const w0 = Math.max(isEraser ? 10 : 0.9, baseW * (style === 'nib' ? 1.0 : 1));
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, w0 / 2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+            return stateObj;
+          };
+          const appendLive = (live, pt) => {
+            if (!live) return;
+            const prev = live.prevPt;
+            const dx = pt.x - prev.x;
+            const dy = pt.y - prev.y;
+            const len = Math.hypot(dx, dy);
+            if (len < 0.7) return;
+            const ctx = getCtx();
+            ctx.save();
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.globalCompositeOperation = live.isEraser ? 'destination-out' : 'source-over';
+            ctx.strokeStyle = live.inkStyle;
+            ctx.fillStyle = live.inkStyle;
+            if (live.style === 'nib' && !live.isEraser) {
+              const nibAngle = -Math.PI / 4;
+              const dir = Math.atan2(dy, dx);
+              const factor = Math.abs(Math.sin(dir - nibAngle));
+              const press = (pt.p && pt.p > 0) ? (0.82 + pt.p * 0.42) : 1;
+              const thin = Math.max(0.32, live.baseW * 0.26);
+              const thick = live.baseW * 1.95;
+              const targetW = (thin + (thick - thin) * Math.pow(factor, 0.85)) * press;
+              live.smoothW = live.smoothW * 0.62 + targetW * 0.38;
+              const nx = (-dy / len) * (live.smoothW / 2);
+              const ny = (dx / len) * (live.smoothW / 2);
+              const cL = { x: pt.x + nx, y: pt.y + ny };
+              const cR = { x: pt.x - nx, y: pt.y - ny };
+              ctx.lineWidth = 0.22;
+              ctx.beginPath();
+              if (live.prevL && live.prevR) {
+                ctx.moveTo(live.prevL.x, live.prevL.y);
+                ctx.lineTo(cL.x, cL.y);
+                ctx.lineTo(cR.x, cR.y);
+                ctx.lineTo(live.prevR.x, live.prevR.y);
+              } else {
+                ctx.moveTo(prev.x + nx, prev.y + ny);
+                ctx.lineTo(cL.x, cL.y);
+                ctx.lineTo(cR.x, cR.y);
+                ctx.lineTo(prev.x - nx, prev.y - ny);
+              }
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
+              live.prevL = cL;
+              live.prevR = cR;
+            } else {
+              const midX = (prev.x + pt.x) * 0.5;
+              const midY = (prev.y + pt.y) * 0.5;
+              if (live.style === 'pencil' && !live.isEraser) {
+                ctx.lineWidth = Math.max(0.85, live.baseW * 0.92);
+                ctx.globalAlpha = live.inkStyle && typeof live.inkStyle !== 'string' ? 0.92 : 0.78;
+              } else {
+                ctx.lineWidth = live.baseW;
+                ctx.globalAlpha = 1;
+              }
+              ctx.beginPath();
+              ctx.moveTo(live.prevMid.x, live.prevMid.y);
+              ctx.quadraticCurveTo(prev.x, prev.y, midX, midY);
+              ctx.stroke();
+              live.prevMid = { x: midX, y: midY };
+            }
+            live.prevPt = pt;
+            ctx.restore();
+          };
+          return { syncCache, drawActiveFrame, commitStroke, beginLive, appendLive };
         };
 
         const exportTrimmedCanvasData = (canvas, strokes, cssH) => {
@@ -9185,25 +9293,17 @@
           let drawing = false;
           let activePointerId = null;
           let currentStroke = null;
+          let liveInk = null;
           let didAutoExpand = false;
-          let rafPending = false;
+          let cachedRect = null;
 
           const getCoords = (e) => {
-            const rect = diaryCanvas.getBoundingClientRect();
+            const rect = cachedRect || diaryCanvas.getBoundingClientRect();
             return {
               x: (e.clientX - rect.left) * (cssW / rect.width),
               y: (e.clientY - rect.top) * (cssH / rect.height),
               p: e.pointerType === 'pen' ? (e.pressure || 0.5) : 0.5
             };
-          };
-
-          const scheduleFrame = () => {
-            if (rafPending) return;
-            rafPending = true;
-            requestAnimationFrame(() => {
-              rafPending = false;
-              layerCache.drawActiveFrame(currentStroke, cssW, cssH);
-            });
           };
 
           diaryCanvas.addEventListener('pointerdown', (e) => {
@@ -9214,6 +9314,7 @@
             activePointerId = e.pointerId;
             drawing = true;
             didAutoExpand = false;
+            cachedRect = diaryCanvas.getBoundingClientRect();
             const pt = getCoords(e);
             currentStroke = {
               tool: ps.tool,
@@ -9225,31 +9326,40 @@
               points: [pt]
             };
             ps.hasDrawing = true;
-            scheduleFrame();
+            liveInk = layerCache.beginLive(currentStroke, pt, cssW, cssH);
           });
 
           diaryCanvas.addEventListener('pointermove', (e) => {
             if (!drawing || e.pointerId !== activePointerId || !currentStroke) return;
             e.preventDefault();
-            const pt = getCoords(e);
-            const lastPt = currentStroke.points[currentStroke.points.length - 1];
-            if (lastPt && Math.hypot(pt.x - lastPt.x, pt.y - lastPt.y) < 2.2) return;
-            currentStroke.points.push(pt);
-            if (!didAutoExpand && pt.y > cssH - 55 && cssH < 1400) {
-              didAutoExpand = true;
-              cssH += 180;
-              ps.height = cssH;
-              layerCache.syncCache(ps.strokes, cssW, cssH);
+            const events = (typeof e.getCoalescedEvents === 'function') ? e.getCoalescedEvents() : [e];
+            for (const ev of events) {
+              const pt = getCoords(ev);
+              const lastPt = currentStroke.points[currentStroke.points.length - 1];
+              if (lastPt && Math.hypot(pt.x - lastPt.x, pt.y - lastPt.y) < 0.7) continue;
+              currentStroke.points.push(pt);
+              layerCache.appendLive(liveInk, pt);
+              if (!didAutoExpand && pt.y > cssH - 55 && cssH < 1400) {
+                didAutoExpand = true;
+                cssH += 180;
+                ps.height = cssH;
+                layerCache.syncCache(ps.strokes, cssW, cssH);
+                layerCache.drawActiveFrame(currentStroke, cssW, cssH);
+                cachedRect = diaryCanvas.getBoundingClientRect();
+                liveInk = layerCache.beginLive(currentStroke, pt, cssW, cssH);
+              }
             }
-            scheduleFrame();
           });
 
           const endStroke = (e) => {
             if (!drawing || e.pointerId !== activePointerId) return;
             drawing = false;
             activePointerId = null;
+            cachedRect = null;
+            liveInk = null;
             if (currentStroke) {
               ps.strokes.push(currentStroke);
+              // Apply smoothing & full crisp render once on pointerup (zero lag while writing)
               layerCache.commitStroke(currentStroke, cssW, cssH);
               layerCache.drawActiveFrame(null, cssW, cssH);
               currentStroke = null;
@@ -9437,15 +9547,21 @@
               `, (box) => {
                 const edCanvas = box.querySelector('#diaryEditCanvas');
                 const cssW = Math.max(260, edCanvas.parentElement ? edCanvas.parentElement.clientWidth : 520);
-                const drawEd = () => redrawCanvasFromStrokes(edCanvas, editState.strokes, cssW, editState.height, legacyBgImg);
+                const edCache = createStrokeLayerCache(edCanvas, cssW, editState.height, legacyBgImg);
+                const drawEd = () => {
+                  edCache.syncCache(editState.strokes, cssW, editState.height);
+                  edCache.drawActiveFrame(null, cssW, editState.height);
+                };
                 if (legacyBgImg) legacyBgImg.onload = drawEd;
                 drawEd();
 
                 let drawing = false;
                 let activeId = null;
                 let curSt = null;
+                let edLiveInk = null;
+                let edRect = null;
                 const getPt = (e) => {
-                  const r = edCanvas.getBoundingClientRect();
+                  const r = edRect || edCanvas.getBoundingClientRect();
                   return {
                     x: (e.clientX - r.left) * (cssW / r.width),
                     y: (e.clientY - r.top) * (editState.height / r.height),
@@ -9458,6 +9574,8 @@
                   edCanvas.setPointerCapture(e.pointerId);
                   activeId = e.pointerId;
                   drawing = true;
+                  edRect = edCanvas.getBoundingClientRect();
+                  const pt = getPt(e);
                   curSt = {
                     tool: editState.tool,
                     style: editState.penStyle,
@@ -9465,26 +9583,41 @@
                     isGradient: editState.isGradient,
                     width: editState.thickness,
                     smoothing: typeof editState.smoothing === 'number' ? editState.smoothing : 1.5,
-                    points: [getPt(e)]
+                    points: [pt]
                   };
-                  editState.strokes.push(curSt);
-                  drawEd();
+                  edLiveInk = edCache.beginLive(curSt, pt, cssW, editState.height);
                 });
                 edCanvas.addEventListener('pointermove', (e) => {
                   if (!drawing || e.pointerId !== activeId || !curSt) return;
                   e.preventDefault();
-                  const pt = getPt(e);
-                  const prev = curSt.points[curSt.points.length - 1];
-                  if (prev && Math.hypot(pt.x - prev.x, pt.y - prev.y) < 2.2) return;
-                  curSt.points.push(pt);
-                  if (pt.y > editState.height - 50 && editState.height < 1400) editState.height += 160;
-                  drawEd();
+                  const events = (typeof e.getCoalescedEvents === 'function') ? e.getCoalescedEvents() : [e];
+                  for (const ev of events) {
+                    const pt = getPt(ev);
+                    const prev = curSt.points[curSt.points.length - 1];
+                    if (prev && Math.hypot(pt.x - prev.x, pt.y - prev.y) < 0.7) continue;
+                    curSt.points.push(pt);
+                    edCache.appendLive(edLiveInk, pt);
+                    if (pt.y > editState.height - 50 && editState.height < 1400) {
+                      editState.height += 160;
+                      edCache.syncCache(editState.strokes, cssW, editState.height);
+                      edCache.drawActiveFrame(curSt, cssW, editState.height);
+                      edRect = edCanvas.getBoundingClientRect();
+                      edLiveInk = edCache.beginLive(curSt, pt, cssW, editState.height);
+                    }
+                  }
                 });
                 const stopEd = (e) => {
                   if (!drawing || e.pointerId !== activeId) return;
                   drawing = false;
                   activeId = null;
-                  curSt = null;
+                  edRect = null;
+                  edLiveInk = null;
+                  if (curSt) {
+                    editState.strokes.push(curSt);
+                    edCache.commitStroke(curSt, cssW, editState.height);
+                    edCache.drawActiveFrame(null, cssW, editState.height);
+                    curSt = null;
+                  }
                 };
                 edCanvas.addEventListener('pointerup', stopEd);
                 edCanvas.addEventListener('pointercancel', stopEd);
