@@ -8877,16 +8877,45 @@
           return cur;
         };
 
-        // Shared vector stroke renderer (zero blur on resize/redraw)
+        // Cached 48x48 graphite texture mask (created once for fast Pencil rendering)
+        const getPencilGrainPattern = (ctx, color) => {
+          if (!window._pencilGrainCache) window._pencilGrainCache = {};
+          const key = color || '#1F3A12';
+          if (window._pencilGrainCache[key]) return window._pencilGrainCache[key];
+          const tc = document.createElement('canvas');
+          tc.width = 48;
+          tc.height = 48;
+          const tctx = tc.getContext('2d');
+          tctx.fillStyle = key;
+          for (let y = 0; y < 48; y++) {
+            for (let x = 0; x < 48; x++) {
+              const s = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
+              const r = s - Math.floor(s);
+              if (r > 0.24) {
+                tctx.globalAlpha = 0.35 + (r - 0.24) * 0.82;
+                tctx.fillRect(x, y, 1, 1);
+              }
+            }
+          }
+          const pat = ctx.createPattern(tc, 'repeat');
+          window._pencilGrainCache[key] = pat || key;
+          return window._pencilGrainCache[key];
+        };
+
+        // Shared vector stroke renderer (zero blur, fast, crisp across all 3 tools)
         const renderStrokeToCtx = (ctx, st, cssW, cssH) => {
           if (!st || !Array.isArray(st.points) || !st.points.length) return;
           ctx.save();
           ctx.lineCap = 'round';
           ctx.lineJoin = 'round';
-          if (st.tool === 'eraser') {
+          const isEraser = st.tool === 'eraser';
+          const style = st.style || 'pen';
+          const baseColor = st.color || '#1F3A12';
+
+          let inkStyle = baseColor;
+          if (isEraser) {
             ctx.globalCompositeOperation = 'destination-out';
-            ctx.strokeStyle = '#000';
-            ctx.fillStyle = '#000';
+            inkStyle = '#000';
           } else {
             ctx.globalCompositeOperation = 'source-over';
             if (st.isGradient) {
@@ -8895,23 +8924,31 @@
               grad.addColorStop(0.35, '#5FB896');
               grad.addColorStop(0.7, '#E08E6D');
               grad.addColorStop(1, '#63A4E0');
-              ctx.strokeStyle = grad;
-              ctx.fillStyle = grad;
-            } else {
-              ctx.strokeStyle = st.color || '#1F3A12';
-              ctx.fillStyle = st.color || '#1F3A12';
+              inkStyle = grad;
             }
           }
+          ctx.strokeStyle = inkStyle;
+          ctx.fillStyle = inkStyle;
+
           const rawW = st.width || 1.6;
-          const baseW = st.tool === 'eraser' ? Math.max(12, rawW * 6.5) : rawW;
-          const style = st.style || 'pen';
+          const baseW = isEraser ? Math.max(12, rawW * 6.5) : rawW;
           const smoothLv = typeof st.smoothing === 'number' ? st.smoothing : 1.5;
-          const pts = (st.tool === 'eraser' || smoothLv <= 0) ? st.points : smoothStrokePoints(st.points, smoothLv);
+
+          // Cache smoothed points per stroke so finished strokes never lag live drawing
+          let pts = st.points;
+          if (!isEraser && smoothLv > 0 && st.points.length >= 3) {
+            const cacheKey = `${st.points.length}_${smoothLv}`;
+            if (st._smoothKey !== cacheKey || !st._smoothPts) {
+              st._smoothPts = smoothStrokePoints(st.points, smoothLv);
+              st._smoothKey = cacheKey;
+            }
+            pts = st._smoothPts;
+          }
 
           if (pts.length === 1) {
             const p0 = pts[0];
-            ctx.globalAlpha = (style === 'pencil' && st.tool !== 'eraser') ? 0.55 : 1;
-            const w0 = baseW * (style === 'nib' ? 1.35 : 1);
+            ctx.globalAlpha = (style === 'pencil' && !isEraser) ? 0.65 : 1;
+            const w0 = Math.max(isEraser ? 10 : 0.9, baseW * (style === 'nib' ? 1.25 : 1));
             ctx.beginPath();
             ctx.arc(p0.x, p0.y, w0 / 2, 0, Math.PI * 2);
             ctx.fill();
@@ -8919,43 +8956,28 @@
             return;
           }
 
-          if (style === 'pencil' && st.tool !== 'eraser') {
-            // Graphite pencil effect: softer core + subtle scattered grain passes
-            const tracePath = (ox, oy) => {
-              ctx.beginPath();
-              ctx.moveTo(pts[0].x + ox, pts[0].y + oy);
-              for (let i = 1; i < pts.length - 1; i++) {
-                const mx = (pts[i].x + pts[i + 1].x) / 2 + ox;
-                const my = (pts[i].y + pts[i + 1].y) / 2 + oy;
-                ctx.quadraticCurveTo(pts[i].x + ox, pts[i].y + oy, mx, my);
-              }
-              const last = pts[pts.length - 1];
-              ctx.lineTo(last.x + ox, last.y + oy);
-              ctx.stroke();
-            };
-            ctx.globalAlpha = 0.42;
-            ctx.lineWidth = baseW * 1.15;
-            tracePath(0, 0);
-            ctx.globalAlpha = 0.24;
-            ctx.lineWidth = Math.max(0.6, baseW * 0.72);
-            ctx.setLineDash([2.2, 1.8]);
-            tracePath(0.65, 0.35);
-            tracePath(-0.55, -0.35);
-            ctx.setLineDash([]);
-            // Tiny deterministic graphite grain specks
-            ctx.globalAlpha = 0.22;
-            for (let i = 0; i < pts.length; i += 2) {
-              const p = pts[i];
-              const seed = Math.sin(p.x * 12.9898 + p.y * 78.233) * 43758.5453;
-              const r1 = (seed - Math.floor(seed)) - 0.5;
-              const seed2 = Math.sin(p.x * 39.3468 + p.y * 11.135) * 19341.231;
-              const r2 = (seed2 - Math.floor(seed2)) - 0.5;
-              const spread = Math.max(1.4, baseW * 1.35);
-              ctx.fillRect(p.x + r1 * spread, p.y + r2 * spread, 0.9, 0.9);
+          if (style === 'pencil' && !isEraser) {
+            // Fast single-pass graphite pencil using cached noise pattern (stays thin even at L)
+            const pencilW = Math.max(0.75, baseW * 0.88);
+            if (!st.isGradient) {
+              const pat = getPencilGrainPattern(ctx, baseColor);
+              ctx.strokeStyle = pat;
             }
-          } else if (style === 'nib' && st.tool !== 'eraser') {
-            // Fountain pen nib: dense Bezier interpolation + smoothed width ribbon (zero round-cap blobs)
-            const nibAngle = -Math.PI / 4; // 45 deg classic fountain nib
+            ctx.lineWidth = pencilW;
+            ctx.globalAlpha = st.isGradient ? 0.68 : 0.86;
+            ctx.beginPath();
+            ctx.moveTo(pts[0].x, pts[0].y);
+            for (let i = 1; i < pts.length - 1; i++) {
+              const midX = (pts[i].x + pts[i + 1].x) / 2;
+              const midY = (pts[i].y + pts[i + 1].y) / 2;
+              ctx.quadraticCurveTo(pts[i].x, pts[i].y, midX, midY);
+            }
+            const last = pts[pts.length - 1];
+            ctx.lineTo(last.x, last.y);
+            ctx.stroke();
+          } else if (style === 'nib' && !isEraser) {
+            // Fountain pen nib: dense Bezier interpolation + gap-free smooth ribbon quads
+            const nibAngle = -Math.PI / 4;
             const samples = [];
             for (let i = 0; i < pts.length; i++) {
               if (i === 0) {
@@ -8966,7 +8988,7 @@
                 const mx = (pts[i].x + pts[i + 1].x) / 2;
                 const my = (pts[i].y + pts[i + 1].y) / 2;
                 const segLen = Math.hypot(mx - p0.x, my - p0.y);
-                const steps = Math.max(2, Math.min(12, Math.ceil(segLen / 1.5)));
+                const steps = Math.max(2, Math.min(10, Math.ceil(segLen / 1.8)));
                 for (let s = 1; s <= steps; s++) {
                   const t = s / steps;
                   const it = 1 - t;
@@ -8982,10 +9004,10 @@
               }
             }
             if (samples.length >= 2) {
-              let smoothW = baseW * 0.8;
+              let smoothW = Math.max(0.95, baseW * 0.85);
               let prevL = null;
               let prevR = null;
-              ctx.lineWidth = 0;
+              ctx.lineWidth = 0.45; // seals sub-pixel hairline seams so S never has gaps
               for (let i = 1; i < samples.length; i++) {
                 const a = samples[i - 1];
                 const b = samples[i];
@@ -8996,31 +9018,27 @@
                 const dir = Math.atan2(dy, dx);
                 const factor = Math.abs(Math.sin(dir - nibAngle));
                 const press = (b.p && b.p > 0) ? (0.85 + b.p * 0.35) : 1;
-                const targetW = Math.max(0.55, baseW * (0.36 + factor * 1.18) * press);
+                const targetW = Math.max(0.95, baseW * (0.48 + factor * 1.15) * press);
                 smoothW = smoothW * 0.72 + targetW * 0.28;
                 const nx = -dy / len * (smoothW / 2);
                 const ny = dx / len * (smoothW / 2);
                 const cL = { x: b.x + nx, y: b.y + ny };
                 const cR = { x: b.x - nx, y: b.y - ny };
+                ctx.beginPath();
                 if (prevL && prevR) {
-                  ctx.beginPath();
                   ctx.moveTo(prevL.x, prevL.y);
                   ctx.lineTo(cL.x, cL.y);
                   ctx.lineTo(cR.x, cR.y);
                   ctx.lineTo(prevR.x, prevR.y);
-                  ctx.closePath();
-                  ctx.fill();
                 } else {
-                  const aL = { x: a.x + nx, y: a.y + ny };
-                  const aR = { x: a.x - nx, y: a.y - ny };
-                  ctx.beginPath();
-                  ctx.moveTo(aL.x, aL.y);
+                  ctx.moveTo(a.x + nx, a.y + ny);
                   ctx.lineTo(cL.x, cL.y);
                   ctx.lineTo(cR.x, cR.y);
-                  ctx.lineTo(aR.x, aR.y);
-                  ctx.closePath();
-                  ctx.fill();
+                  ctx.lineTo(a.x - nx, a.y - ny);
                 }
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
                 prevL = cL;
                 prevR = cR;
               }
