@@ -4903,29 +4903,34 @@
         return false;
       }
 
+      let _refreshSessionPromise = null;
       async function refreshCloudSession() {
         if (!isCloudConfigured() || !authSession || !authSession.refresh_token) return false;
-        try {
-          const res = await fetch(`${PUBLIC_SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
-            method: 'POST',
-            headers: {
-              'apikey': PUBLIC_SUPABASE_KEY,
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ refresh_token: authSession.refresh_token })
-          });
-          if (!res.ok) return false;
-          const data = await res.json();
-          if (data && data.access_token) {
-            saveStoredSession({
-              access_token: data.access_token,
-              refresh_token: data.refresh_token || authSession.refresh_token,
-              user: data.user || authSession.user
+        if (_refreshSessionPromise) return _refreshSessionPromise;
+        _refreshSessionPromise = (async () => {
+          try {
+            const res = await fetch(`${PUBLIC_SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
+              method: 'POST',
+              headers: {
+                'apikey': PUBLIC_SUPABASE_KEY,
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({ refresh_token: authSession.refresh_token })
             });
-            return true;
-          }
-        } catch (e) {}
-        return false;
+            if (!res.ok) return false;
+            const data = await res.json();
+            if (data && data.access_token) {
+              saveStoredSession({
+                access_token: data.access_token,
+                refresh_token: data.refresh_token || authSession.refresh_token,
+                user: data.user || authSession.user
+              });
+              return true;
+            }
+          } catch (e) {}
+          return false;
+        })().finally(() => { _refreshSessionPromise = null; });
+        return _refreshSessionPromise;
       }
 
       function getCloudAuthHeaders(extra = {}) {
@@ -5080,6 +5085,7 @@
           return;
         }
         if (isSyncing) return;
+        if (!manual && initialCloudSyncDone && (pendingCloudPush || syncTimer)) return;
         try {
           isSyncing = true;
           if (manual) setSyncBadge('☁ …', 'Checking cloud...');
@@ -5127,14 +5133,75 @@
             }
 
             if (cloudTs > localTs || localEmpty) {
+              const hadPending = Boolean(pendingCloudPush || syncTimer);
+              let prevSnapshot = null;
+              if (hadPending) {
+                try { prevSnapshot = JSON.parse(JSON.stringify(state)); } catch (_) { prevSnapshot = null; }
+              }
               saveAutoBackupIfMeaningful(state);
               const keepTab = state.activeTab;
               state = normalizeLoadedState(cloudData);
+              let mergedCount = 0;
+              if (prevSnapshot) {
+                const mergeListById = (localArr, cloudArr, prepend = false) => {
+                  if (!Array.isArray(localArr) || !Array.isArray(cloudArr)) return;
+                  const ids = new Set(cloudArr.map(x => x && x.id).filter(Boolean));
+                  for (const item of localArr) {
+                    if (item && item.id && !ids.has(item.id)) {
+                      if (prepend) cloudArr.unshift(item);
+                      else cloudArr.push(item);
+                      ids.add(item.id);
+                      mergedCount++;
+                    }
+                  }
+                };
+                mergeListById(prevSnapshot.tasks, state.tasks);
+                mergeListById(prevSnapshot.habits, state.habits);
+                if (Array.isArray(prevSnapshot.habits) && Array.isArray(state.habits)) {
+                  for (const lh of prevSnapshot.habits) {
+                    const ch = state.habits.find(x => x && x.id === lh.id);
+                    if (ch && ch.logs && lh.logs) {
+                      for (const dtKey of Object.keys(lh.logs)) {
+                        if (lh.logs[dtKey] && !ch.logs[dtKey]) {
+                          ch.logs[dtKey] = true;
+                          mergedCount++;
+                        }
+                      }
+                    }
+                  }
+                }
+                mergeListById(prevSnapshot.blogPosts, state.blogPosts);
+                mergeListById(prevSnapshot.ideas, state.ideas);
+                if (prevSnapshot.health && state.health) {
+                  mergeListById(prevSnapshot.health.workouts, state.health.workouts);
+                }
+                mergeListById(prevSnapshot.projects, state.projects);
+                mergeListById(prevSnapshot.diary, state.diary, true);
+                mergeListById(prevSnapshot.manifestations, state.manifestations);
+                if (prevSnapshot.dayStart && state.dayStart) {
+                  if (prevSnapshot.dayStart.answer && !state.dayStart.answer) { state.dayStart.answer = prevSnapshot.dayStart.answer; mergedCount++; }
+                  if (prevSnapshot.dayStart.mainThing && !state.dayStart.mainThing) { state.dayStart.mainThing = prevSnapshot.dayStart.mainThing; mergedCount++; }
+                }
+                if (prevSnapshot.dayEnd && state.dayEnd) {
+                  if (prevSnapshot.dayEnd.wentWell && !state.dayEnd.wentWell) { state.dayEnd.wentWell = prevSnapshot.dayEnd.wentWell; mergedCount++; }
+                }
+              }
               rolloverNewDay(false);
               if (!manual && state.ui.visibleTabs[keepTab] !== false) state.activeTab = keepTab;
+              if (mergedCount > 0) {
+                state._updatedAt = Math.max(Date.now(), Number(state._updatedAt || 0) + 1);
+                pendingCloudPush = true;
+                showToast('Облако синхронизировано — локальные правки сохранены ☁');
+              } else if (manual) {
+                showToast(getLang() === 'en' ? 'Updated from cloud ☁' : 'Обновлено из облака ☁');
+              }
               saveLocalOnly();
               render();
-              if (manual) showToast(getLang() === 'en' ? 'Updated from cloud ☁' : 'Обновлено из облака ☁');
+              if (mergedCount > 0) {
+                isSyncing = false;
+                await pushToCloud();
+                return true;
+              }
             } else if (localTs > cloudTs) {
               isSyncing = false;
               await pushToCloud();
@@ -5159,15 +5226,32 @@
         }
       }
 
+      let _lastQuotaToastAt = 0;
       function saveLocalOnly() {
+        let serialized = '';
         try {
           stripBloatFromState(state);
-          localStorage.setItem(getUserStorageKey(), JSON.stringify(state));
-        } catch (e) {}
+          serialized = JSON.stringify(state);
+          localStorage.setItem(getUserStorageKey(), serialized);
+        } catch (e) {
+          if (e && (e.name === 'QuotaExceededError' || e.code === 22)) {
+            try { localStorage.removeItem(getPreRestoreStorageKey()); } catch (_) {}
+            try { localStorage.removeItem(getBackupStorageKey()); } catch (_) {}
+            try {
+              localStorage.setItem(getUserStorageKey(), serialized);
+              return;
+            } catch (_) {}
+            const nowMs = Date.now();
+            if (nowMs - _lastQuotaToastAt > 30000) {
+              _lastQuotaToastAt = nowMs;
+              showToast('Память браузера заполнена — облако сохраняет, сделайте экспорт JSON');
+            }
+          }
+        }
       }
 
       function saveState() {
-        state._updatedAt = Date.now();
+        state._updatedAt = Math.max(Date.now(), Number(state._updatedAt || 0) + 1);
         saveLocalOnly();
         if (isCloudConfigured() && authSession && authSession.user && !initialCloudSyncDone) {
           pendingCloudPush = true;
@@ -5762,39 +5846,55 @@
                   return hr >= 18;
                 });
                 const slotBlog = idx === 1 ? todayBlog : [];
-                const totalSlot = list.length + slotWorkouts.length + slotBlog.length;
+                const slotCombined = [
+                  ...list.map(task => ({ kind: 'task', time: task.time || '', slot: sl.key, task })),
+                  ...slotWorkouts.map(w => ({ kind: 'workout', time: w.time || '', slot: sl.key, w })),
+                  ...slotBlog.map(b => ({ kind: 'blog', time: b.time || '', slot: sl.key, b }))
+                ].sort(compareByTimeThenSlot);
+                const totalSlot = slotCombined.length;
                 return `
                   <div class="task-group-title">${sl.label} (${totalSlot})</div>
                   <div class="task-list">
-                    ${list.map(task => renderTaskRow(task, true)).join('')}
-                    ${slotWorkouts.map(w => `
-                      <div class="task-row ${w.done ? 'done' : ''}">
-                        <button class="check-btn ${w.done ? 'checked' : ''}" data-toggle-today-workout="${w.id}">${w.done ? '✓' : ''}</button>
-                        <div class="task-body">
-                          <div class="task-title">${esc(w.title)}</div>
-                        </div>
-                        <div class="task-footer">
-                          <div class="task-meta">
-                            ${w.time ? `<span class="pill">${esc(w.time)}</span>` : ''}
-                            <span class="pill lime">${tr('tagHealth')}</span>
+                    ${slotCombined.map(entry => {
+                      if (entry.kind === 'task') return renderTaskRow(entry.task, true);
+                      if (entry.kind === 'workout') {
+                        const w = entry.w;
+                        const wConflict = (!w.done && w.time)
+                          ? findTimeConflict({ date: todayISO(), days: w.days || [], time: w.time, ignoreType: 'workout', ignoreId: w.id })
+                          : null;
+                        const wTip = wConflict ? `${wConflict.source}: ${wConflict.title} (${wConflict.time})` : '';
+                        return `
+                          <div class="task-row ${w.done ? 'done' : ''} ${wConflict ? 'conflict' : ''}" ${wTip ? `title="${esc(wTip)}"` : ''}>
+                            <button class="check-btn ${w.done ? 'checked' : ''}" data-toggle-today-workout="${w.id}">${w.done ? '✓' : ''}</button>
+                            <div class="task-body">
+                              <div class="task-title">${esc(w.title)}</div>
+                            </div>
+                            <div class="task-footer">
+                              <div class="task-meta">
+                                ${w.time ? `<span class="pill ${wConflict ? 'conflict' : ''}">${esc(w.time)}</span>` : ''}
+                                ${wConflict ? `<span class="pill conflict" title="${esc(wTip)}">⚠ Наложение</span>` : ''}
+                                <span class="pill lime">${tr('tagHealth')}</span>
+                              </div>
+                            </div>
+                          </div>
+                        `;
+                      }
+                      const b = entry.b;
+                      return `
+                        <div class="task-row ${b.done ? 'done' : ''}">
+                          <button class="check-btn ${b.done ? 'checked' : ''}" data-toggle-today-blog="${b.id}">${b.done ? '✓' : ''}</button>
+                          <div class="task-body">
+                            <div class="task-title">${esc(b.title)}</div>
+                          </div>
+                          <div class="task-footer">
+                            <div class="task-meta">
+                              <span class="pill lilac">${tr('tagBlog')} · ${esc(b.platform)}</span>
+                              <span class="pill">${esc(b.format)}</span>
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    `).join('')}
-                    ${slotBlog.map(b => `
-                      <div class="task-row ${b.done ? 'done' : ''}">
-                        <button class="check-btn ${b.done ? 'checked' : ''}" data-toggle-today-blog="${b.id}">${b.done ? '✓' : ''}</button>
-                        <div class="task-body">
-                          <div class="task-title">${esc(b.title)}</div>
-                        </div>
-                        <div class="task-footer">
-                          <div class="task-meta">
-                            <span class="pill lilac">${tr('tagBlog')} · ${esc(b.platform)}</span>
-                            <span class="pill">${esc(b.format)}</span>
-                          </div>
-                        </div>
-                      </div>
-                    `).join('')}
+                      `;
+                    }).join('')}
                     ${totalSlot === 0 ? `<div class="empty-note">${tr('freeSpace')}</div>` : ''}
                   </div>
                 `;
@@ -6248,15 +6348,20 @@
                   <div class="task-list">
                     ${combined.length ? combined.map(item => {
                       if (item.kind === 'workout') {
+                        const wConflict = (!item.done && item.time)
+                          ? findTimeConflict({ date: d.iso, time: item.time, ignoreType: 'workout', ignoreId: item.id })
+                          : null;
+                        const wTip = wConflict ? `${wConflict.source}: ${wConflict.title} (${wConflict.time})` : '';
                         return `
-                          <div class="task-row ${item.done ? 'done' : ''}">
+                          <div class="task-row ${item.done ? 'done' : ''} ${wConflict ? 'conflict' : ''}" ${wTip ? `title="${esc(wTip)}"` : ''}>
                             <button class="check-btn ${item.done ? 'checked' : ''}" data-toggle-workout-day="${item.id}" data-day-key="${item.wkKey}">${item.done ? '✓' : ''}</button>
                             <div class="task-body">
                               <div class="task-title">${esc(item.title)}</div>
                             </div>
                             <div class="task-footer">
                               <div class="task-meta">
-                                ${item.time ? `<span class="pill">${esc(item.time)}</span>` : ''}
+                                ${item.time ? `<span class="pill ${wConflict ? 'conflict' : ''}">${esc(item.time)}</span>` : ''}
+                                ${wConflict ? `<span class="pill conflict" title="${esc(wTip)}">⚠ Наложение</span>` : ''}
                                 <span class="pill lime">${tr('tagHealth')}</span>
                               </div>
                             </div>
@@ -8614,7 +8719,22 @@
         bind('dayStartAnswer', 'input', (e) => { autoResizeDayStartAns(e.target); state.dayStart.answer = e.target.value; saveState(); });
         bind('mainThingInput', 'input', (e) => { state.dayStart.mainThing = e.target.value; saveState(); });
         bind('btnNextQuote', 'click', () => {
-          state.dayStart.quoteIndex = Math.floor(Math.random() * BOOK_QUOTES.length);
+          if (!Array.isArray(state.dayStart.usedQuoteIndices)) state.dayStart.usedQuoteIndices = [];
+          const curQ = Number(state.dayStart.quoteIndex || 0);
+          if (!state.dayStart.usedQuoteIndices.includes(curQ)) state.dayStart.usedQuoteIndices.push(curQ);
+          let availQ = [];
+          for (let i = 0; i < BOOK_QUOTES.length; i++) {
+            if (!state.dayStart.usedQuoteIndices.includes(i)) availQ.push(i);
+          }
+          if (!availQ.length) {
+            state.dayStart.usedQuoteIndices = [];
+            for (let i = 0; i < BOOK_QUOTES.length; i++) {
+              if (i !== curQ || BOOK_QUOTES.length === 1) availQ.push(i);
+            }
+          }
+          const nextQ = availQ[Math.floor(Math.random() * availQ.length)];
+          state.dayStart.usedQuoteIndices.push(nextQ);
+          state.dayStart.quoteIndex = nextQ;
           saveState();
           render();
         });
