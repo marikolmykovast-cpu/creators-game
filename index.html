@@ -2558,6 +2558,162 @@
       height: auto;
       border-radius: 10px;
     }
+
+    /* === 20-min time conflict highlight (border-only, all themes) === */
+    .task-row.conflict,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .task-row.conflict,
+    :root[data-mode="dark"] .task-row.conflict {
+      border: 1.5px solid rgba(217, 119, 6, 0.85) !important;
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.16) !important;
+    }
+    .pill.conflict,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .pill.conflict,
+    :root[data-mode="dark"] .pill.conflict {
+      background: rgba(245, 158, 11, 0.16) !important;
+      color: #B45309 !important;
+      border: 1px solid rgba(217, 119, 6, 0.45) !important;
+      font-weight: 700 !important;
+    }
+    :root[data-mode="dark"] .pill.conflict {
+      color: #FCD34D !important;
+    }
+    .pro-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      margin-left: 5px;
+      border-radius: 999px;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      background: rgba(159, 122, 234, 0.18);
+      color: var(--primary);
+      border: 1px solid rgba(159, 122, 234, 0.35);
+      vertical-align: middle;
+    }
+    .pro-locked-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      border: 1px dashed var(--border);
+      cursor: pointer;
+    }
+    .icon-btn.has-badge { position: relative; }
+    .updates-badge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: #EF4444;
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 17px;
+      text-align: center;
+      border: 1.5px solid var(--surface, #FFFFFF);
+      box-shadow: 0 1px 4px rgba(239, 68, 68, 0.4);
+      pointer-events: none;
+    }
+    .updates-badge-inline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 5px;
+      margin-left: 6px;
+      border-radius: 999px;
+      background: #EF4444;
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1;
+      vertical-align: middle;
+    }
+    .theme-preview-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 520px) {
+      .theme-preview-grid { grid-template-columns: 1fr; }
+    }
+    .theme-preview-card {
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      padding: 8px;
+      background: var(--surface-soft);
+      text-align: left;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .theme-preview-card.is-active {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px rgba(31, 58, 18, 0.12);
+    }
+    .theme-preview-card.is-pro {
+      cursor: pointer;
+    }
+    .theme-preview-card.is-pro:hover {
+      transform: translateY(-1px);
+      border-color: rgba(159, 122, 234, 0.65);
+    }
+    .theme-mini-screen {
+      border-radius: 9px;
+      padding: 7px;
+      margin-bottom: 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+    }
+    .theme-mini-bar {
+      height: 6px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px;
+    }
+    .theme-mini-row {
+      border-radius: 6px;
+      padding: 5px 6px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .theme-mini-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    .theme-mini-line {
+      height: 5px;
+      border-radius: 999px;
+      flex: 1;
+    }
+    .theme-mini-pill {
+      width: 18px;
+      height: 6px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    .theme-preview-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 800;
+    }
   </style>
 </head>
 <body>
@@ -2581,11 +2737,11 @@
         <div class="topbar-action-btns">
           <div class="lang-switch" role="group" aria-label="Language">
             <button class="lang-btn" id="btnLangRu" data-set-lang="ru">RU</button>
-            <button class="lang-btn" id="btnLangEn" data-set-lang="en">EN</button>
+            <button class="lang-btn" id="btnLangEn" data-set-lang="en">EN<span class="pro-badge" style="margin-left:4px;font-size:8.5px;padding:0 4px;">PRO</span></button>
           </div>
           <button class="btn btn-soft btn-sm" id="btnCloudSync" title="Облако" style="padding:7px 10px;font-size:12px;white-space:nowrap;">☁</button>
           <button class="btn btn-soft btn-sm" id="btnTopAuth" style="padding:7px 10px;font-size:12px;white-space:nowrap;">Войти</button>
-          <button class="icon-btn" id="btnUpdates" title="Что нового">✨</button>
+          <button class="icon-btn has-badge" id="btnUpdates" title="Что нового">✨<span class="updates-badge" id="updatesBadge" style="display:none;"></span></button>
           <button class="icon-btn" id="btnSettings" title="Настройки">⚙</button>
           <button class="icon-btn primary" id="btnQuickAdd" title="Добавить">+</button>
         </div>
@@ -2667,6 +2823,22 @@
       };
 
       const APP_UPDATES = [
+        {
+          version: 'v1.3',
+          date: '2026-12-19',
+          title_ru: 'Защита от наложения задач, сортировка и анонс Pro-версии',
+          title_en: '20-min Conflict Guard, Chronological Sort & Pro Preview',
+          items_ru: [
+            'Контроль времени: задачи и тренировки резервируют окно 20 минут — при наложении появляется янтарная рамка и бейдж «⚠ Наложение».',
+            'Сортировка: задачи на Главной и в Неделе теперь выстраиваются строго по времени (9:00 перед 10:00), затем без времени.',
+            'Скоро в расширенной Pro-версии: рукописный ввод в Дневнике, раздел «Обучение», синхронизация с Google и Apple Календарём, темы Aqua и тёмная (базовая Calm Sage остаётся бесплатной), расшаривание проектов, задач и Блога, а также переключение на English.'
+          ],
+          items_en: [
+            'Time conflict guard: tasks and workouts reserve a 20-minute window with an amber border and Overlap badge.',
+            'Chronological sorting on Home and Week (9:00 before 10:00, followed by untimed items).',
+            'Coming soon in Pro: handwritten diary, Learning section, Google & Apple Calendar sync, Aqua & dark themes, sharing for projects/tasks/Blog, and English language toggle.'
+          ]
+        },
         {
           version: 'v1.2',
           date: '2026-12-15',
@@ -5168,14 +5340,24 @@
       // ============================================================
       // NAVIGATION
       // ============================================================
+      function showProComingSoon(featureName) {
+        const isEn = getLang() === 'en';
+        const msg = isEn
+          ? `${featureName} — coming soon in the Pro version ✨`
+          : `«${featureName}» скоро будет доступно в расширенной Pro-версии ✨`;
+        showToast(msg);
+      }
+
       function getVisibleTabs() {
         const vis = (state.ui && state.ui.visibleTabs) || {};
+        const isEn = getLang() === 'en';
         const all = [
           { id: 'home', label: tr('tabs.home'), icon: '✦', always: true },
           { id: 'week', label: tr('tabs.week'), icon: '◫' },
           { id: 'habits', label: tr('tabs.habits'), icon: '◉' },
           { id: 'blog', label: tr('tabs.blog'), icon: '◈' },
           { id: 'health', label: tr('tabs.health'), icon: '♡' },
+          { id: 'learning', label: isEn ? 'Learning' : 'Обучение', icon: '📖', proLocked: true, always: true },
           { id: 'projects', label: tr('tabs.projects'), icon: '❖' },
           { id: 'diary', label: tr('tabs.diary'), icon: '❦' }
         ];
@@ -5184,7 +5366,7 @@
 
       function renderNav() {
         const tabs = getVisibleTabs();
-        if (!tabs.some(t => t.id === state.activeTab)) {
+        if (!(state.activeTab === 'admin' && isAdminUser()) && !tabs.some(t => t.id === state.activeTab)) {
           state.activeTab = 'home';
         }
         const brandEl = document.getElementById('brandTitle');
@@ -5213,20 +5395,24 @@
         if (!showNav) return;
 
         dNav.innerHTML = tabs.map(t => `
-          <button class="nav-btn ${state.activeTab === t.id ? 'active' : ''}" data-tab="${t.id}">
-            <span>${t.icon}</span><span>${esc(t.label)}</span>
+          <button class="nav-btn ${state.activeTab === t.id ? 'active' : ''}" data-tab="${t.id}" ${t.proLocked ? 'data-pro-tab="1"' : ''}>
+            <span>${t.icon}</span><span>${esc(t.label)}${t.proLocked ? '<span class="pro-badge">PRO</span>' : ''}</span>
           </button>
         `).join('');
 
         mNav.innerHTML = tabs.map(t => `
-          <button class="mobile-nav-btn ${state.activeTab === t.id ? 'active' : ''}" data-tab="${t.id}">
+          <button class="mobile-nav-btn ${state.activeTab === t.id ? 'active' : ''}" data-tab="${t.id}" ${t.proLocked ? 'data-pro-tab="1"' : ''}>
             <span class="ico">${t.icon}</span>
-            <span>${esc(t.label)}</span>
+            <span>${esc(t.label)}${t.proLocked ? ' · PRO' : ''}</span>
           </button>
         `).join('');
 
         document.querySelectorAll('[data-tab]').forEach(btn => {
           btn.addEventListener('click', () => {
+            if (btn.dataset.proTab) {
+              showProComingSoon(getLang() === 'en' ? 'Learning section' : 'Раздел «Обучение»');
+              return;
+            }
             state.activeTab = btn.dataset.tab;
             saveLocalOnly();
             render();
@@ -5566,7 +5752,7 @@
               </div>
 
               ${slots.map((sl, idx) => {
-                const list = regularTodayTasks.filter(x => x.slot === sl.key).sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
+                const list = regularTodayTasks.filter(x => x.slot === sl.key).sort(compareByTimeThenSlot);
                 // Include today's workouts in Morning (if time < 12 or no time) or Day/Evening based on time
                 const slotWorkouts = todayWorkouts.filter(w => {
                   if (!w.time) return idx === 0;
@@ -5775,9 +5961,9 @@
           </div>
           <p style="font-size:13.5px;color:var(--text-muted);margin-bottom:14px;">${esc(task.title)}</p>
           <div style="display:flex;flex-direction:column;gap:10px;">
-            <a class="btn" href="${esc(gcalUrl)}" target="_blank" rel="noopener noreferrer" onclick="closeModal()">
-              <span>Google Calendar</span>
-            </a>
+            <button type="button" class="btn" data-pro-gcal="1">
+              <span>Google Calendar · PRO</span>
+            </button>
             <button type="button" class="btn btn-soft" id="btnAppleCalDownload">
               <span> Apple Calendar (.ics)</span>
             </button>
@@ -5809,9 +5995,35 @@
         return WEEKDAY_KEYS[jsDay === 0 ? 6 : jsDay - 1] || '';
       }
 
+      function parseTimeMinutes(t) {
+        const m = String(t || '').trim().match(/^(\d{1,2}):(\d{2})$/);
+        if (!m) return null;
+        const hh = Number(m[1]);
+        const mm = Number(m[2]);
+        if (hh < 0 || hh > 23 || mm < 0 || mm > 59) return null;
+        return hh * 60 + mm;
+      }
+
+      function getUntimedSlotRank(item) {
+        const s = item && item.slot ? item.slot : '';
+        if (s === 'morning') return 1;
+        if (s === 'day') return 2;
+        if (s === 'evening') return 3;
+        return 4;
+      }
+
+      function compareByTimeThenSlot(a, b) {
+        const am = parseTimeMinutes(a && a.time);
+        const bm = parseTimeMinutes(b && b.time);
+        if (am !== null && bm !== null) return am - bm;
+        if (am !== null) return -1;
+        if (bm !== null) return 1;
+        return getUntimedSlotRank(a) - getUntimedSlotRank(b);
+      }
+
       function findTimeConflict({ date = '', days = [], time = '', ignoreType = '', ignoreId = '' }) {
-        const cleanTime = (time || '').trim();
-        if (!cleanTime || !/^\d{1,2}:\d{2}$/.test(cleanTime)) return null;
+        const targetMin = parseTimeMinutes(time);
+        if (targetMin === null) return null;
         const targetDays = Array.isArray(days) ? days.slice() : [];
         const dateWk = date ? getWeekdayKeyFromISO(date) : '';
         if (dateWk && !targetDays.includes(dateWk)) targetDays.push(dateWk);
@@ -5820,23 +6032,26 @@
 
         for (const t of (state.tasks || [])) {
           if (ignoreType === 'task' && t.id === ignoreId) continue;
-          if (t.done || (t.time || '').trim() !== cleanTime || !t.date) continue;
+          if (t.done || !t.date) continue;
+          const otherMin = parseTimeMinutes(t.time);
+          if (otherMin === null || Math.abs(targetMin - otherMin) >= 20) continue;
           if (date && t.date === date) {
-            return { source: isEn ? 'Task' : 'Задача', title: t.title, time: cleanTime, date: t.date };
+            return { source: isEn ? 'Task' : 'Задача', title: t.title, time: (t.time || '').trim(), date: t.date };
           }
           if (!date && targetDays.length && t.date >= today && targetDays.includes(getWeekdayKeyFromISO(t.date))) {
-            return { source: isEn ? 'Task' : 'Задача', title: t.title, time: cleanTime, date: t.date };
+            return { source: isEn ? 'Task' : 'Задача', title: t.title, time: (t.time || '').trim(), date: t.date };
           }
         }
 
         for (const item of ((state.health && state.health.workouts) || [])) {
           if (ignoreType === 'workout' && item.id === ignoreId) continue;
-          if ((item.time || '').trim() !== cleanTime) continue;
+          const otherMin = parseTimeMinutes(item.time);
+          if (otherMin === null || Math.abs(targetMin - otherMin) >= 20) continue;
           const itemDays = Array.isArray(item.days) ? item.days : [];
           const sameDate = Boolean(date && item.date && item.date === date);
           const sameDay = Boolean(targetDays.length && itemDays.some(dk => targetDays.includes(dk)));
           if (sameDate || sameDay) {
-            return { source: isEn ? 'Workout' : 'Тренировка', title: item.title, time: cleanTime, date: item.date || '' };
+            return { source: isEn ? 'Workout' : 'Тренировка', title: item.title, time: (item.time || '').trim(), date: item.date || '' };
           }
         }
         return null;
@@ -5844,16 +6059,23 @@
 
       function renderGCalMiniBtn(task) {
         if (!task || !task.date) return '';
-        const lbl = getLang() === 'en' ? 'Add to Google Calendar' : 'Добавить в Google Календарь';
-        return `<a class="mini-action" href="${esc(buildGoogleCalendarUrl(task))}" target="_blank" rel="noopener noreferrer" title="${lbl}" aria-label="${lbl}" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></a>`;
+        const lbl = 'Добавить в Google Календарь (PRO)';
+        return `<button type="button" class="mini-action" data-pro-gcal="1" title="${lbl}" aria-label="${lbl}" style="display:inline-flex;align-items:center;justify-content:center;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></button>`;
       }
 
       function renderTaskRow(task, showTomorrowBtn = false) {
         const proj = state.projects.find(p => p.id === task.projectId);
         const tagText = proj ? (proj.shortTag || proj.name.split(' ')[0]) : '';
         const overdue = isTaskOverdue(task);
+        const isEn = getLang() === 'en';
+        const conflict = (!task.done && task.date && task.time)
+          ? findTimeConflict({ date: task.date, time: task.time, ignoreType: 'task', ignoreId: task.id })
+          : null;
+        const conflictTip = conflict
+          ? `${conflict.source}: ${conflict.title} (${conflict.time})`
+          : '';
         return `
-          <div class="task-row ${task.done ? 'done' : ''} ${overdue ? 'overdue' : ''}">
+          <div class="task-row ${task.done ? 'done' : ''} ${overdue ? 'overdue' : ''} ${conflict ? 'conflict' : ''}" ${conflictTip ? `title="${esc(conflictTip)}"` : ''}>
             <button class="check-btn ${task.done ? 'checked' : ''}" data-toggle-task="${task.id}">${task.done ? '✓' : ''}</button>
             <div class="task-body">
               <div class="task-title">${esc(task.title)}</div>
@@ -5861,7 +6083,8 @@
             <div class="task-footer">
               <div class="task-meta">
                 ${overdue ? `<span class="pill danger">${esc(task.date)}</span>` : ''}
-                ${task.time ? `<span class="pill">${esc(task.time)}</span>` : ''}
+                ${task.time ? `<span class="pill ${conflict ? 'conflict' : ''}">${esc(task.time)}</span>` : ''}
+                ${conflict ? `<span class="pill conflict" title="${esc(conflictTip)}">⚠ ${isEn ? 'Overlap' : 'Наложение'}</span>` : ''}
                 ${proj ? `<span class="pill lilac">${esc(tagText)}</span>` : ''}
               </div>
               <div class="task-actions">
@@ -6009,7 +6232,7 @@
               const list = state.tasks.filter(x => x.date === d.iso).map(task => ({ kind: 'task', time: task.time || '', task }));
               const dayWorkouts = getWorkoutsForDay(d.iso);
               const dayBlogPosts = getBlogPostsForDay(d.iso);
-              const combined = [...list, ...dayWorkouts, ...dayBlogPosts].sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
+              const combined = [...list, ...dayWorkouts, ...dayBlogPosts].sort(compareByTimeThenSlot);
               return `
                 <div class="day-card ${d.isToday ? 'today' : ''}">
                   <div class="card-head" style="margin-bottom:10px;">
@@ -6529,7 +6752,7 @@
 
       function renderDiary() {
         const isEn = getLang() === 'en';
-        const diaryMode = (state.ui && state.ui.diaryInputMode === 'pencil') ? 'pencil' : 'text';
+        const diaryMode = 'text';
         const isDark = document.documentElement.getAttribute('data-mode') === 'dark';
         const pencilColors = isDark
           ? ['#F4EFE6', '#E5B4BC', '#9AC46E', '#E8C57B', '#C3A8F0', '#8CD6B9', '#F0B397', '#8EC2F0']
@@ -6609,7 +6832,7 @@
               <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                 <div class="diary-mode-switch" role="tablist">
                   <button type="button" class="diary-mode-btn ${diaryMode === 'text' ? 'active' : ''}" data-diary-mode="text">⌨️ ${isEn ? 'Text' : 'Текст'}</button>
-                  <button type="button" class="diary-mode-btn ${diaryMode === 'pencil' ? 'active' : ''}" data-diary-mode="pencil">✏️ Pencil</button>
+                  <button type="button" class="diary-mode-btn" data-diary-mode="pencil">✏️ ${isEn ? 'Handwriting' : 'Рукописно'}<span class="pro-badge">PRO</span></button>
                 </div>
                 <span class="pill lilac">${formatDisplayDate(todayISO())}</span>
               </div>
@@ -6994,25 +7217,75 @@
         if (e.target === modalBackdrop) closeModal();
       });
 
+      const UPDATES_SEEN_KEY = 'cg_ru_last_seen_update_v1';
+
+      function getLastSeenUpdateVersion() {
+        try { return localStorage.getItem(UPDATES_SEEN_KEY) || ''; } catch (_) { return ''; }
+      }
+
+      function getUnreadUpdatesCount() {
+        if (!Array.isArray(APP_UPDATES) || !APP_UPDATES.length) return 0;
+        const seen = getLastSeenUpdateVersion();
+        if (!seen) return 1; // Show "1" for the latest update until user opens What's New
+        const idx = APP_UPDATES.findIndex(u => u && u.version === seen);
+        if (idx === -1) return APP_UPDATES.length;
+        return idx;
+      }
+
+      function updateUpdatesBadge() {
+        const count = getUnreadUpdatesCount();
+        const badge = document.getElementById('updatesBadge');
+        if (badge) {
+          if (count > 0) {
+            badge.textContent = count > 9 ? '9+' : String(count);
+            badge.style.display = 'block';
+          } else {
+            badge.style.display = 'none';
+          }
+        }
+        const sBtn = document.getElementById('btnOpenUpdatesFromSettings');
+        if (sBtn) {
+          const old = sBtn.querySelector('.updates-badge-inline');
+          if (old) old.remove();
+          if (count > 0) {
+            const sp = document.createElement('span');
+            sp.className = 'updates-badge-inline';
+            sp.textContent = count > 9 ? '9+' : String(count);
+            sBtn.appendChild(sp);
+          }
+        }
+      }
+
       function openUpdatesModal() {
         const isEn = getLang() === 'en';
+        const unreadCount = getUnreadUpdatesCount();
+        if (APP_UPDATES.length && APP_UPDATES[0].version) {
+          try { localStorage.setItem(UPDATES_SEEN_KEY, APP_UPDATES[0].version); } catch (_) {}
+          updateUpdatesBadge();
+        }
         openModal(`
           <div class="modal-head">
             <div class="card-title">✨ ${isEn ? "What's New" : 'Что нового'}</div>
             <button class="icon-btn" data-close-modal>✕</button>
           </div>
           <div style="display:flex;flex-direction:column;gap:12px;">
-            ${APP_UPDATES.map(u => `
-              <div style="background:var(--surface-soft);border:1px solid var(--border);border-radius:16px;padding:12px 14px;">
+            ${APP_UPDATES.map((u, idx) => {
+              const isNew = idx < unreadCount;
+              return `
+              <div style="background:var(--surface-soft);border:1px solid ${isNew ? 'var(--primary)' : 'var(--border)'};border-radius:16px;padding:12px 14px;">
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
                   <span style="font-weight:800;font-size:14px;color:var(--primary);">${esc(isEn ? u.title_en : u.title_ru)}</span>
-                  <span class="pill lilac">${esc(u.version)} · ${esc(u.date)}</span>
+                  <div style="display:flex;align-items:center;gap:6px;">
+                    ${isNew ? `<span class="pill lime">${isEn ? 'New' : 'Новое'}</span>` : ''}
+                    <span class="pill lilac">${esc(u.version)} · ${esc(u.date)}</span>
+                  </div>
                 </div>
                 <ul style="margin:0;padding-left:18px;font-size:12.5px;color:var(--text-muted);display:flex;flex-direction:column;gap:4px;">
                   ${(isEn ? u.items_en : u.items_ru).map(it => `<li>${esc(it)}</li>`).join('')}
                 </ul>
               </div>
-            `).join('')}
+              `;
+            }).join('')}
           </div>
         `);
       }
@@ -7119,11 +7392,96 @@
             } catch (e) {}
             return btns.length ? `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">${btns.join('')}</div>` : '';
           })()}
+          <div style="font-size:12px;font-weight:800;color:var(--primary);text-transform:uppercase;margin:14px 0 8px;">Темы оформления</div>
+          <div class="theme-preview-grid">
+            <div class="theme-preview-card is-active">
+              <div class="theme-mini-screen" style="background:#E3E7DE;">
+                <div class="theme-mini-bar" style="background:#FFFFFF;">
+                  <span style="width:20px;height:3px;border-radius:99px;background:#1F3A12;"></span>
+                  <span style="width:7px;height:3px;border-radius:99px;background:#B6D98C;"></span>
+                </div>
+                <div class="theme-mini-row" style="background:#FFFFFF;">
+                  <span class="theme-mini-dot" style="background:#1F3A12;"></span>
+                  <span class="theme-mini-line" style="background:rgba(31,58,18,0.22);"></span>
+                  <span class="theme-mini-pill" style="background:#DCE8CE;"></span>
+                </div>
+                <div class="theme-mini-row" style="background:#FFFFFF;">
+                  <span class="theme-mini-dot" style="background:#EADBF0;border:1px solid rgba(92,40,102,0.2);"></span>
+                  <span class="theme-mini-line" style="background:rgba(31,58,18,0.14);"></span>
+                  <span class="theme-mini-pill" style="background:#EADBF0;"></span>
+                </div>
+              </div>
+              <div class="theme-preview-meta">
+                <span>🌿 Calm Sage</span>
+                <span class="pill lime" style="font-size:9px;padding:1px 6px;">Активна</span>
+              </div>
+            </div>
+
+            <div class="theme-preview-card is-pro" id="btnProThemeAqua" role="button" tabindex="0">
+              <div class="theme-mini-screen" style="background:#F7F5F0;">
+                <div class="theme-mini-bar" style="background:#FAFAF9;">
+                  <span style="width:20px;height:3px;border-radius:99px;background:#162B3A;"></span>
+                  <span style="width:7px;height:3px;border-radius:99px;background:#2E8B99;"></span>
+                </div>
+                <div class="theme-mini-row" style="background:#FAFAF9;border:1px solid rgba(22,43,58,0.08);">
+                  <span class="theme-mini-dot" style="background:#2E8B99;"></span>
+                  <span class="theme-mini-line" style="background:rgba(22,43,58,0.22);"></span>
+                  <span class="theme-mini-pill" style="background:rgba(46,139,153,0.22);"></span>
+                </div>
+                <div class="theme-mini-row" style="background:#FAFAF9;border:1px solid rgba(22,43,58,0.08);">
+                  <span class="theme-mini-dot" style="background:rgba(22,43,58,0.18);"></span>
+                  <span class="theme-mini-line" style="background:rgba(22,43,58,0.14);"></span>
+                  <span class="theme-mini-pill" style="background:rgba(22,43,58,0.12);"></span>
+                </div>
+              </div>
+              <div class="theme-preview-meta">
+                <span>🌊 Aqua</span>
+                <span class="pro-badge" style="margin:0;">PRO</span>
+              </div>
+            </div>
+
+            <div class="theme-preview-card is-pro" id="btnProThemeDark" role="button" tabindex="0">
+              <div class="theme-mini-screen" style="background:#121622;border-color:rgba(255,255,255,0.08);">
+                <div class="theme-mini-bar" style="background:#1B2133;">
+                  <span style="width:20px;height:3px;border-radius:99px;background:#F2EFE9;"></span>
+                  <span style="width:7px;height:3px;border-radius:99px;background:#648996;"></span>
+                </div>
+                <div class="theme-mini-row" style="background:#232A3E;">
+                  <span class="theme-mini-dot" style="background:#7E9A82;"></span>
+                  <span class="theme-mini-line" style="background:rgba(242,239,233,0.3);"></span>
+                  <span class="theme-mini-pill" style="background:#5E7360;"></span>
+                </div>
+                <div class="theme-mini-row" style="background:#232A3E;">
+                  <span class="theme-mini-dot" style="background:#B58E95;"></span>
+                  <span class="theme-mini-line" style="background:rgba(242,239,233,0.18);"></span>
+                  <span class="theme-mini-pill" style="background:#6B4D54;"></span>
+                </div>
+              </div>
+              <div class="theme-preview-meta">
+                <span>🌙 Тёмная</span>
+                <span class="pro-badge" style="margin:0;">PRO</span>
+              </div>
+            </div>
+          </div>
+
+          <div style="font-size:12px;font-weight:800;color:var(--primary);text-transform:uppercase;margin:14px 0 6px;">Совместный доступ и календари</div>
+          <div class="pro-locked-row" id="btnProSharing" style="margin-bottom:8px;">
+            <span style="font-weight:700;font-size:13.5px;">🔗 Расшаривание проектов, задач и раздела «Блог»</span>
+            <span class="pro-badge">PRO</span>
+          </div>
+          <div class="pro-locked-row" id="btnProCalendarSync" style="margin-bottom:14px;">
+            <span style="font-weight:700;font-size:13.5px;">📅 Синхронизация с Google и Apple Календарём</span>
+            <span class="pro-badge">PRO</span>
+          </div>
+
           <div style="font-size:12px;font-weight:800;color:var(--primary);text-transform:uppercase;margin:12px 0 6px;">${tr('cloudAccountTitle')}</div>
           <div style="background:var(--surface-soft);padding:12px;border-radius:16px;margin-bottom:14px;font-size:13px;">
             ${authSession && authSession.user
               ? `<div style="margin-bottom:8px;"><strong>${esc(userEmail)}</strong></div>
-                 <button type="button" class="btn btn-soft btn-sm" id="btnLogoutAccount">${tr('logoutBtn')}</button>`
+                 <div class="row-gap" style="flex-wrap:wrap;gap:8px;">
+                   ${isAdminUser() ? `<button type="button" class="btn btn-sm" id="btnOpenAdminPanel">👑 Админ-панель</button>` : ''}
+                   <button type="button" class="btn btn-soft btn-sm" id="btnLogoutAccount">${tr('logoutBtn')}</button>
+                 </div>`
               : (isCloudConfigured()
                   ? `<button type="button" class="btn btn-sm" id="btnOpenAuthFromSettings">${tr('loginNowBtn')}</button>`
                   : `<div>${isEn ? 'Local storage mode (browser). Export JSON anytime for backup.' : 'Локальный режим (в браузере). Для переноса используйте экспорт JSON.'}</div>`)
@@ -7131,7 +7489,7 @@
           </div>
 
           <div class="row-gap" style="justify-content:space-between;flex-wrap:wrap;gap:8px;">
-            <button type="button" class="btn btn-soft btn-sm" id="btnOpenUpdatesFromSettings">✨ ${isEn ? "What's New" : 'Что нового'}</button>
+            <button type="button" class="btn btn-soft btn-sm" id="btnOpenUpdatesFromSettings">✨ ${isEn ? "What's New" : 'Что нового'}${getUnreadUpdatesCount() > 0 ? `<span class="updates-badge-inline">${getUnreadUpdatesCount() > 9 ? '9+' : getUnreadUpdatesCount()}</span>` : ''}</button>
             <div class="row-gap" style="justify-content:flex-end;">
               <button type="button" class="btn btn-soft" data-close-modal>${tr('cancelBtn')}</button>
               <button type="button" class="btn" id="btnSaveSettings">${tr('saveBtn')}</button>
@@ -7144,6 +7502,22 @@
 
           const btnUpd = box.querySelector('#btnOpenUpdatesFromSettings');
           if (btnUpd) btnUpd.addEventListener('click', openUpdatesModal);
+          const btnProAqua = box.querySelector('#btnProThemeAqua');
+          if (btnProAqua) btnProAqua.addEventListener('click', () => {
+            showProComingSoon('Тема «Aqua»');
+          });
+          const btnProDark = box.querySelector('#btnProThemeDark');
+          if (btnProDark) btnProDark.addEventListener('click', () => {
+            showProComingSoon('Тёмная тема');
+          });
+          const btnProSharing = box.querySelector('#btnProSharing');
+          if (btnProSharing) btnProSharing.addEventListener('click', () => {
+            showProComingSoon('Расшаривание проектов, задач и раздела «Блог»');
+          });
+          const btnProCal = box.querySelector('#btnProCalendarSync');
+          if (btnProCal) btnProCal.addEventListener('click', () => {
+            showProComingSoon('Синхронизация с Google и Apple Календарём');
+          });
           const btnF = box.querySelector('#btnSetFemale');
           const btnM = box.querySelector('#btnSetMale');
           btnF.addEventListener('click', () => {
@@ -7313,9 +7687,23 @@
             });
           });
 
+          const adminBtn = box.querySelector('#btnOpenAdminPanel');
+          if (adminBtn) {
+            adminBtn.addEventListener('click', () => {
+              state.activeTab = 'admin';
+              closeModal();
+              render();
+              fetchAdminData(false);
+            });
+          }
           const logoutBtn = box.querySelector('#btnLogoutAccount');
           if (logoutBtn) {
             logoutBtn.addEventListener('click', () => {
+              adminUsersCache = [];
+              adminFreeAccessCache = [];
+              adminStorageHealth = null;
+              adminStorageHealthError = '';
+              adminUsersError = '';
               saveStoredSession(null);
               localGuestMode = false;
               closeModal();
@@ -8850,11 +9238,15 @@
           });
         });
 
-        // Diary mode toggle (Text / Pencil)
+        // Diary mode toggle (Handwriting locked for upcoming Pro tier)
         document.querySelectorAll('[data-diary-mode]').forEach(btn => {
           btn.addEventListener('click', () => {
+            if (btn.dataset.diaryMode === 'pencil') {
+              showProComingSoon(getLang() === 'en' ? 'Handwritten diary' : 'Рукописный ввод в Дневнике');
+              return;
+            }
             if (!state.ui) state.ui = {};
-            state.ui.diaryInputMode = btn.dataset.diaryMode === 'pencil' ? 'pencil' : 'text';
+            state.ui.diaryInputMode = 'text';
             saveState();
             render();
           });
@@ -9469,7 +9861,7 @@
         // Diary
         bind('btnSaveDiaryThought', 'click', () => {
           const isEn = getLang() === 'en';
-          const diaryMode = (state.ui && state.ui.diaryInputMode === 'pencil') ? 'pencil' : 'text';
+          const diaryMode = 'text';
           if (diaryMode === 'pencil') {
             const canvas = document.getElementById('diaryPencilCanvas');
             const ps = window._diaryPencilState;
@@ -9885,12 +10277,23 @@
       // Topbar permanent listeners
       document.querySelectorAll('[data-set-lang]').forEach(btn => {
         btn.addEventListener('click', () => {
-          state.ui.lang = btn.dataset.setLang;
+          if (btn.dataset.setLang === 'en') {
+            showProComingSoon('Переключение языка на English');
+            return;
+          }
+          state.ui.lang = 'ru';
           saveState();
           render();
         });
       });
 
+      document.addEventListener('click', (e) => {
+        const gbtn = e.target && e.target.closest ? e.target.closest('[data-pro-gcal]') : null;
+        if (!gbtn) return;
+        e.preventDefault();
+        e.stopPropagation();
+        showProComingSoon('Добавление задачи в Google Календарь');
+      });
       document.getElementById('btnUpdates').addEventListener('click', openUpdatesModal);
       document.getElementById('btnSettings').addEventListener('click', openSettingsModal);
       document.getElementById('btnQuickAdd').addEventListener('click', () => openTaskModal(null, { date: todayISO(), slot: 'day' }));
@@ -10056,9 +10459,395 @@
 
       let lastHabitTrackerScrollLeft = 0;
 
+
+      // ============================================================
+      // ADMIN PANEL (visible only to marikolmykova.st@gmail.com)
+      // ============================================================
+      const ADMIN_EMAILS = ['marikolmykova.st@gmail.com'];
+      let adminUsersCache = [];
+      let adminFreeAccessCache = [];
+      let adminStorageHealth = null;
+      let adminStorageHealthError = '';
+      let adminUsersError = '';
+      let adminLoading = false;
+      let adminFilter = 'all';
+
+      function isAdminUser() {
+        const em = authSession && authSession.user && authSession.user.email
+          ? String(authSession.user.email).trim().toLowerCase()
+          : '';
+        return Boolean(em && ADMIN_EMAILS.includes(em));
+      }
+
+      function estimateLocalStorageMb() {
+        try {
+          let total = 0;
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i) || '';
+            const v = localStorage.getItem(k) || '';
+            total += (k.length + v.length) * 2;
+          }
+          return (total / (1024 * 1024)).toFixed(2);
+        } catch (_) {
+          return '0.00';
+        }
+      }
+
+      async function fetchAdminData(silent = false) {
+        if (!isAdminUser() || !isCloudConfigured()) return;
+        adminLoading = true;
+        if (!silent && state.activeTab === 'admin') render();
+        try {
+          const postRpc = async (fnName) => {
+            let res = await fetch(`${PUBLIC_SUPABASE_URL}/rest/v1/rpc/${fnName}`, {
+              method: 'POST',
+              headers: getCloudAuthHeaders({ 'Content-Type': 'application/json' }),
+              body: '{}'
+            });
+            if (res.status === 401 && await refreshCloudSession()) {
+              res = await fetch(`${PUBLIC_SUPABASE_URL}/rest/v1/rpc/${fnName}`, {
+                method: 'POST',
+                headers: getCloudAuthHeaders({ 'Content-Type': 'application/json' }),
+                body: '{}'
+              });
+            }
+            return res;
+          };
+
+          const [uRes, sRes, fRes] = await Promise.all([
+            postRpc('get_admin_users').catch(() => null),
+            postRpc('get_storage_health').catch(() => null),
+            (async () => {
+              let r = await fetch(`${PUBLIC_SUPABASE_URL}/rest/v1/free_access_emails?select=email,note,granted_by,created_at&order=created_at.desc`, {
+                headers: getCloudAuthHeaders()
+              });
+              if (r.status === 401 && await refreshCloudSession()) {
+                r = await fetch(`${PUBLIC_SUPABASE_URL}/rest/v1/free_access_emails?select=email,note,granted_by,created_at&order=created_at.desc`, {
+                  headers: getCloudAuthHeaders()
+                });
+              }
+              return r;
+            })().catch(() => null)
+          ]);
+
+          if (uRes && uRes.ok) {
+            const rows = await uRes.json();
+            adminUsersCache = Array.isArray(rows) ? rows : [];
+            adminUsersError = '';
+          } else if (uRes && uRes.status === 404) {
+            adminUsersCache = [];
+            adminUsersError = 'SQL-функция get_admin_users ещё не установлена в Supabase';
+          } else if (uRes) {
+            const txt = await uRes.text().catch(() => '');
+            adminUsersError = `${uRes.status}: ${txt.slice(0, 90)}`;
+          } else {
+            adminUsersError = 'Ошибка сети при загрузке пользователей';
+          }
+
+          if (sRes && sRes.ok) {
+            adminStorageHealth = await sRes.json();
+            adminStorageHealthError = '';
+          } else if (sRes && sRes.status === 404) {
+            adminStorageHealth = null;
+            adminStorageHealthError = 'SQL-функция get_storage_health ещё не установлена в Supabase';
+          } else if (sRes) {
+            const txt = await sRes.text().catch(() => '');
+            adminStorageHealth = null;
+            adminStorageHealthError = `${sRes.status}: ${txt.slice(0, 90)}`;
+          } else {
+            adminStorageHealth = null;
+            adminStorageHealthError = 'Ошибка сети при загрузке памяти';
+          }
+
+          if (fRes && fRes.ok) {
+            const rows = await fRes.json();
+            adminFreeAccessCache = Array.isArray(rows) ? rows : [];
+          }
+        } finally {
+          adminLoading = false;
+          if (state.activeTab === 'admin') render();
+        }
+      }
+
+      async function adminGrantFreeAccess(email, note) {
+        const cleanEmail = String(email || '').trim().toLowerCase();
+        if (!cleanEmail || !cleanEmail.includes('@')) {
+          showToast('Введите корректный email');
+          return false;
+        }
+        try {
+          const payload = JSON.stringify({
+            email: cleanEmail,
+            note: String(note || '').trim() || null,
+            granted_by: (authSession && authSession.user && authSession.user.email) || 'admin'
+          });
+          let res = await fetch(`${PUBLIC_SUPABASE_URL}/rest/v1/free_access_emails?on_conflict=email`, {
+            method: 'POST',
+            headers: getCloudAuthHeaders({
+              'Content-Type': 'application/json',
+              'Prefer': 'resolution=merge-duplicates,return=minimal'
+            }),
+            body: payload
+          });
+          if (res.status === 401 && await refreshCloudSession()) {
+            res = await fetch(`${PUBLIC_SUPABASE_URL}/rest/v1/free_access_emails?on_conflict=email`, {
+              method: 'POST',
+              headers: getCloudAuthHeaders({
+                'Content-Type': 'application/json',
+                'Prefer': 'resolution=merge-duplicates,return=minimal'
+              }),
+              body: payload
+            });
+          }
+          if (!res.ok) {
+            const errTxt = await res.text().catch(() => '');
+            showToast('Не удалось выдать доступ: ' + res.status + ' ' + errTxt.slice(0, 60));
+            return false;
+          }
+          showToast(`Бесплатный PRO выдан: ${cleanEmail} 🎁`);
+          await fetchAdminData(true);
+          return true;
+        } catch (_) {
+          showToast('Ошибка сети');
+          return false;
+        }
+      }
+
+      async function adminRevokeFreeAccess(email) {
+        const cleanEmail = String(email || '').trim().toLowerCase();
+        try {
+          const url = `${PUBLIC_SUPABASE_URL}/rest/v1/free_access_emails?email=eq.${encodeURIComponent(cleanEmail)}`;
+          let res = await fetch(url, { method: 'DELETE', headers: getCloudAuthHeaders() });
+          if (res.status === 401 && await refreshCloudSession()) {
+            res = await fetch(url, { method: 'DELETE', headers: getCloudAuthHeaders() });
+          }
+          if (!res.ok) {
+            showToast('Не удалось отозвать доступ: ' + res.status);
+            return;
+          }
+          showToast(`Доступ отозван: ${cleanEmail}`);
+          await fetchAdminData(true);
+        } catch (_) {
+          showToast('Ошибка сети');
+        }
+      }
+
+      function renderAdminView() {
+        const users = adminUsersCache || [];
+        const freeEmails = new Set((adminFreeAccessCache || []).map(f => String(f.email || '').toLowerCase()));
+        const enriched = users.map(u => {
+          const em = String(u.email || '').toLowerCase();
+          const isAdm = ADMIN_EMAILS.includes(em);
+          const isFree = Boolean(u.has_free_access || freeEmails.has(em));
+          return Object.assign({}, u, {
+            role: isAdm ? 'admin' : (isFree ? 'free_access' : 'basic')
+          });
+        });
+        const totalCnt = enriched.length;
+        const adminCnt = enriched.filter(u => u.role === 'admin').length;
+        const freeCnt = enriched.filter(u => u.role === 'free_access').length;
+        const basicCnt = enriched.filter(u => u.role === 'basic').length;
+        const filtered = enriched.filter(u => {
+          if (adminFilter === 'free_access') return u.role === 'free_access';
+          if (adminFilter === 'basic') return u.role === 'basic';
+          return true;
+        });
+        const fmtDt = (iso) => iso ? new Date(iso).toLocaleDateString('ru-RU') : '—';
+        const sh = adminStorageHealth;
+        const localMb = estimateLocalStorageMb();
+        const maxMb = sh ? Number(sh.max_size_mb || 0) : 0;
+        const warnCnt = sh ? Number(sh.count_warn_1mb || 0) : 0;
+        const critCnt = sh ? Number(sh.count_crit_2_5mb || 0) : 0;
+        const shStatus = !sh ? 'Не подключено' : (critCnt > 0 ? '🔴 Критично' : (warnCnt > 0 ? '🟡 Внимание' : '🟢 OK'));
+        const shStyle = !sh
+          ? 'background:var(--surface-soft);color:var(--text-muted);'
+          : (critCnt > 0
+              ? 'background:rgba(220,38,38,0.16);color:#B91C1C;border:1px solid rgba(220,38,38,0.35);'
+              : (warnCnt > 0
+                  ? 'background:rgba(245,158,11,0.18);color:#92400E;border:1px solid rgba(217,119,6,0.4);'
+                  : 'background:rgba(22,163,74,0.16);color:#15803D;border:1px solid rgba(22,163,74,0.35);'));
+
+        return `
+          <section class="section-hero">
+            <div>
+              <div class="hero-kicker">АДМИН-ПАНЕЛЬ · RU ПЛАННЕР</div>
+              <h1 class="hero-title">Подписки и пользователи</h1>
+              <p class="hero-sub">Регистрации, выдача бесплатного PRO-доступа и мониторинг памяти аккаунтов.</p>
+              <div class="row-gap" style="margin-top:10px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-soft btn-sm" id="btnAdminBack">← Назад в планнер</button>
+                <button type="button" class="btn btn-soft btn-sm" id="btnAdminRefresh">${adminLoading ? 'Обновляю...' : '↻ Обновить'}</button>
+              </div>
+            </div>
+            <div class="hero-stats">
+              <div class="stat-pill"><div class="stat-val">${totalCnt}</div><div class="stat-lbl">всего</div></div>
+              <div class="stat-pill"><div class="stat-val">${freeCnt}</div><div class="stat-lbl">free PRO</div></div>
+              <div class="stat-pill"><div class="stat-val">${basicCnt}</div><div class="stat-lbl">базовый</div></div>
+              <div class="stat-pill"><div class="stat-val">${adminCnt}</div><div class="stat-lbl">админ</div></div>
+            </div>
+          </section>
+
+          <div class="card">
+            <div class="card-head" style="flex-wrap:wrap;gap:8px;">
+              <div class="card-title">🛡 Пользователи</div>
+              <div class="row-gap" style="gap:6px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-sm ${adminFilter === 'all' ? '' : 'btn-soft'}" data-admin-filter="all">Все (${totalCnt})</button>
+                <button type="button" class="btn btn-sm ${adminFilter === 'free_access' ? '' : 'btn-soft'}" data-admin-filter="free_access">Free PRO (${freeCnt})</button>
+                <button type="button" class="btn btn-sm ${adminFilter === 'basic' ? '' : 'btn-soft'}" data-admin-filter="basic">Базовый (${basicCnt})</button>
+              </div>
+            </div>
+            ${adminUsersError ? `<div class="empty-note" style="font-size:12.5px;">${esc(adminUsersError)}</div>` : (
+              filtered.length ? `
+                <div style="overflow-x:auto;">
+                  <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
+                    <thead>
+                      <tr style="border-bottom:1px solid var(--border);text-align:left;color:var(--text-muted);">
+                        <th style="padding:7px 8px;">Email</th>
+                        <th style="padding:7px 8px;">Статус</th>
+                        <th style="padding:7px 8px;">Вес</th>
+                        <th style="padding:7px 8px;">Регистрация</th>
+                        <th style="padding:7px 8px;">Был(а)</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${filtered.map(u => {
+                        const badge = u.role === 'admin'
+                          ? '<span class="pill lime">Админ</span>'
+                          : (u.role === 'free_access'
+                              ? '<span class="pill lilac">Free PRO</span>'
+                              : '<span class="pill">Базовый</span>');
+                        const sz = Number(u.size_mb || 0);
+                        const szColor = sz >= 2.5 ? '#DC2626' : (sz >= 1.0 ? '#D97706' : 'inherit');
+                        return `<tr style="border-bottom:1px solid var(--border);">
+                          <td style="padding:7px 8px;font-weight:600;">${esc(u.email || '—')}</td>
+                          <td style="padding:7px 8px;">${badge}</td>
+                          <td style="padding:7px 8px;font-weight:700;color:${szColor};">${sz.toFixed(2)} MB</td>
+                          <td style="padding:7px 8px;color:var(--text-muted);">${fmtDt(u.created_at)}</td>
+                          <td style="padding:7px 8px;color:var(--text-muted);">${fmtDt(u.last_sign_in_at)}</td>
+                        </tr>`;
+                      }).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              ` : '<div class="empty-note">Пользователей пока нет.</div>'
+            )}
+          </div>
+
+          <div class="card" style="margin-top:16px;">
+            <div class="card-head" style="flex-wrap:wrap;gap:10px;">
+              <div>
+                <div class="card-title">💾 Состояние памяти (Storage Health)</div>
+                <div style="font-size:12px;color:var(--text-muted);">Раннее предупреждение до лимита браузера (~5 МБ)</div>
+              </div>
+              <span class="pill" style="${shStyle}font-weight:700;">${shStatus}</span>
+            </div>
+            ${!sh ? `
+              <div class="empty-note" style="font-size:12.5px;">
+                ${esc(adminStorageHealthError || 'Загрузка...')}
+                <br/>Этот браузер: <strong>${localMb} MB</strong>
+              </div>
+            ` : `
+              <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+                <span class="pill">Аккаунтов: <strong>${Number(sh.total_users || 0)}</strong></span>
+                <span class="pill">Максимум: <strong>${maxMb.toFixed(2)} MB</strong></span>
+                <span class="pill">≥ 1 MB: <strong>${warnCnt}</strong></span>
+                <span class="pill">≥ 2.5 MB: <strong>${critCnt}</strong></span>
+                <span class="pill">Этот браузер: <strong>${localMb} MB</strong></span>
+              </div>
+              ${Array.isArray(sh.top_users) && sh.top_users.length ? `
+                <div style="overflow-x:auto;">
+                  <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
+                    <thead>
+                      <tr style="border-bottom:1px solid var(--border);text-align:left;color:var(--text-muted);">
+                        <th style="padding:6px 8px;">Аккаунт</th>
+                        <th style="padding:6px 8px;">Размер</th>
+                        <th style="padding:6px 8px;">Обновлён</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${sh.top_users.map(r => {
+                        const sz = Number(r.size_mb || 0);
+                        const szColor = sz >= 2.5 ? '#DC2626' : (sz >= 1.0 ? '#D97706' : 'inherit');
+                        return `<tr style="border-bottom:1px solid var(--border);">
+                          <td style="padding:6px 8px;">${esc(r.email || String(r.user_id || '').slice(0, 8))}</td>
+                          <td style="padding:6px 8px;font-weight:700;color:${szColor};">${sz.toFixed(2)} MB</td>
+                          <td style="padding:6px 8px;color:var(--text-muted);">${fmtDt(r.updated_at)}</td>
+                        </tr>`;
+                      }).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              ` : ''}
+            `}
+          </div>
+
+          <div class="card" style="margin-top:16px;">
+            <div class="card-head">
+              <div>
+                <div class="card-title">🎁 Бесплатный PRO-доступ (${(adminFreeAccessCache || []).length})</div>
+                <div style="font-size:12px;color:var(--text-muted);">Работает даже если человек ещё не зарегистрировался</div>
+              </div>
+            </div>
+            <div class="row-gap" style="flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+              <input type="email" id="adminFreeEmailInput" placeholder="friend@email.com" style="flex:1;min-width:190px;" />
+              <input type="text" id="adminFreeNoteInput" placeholder="Заметка (Подарок, Тестер, VIP)" style="flex:1;min-width:170px;" />
+              <button type="button" class="btn btn-sm" id="btnAdminGrantFree">+ Выдать доступ</button>
+            </div>
+            ${(adminFreeAccessCache || []).length ? `
+              <div style="overflow-x:auto;">
+                <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
+                  <thead>
+                    <tr style="border-bottom:1px solid var(--border);text-align:left;color:var(--text-muted);">
+                      <th style="padding:6px 8px;">Email</th>
+                      <th style="padding:6px 8px;">Заметка</th>
+                      <th style="padding:6px 8px;">Регистрация</th>
+                      <th style="padding:6px 8px;">Добавлен</th>
+                      <th style="padding:6px 8px;"></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${adminFreeAccessCache.map(f => {
+                      const registered = users.some(u => String(u.email || '').toLowerCase() === String(f.email || '').toLowerCase());
+                      return `<tr style="border-bottom:1px solid var(--border);">
+                        <td style="padding:6px 8px;font-weight:600;">${esc(f.email)}</td>
+                        <td style="padding:6px 8px;color:var(--text-muted);">${esc(f.note || '—')}</td>
+                        <td style="padding:6px 8px;">${registered ? '<span class="pill lime">Да</span>' : '<span class="pill">Нет</span>'}</td>
+                        <td style="padding:6px 8px;color:var(--text-muted);">${fmtDt(f.created_at)}</td>
+                        <td style="padding:6px 8px;text-align:right;"><button type="button" class="mini-action del" data-revoke-free="${esc(f.email)}">✕</button></td>
+                      </tr>`;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            ` : '<div class="empty-note" style="font-size:12.5px;">Список пуст.</div>'}
+          </div>
+        `;
+      }
+
+      function bindAdminEvents() {
+        const backBtn = document.getElementById('btnAdminBack');
+        if (backBtn) backBtn.addEventListener('click', () => { state.activeTab = 'home'; render(); });
+        const refBtn = document.getElementById('btnAdminRefresh');
+        if (refBtn) refBtn.addEventListener('click', () => fetchAdminData(false));
+        document.querySelectorAll('[data-admin-filter]').forEach(btn => {
+          btn.addEventListener('click', () => { adminFilter = btn.dataset.adminFilter; render(); });
+        });
+        const grantBtn = document.getElementById('btnAdminGrantFree');
+        if (grantBtn) grantBtn.addEventListener('click', async () => {
+          const emEl = document.getElementById('adminFreeEmailInput');
+          const ntEl = document.getElementById('adminFreeNoteInput');
+          if (!emEl) return;
+          const ok = await adminGrantFreeAccess(emEl.value, ntEl ? ntEl.value : '');
+          if (ok) { emEl.value = ''; if (ntEl) ntEl.value = ''; }
+        });
+        document.querySelectorAll('[data-revoke-free]').forEach(btn => {
+          btn.addEventListener('click', () => adminRevokeFreeAccess(btn.dataset.revokeFree));
+        });
+      }
+
       function render() {
         renderNav();
         updateTopAuthButton();
+        updateUpdatesBadge();
         const app = document.getElementById('app');
         const prevTrackerScroll = app.querySelector('.tracker-scroll');
         if (prevTrackerScroll) lastHabitTrackerScrollLeft = prevTrackerScroll.scrollLeft;
@@ -10075,6 +10864,11 @@
         else if (t === 'health') app.innerHTML = renderHealth();
         else if (t === 'diary') app.innerHTML = renderDiary();
         else if (t === 'projects') app.innerHTML = renderProjects();
+        else if (t === 'admin' && isAdminUser()) {
+          app.innerHTML = renderAdminView();
+          bindAdminEvents();
+          return;
+        }
         else app.innerHTML = renderHome();
         bindAppEvents();
         const nextTrackerScroll = app.querySelector('.tracker-scroll');
