@@ -783,8 +783,8 @@
       opacity: 0.65;
     }
     .task-row.overdue {
-      background: #FDF3F3 !important;
-      border: 1px solid rgba(196, 61, 61, 0.28) !important;
+      background: var(--surface) !important;
+      border: 1px solid var(--border) !important;
     }
 
     .task-row.done .task-title {
@@ -4002,11 +4002,16 @@
 
     /* === Compact JSON Export Footer (matching Global EN) === */
     .bottom-backup-footer {
+      width: 100%;
       max-width: 1240px;
-      margin: 14px auto 10px auto;
+      margin: 14px auto 10px auto !important;
       padding: 0 14px;
+      box-sizing: border-box;
       display: flex;
-      justify-content: center;
+      justify-content: center !important;
+      align-items: center;
+      text-align: center;
+      align-self: center;
       gap: 6px;
       flex-wrap: wrap;
     }
@@ -4071,9 +4076,16 @@
       background: var(--lilac-soft, #EADBF0);
       color: var(--lilac-text, #5C2866);
     }
+    .pro-modal-desc {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text);
+    }
     .pro-modal-list {
       margin: 0;
-      padding-left: 18px;
+      padding-left: 30px;
+      list-style: disc outside;
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -4082,7 +4094,7 @@
       color: var(--text);
     }
     .pro-modal-note {
-      padding: 10px 12px;
+      padding: 10px 14px;
       border-radius: 14px;
       background: var(--surface-soft);
       border: 1px dashed var(--border);
@@ -4091,6 +4103,24 @@
       color: var(--primary);
     }
 
+
+    /* === Overdue tasks: highlight ONLY the date pill, no full-card red fill === */
+    .task-row.overdue,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .task-row.overdue,
+    :root[data-mode="dark"] .task-row.overdue {
+      background: var(--surface) !important;
+      border: 1px solid var(--border) !important;
+    }
+    .task-row.overdue .pill.danger {
+      background: rgba(196, 61, 61, 0.12) !important;
+      color: #B43232 !important;
+      border: 1px solid rgba(196, 61, 61, 0.35) !important;
+    }
+    :root[data-mode="dark"] .task-row.overdue .pill.danger {
+      background: rgba(232, 197, 123, 0.22) !important;
+      color: #F5DC9B !important;
+      border: 1px solid rgba(232, 197, 123, 0.48) !important;
+    }
 
     /* === 20-min time conflict highlight (border-only, all themes) === */
     .task-row.conflict,
@@ -7338,29 +7368,29 @@
         },
         share_task: {
           title: 'Расшаривание задач',
-          desc: 'Делитесь конкретной задачей с коллегами, подрядчиками или близкими по ссылке или отправляйте приглашение внутри планировщика.',
+          desc: 'Делитесь только этой задачей с коллегами, подрядчиками или близкими. Весь остальной планер и все остальные разделы надёжно защищены и недоступны для просмотра другим пользователям.',
           bullets: [
-            'Отдельная ссылка с безопасным просмотром только выбранной задачи',
-            'Удобно для делегирования без доступа ко всему кабинету',
+            'Два варианта доступа: только для просмотра или для редактирования',
+            'Другие пользователи видят исключительно выбранную задачу',
             'Отзыв доступа в любой момент'
           ]
         },
         share_project: {
           title: 'Расшаривание проектов',
-          desc: 'Открывайте доступ к выбранному проекту и его списку задач для команды, партнёров или клиентов.',
+          desc: 'Делитесь только выбранным проектом и его задачами с командой, партнёрами или клиентами. Весь остальной планер и все остальные разделы надёжно защищены и недоступны для просмотра другим пользователям.',
           bullets: [
-            'Совместный просмотр этапов и дедлайнов проекта',
-            'Защита личных заметок, привычек и дневника',
-            'Гибкое управление списком приглашённых'
+            'Два варианта доступа: только для просмотра или для редактирования',
+            'Личные заметки, привычки, дневник и другие проекты полностью скрыты',
+            'Отзыв доступа в любой момент'
           ]
         },
         share_blog: {
           title: 'Расшаривание раздела «Блог»',
-          desc: 'Делитесь контент-планом, банком идей и календарём публикаций со своим SMM-специалистом, монтажёром или командой.',
+          desc: 'Делитесь только разделом «Блог» (планом публикаций, банком идей и календарём) со своим SMM-специалистом, монтажёром или командой. Весь остальной планер и все остальные разделы надёжно защищены и недоступны для просмотра другим пользователям.',
           bullets: [
-            'Наглядный общий план публикаций по площадкам',
-            'Передача идей и дат выхода без переписок в чатах',
-            'Полный контроль над доступом'
+            'Два варианта доступа: только для просмотра или для редактирования',
+            'Привычки, дневник, здоровье и личные задачи полностью скрыты',
+            'Полный контроль над доступом и отзыв в любой момент'
           ]
         },
         calendar_sync: {
@@ -7374,7 +7404,57 @@
         }
       };
 
-      function showProFeatureModal(keyOrName) {
+      function showTaskCalendarChoiceModal(taskId) {
+        const isAdm = isAdminUser();
+        const task = taskId ? (state.tasks || []).find(t => t.id === taskId) : null;
+        openModal(`
+          <div class="pro-modal-box">
+            <span class="pro-modal-kicker">${isAdm ? '👑 Доступ администратора' : '✨ Pro-функция'}</span>
+            <h2 class="modal-title" style="margin:0;">Добавить задачу в календарь</h2>
+            <p style="margin:0;font-size:14px;line-height:1.5;color:var(--text);">${isAdm && task ? `«${esc(task.title)}» — выберите календарь:` : 'Выберите календарь, куда хотите отправить задачу с датой, временем и описанием:'}</p>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <button type="button" class="btn btn-soft" data-pick-pro-cal="task_gcal" style="justify-content:flex-start;gap:10px;">
+                <span>📅</span><span><strong>Google Календарь</strong> — открыть готовое событие в один клик</span>
+              </button>
+              <button type="button" class="btn btn-soft" data-pick-pro-cal="task_acal" style="justify-content:flex-start;gap:10px;">
+                <span></span><span><strong>Apple Календарь (.ics)</strong> — iPhone, iPad, Mac и Outlook</span>
+              </button>
+            </div>
+            ${isAdm ? '' : '<div class="pro-modal-note">Скоро будет доступно в расширенной Pro-версии ✨</div>'}
+            <div class="row-gap" style="justify-content:flex-end;margin-top:4px;">
+              <button type="button" class="btn" data-close-modal>${isAdm ? 'Закрыть' : 'Понятно'}</button>
+            </div>
+          </div>
+        `, (box) => {
+          box.querySelectorAll('[data-pick-pro-cal]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const kind = btn.dataset.pickProCal;
+              if (isAdm && task) {
+                if (kind === 'task_gcal') {
+                  const gUrl = buildGoogleCalendarUrlRU(task);
+                  window.open(gUrl, '_blank', 'noopener');
+                  closeModal();
+                } else if (kind === 'task_acal') {
+                  downloadAppleCalendarICSRU(task);
+                  closeModal();
+                }
+                return;
+              }
+              showProFeatureModal(kind);
+            });
+          });
+        });
+      }
+
+      function showProFeatureModal(keyOrName, taskId) {
+        if (keyOrName === 'task_cal_choice') {
+          showTaskCalendarChoiceModal(taskId);
+          return;
+        }
+        if (isAdminUser() && (keyOrName === 'share_task' || keyOrName === 'share_project' || keyOrName === 'share_blog')) {
+          openAdminQuickShareModal(keyOrName, taskId);
+          return;
+        }
         const info = PRO_FEATURES_INFO[keyOrName] || {
           title: String(keyOrName || 'Расширенная функция'),
           desc: 'Эта возможность готовится к запуску в расширенной Pro-версии Creators Game.',
@@ -7387,7 +7467,7 @@
           <div class="pro-modal-box">
             <span class="pro-modal-kicker">✨ Pro-функция</span>
             <h2 class="modal-title" style="margin:0;">${esc(info.title)}</h2>
-            <p style="margin:0;font-size:14px;line-height:1.5;color:var(--text);">${esc(info.desc)}</p>
+            <p class="pro-modal-desc">${esc(info.desc)}</p>
             <ul class="pro-modal-list">
               ${info.bullets.map(b => `<li>${esc(b)}</li>`).join('')}
             </ul>
@@ -8128,13 +8208,146 @@
         return null;
       }
 
+      function buildGoogleCalendarUrlRU(task) {
+        if (!task || !task.date) return '#';
+        const parts = String(task.date).split('-').map(Number);
+        if (parts.length !== 3 || parts.some(isNaN)) return '#';
+        const [y, m, d] = parts;
+        const pad2 = (n) => String(n).padStart(2, '0');
+        let datesParam = '';
+        if (task.time && /^\d{1,2}:\d{2}$/.test(String(task.time).trim())) {
+          const [hh, mm] = String(task.time).trim().split(':').map(Number);
+          const startDt = new Date(y, m - 1, d, hh, mm, 0);
+          const endDt = new Date(startDt.getTime() + 60 * 60 * 1000);
+          const fmtDT = (dt) => `${dt.getFullYear()}${pad2(dt.getMonth() + 1)}${pad2(dt.getDate())}T${pad2(dt.getHours())}${pad2(dt.getMinutes())}00`;
+          datesParam = `${fmtDT(startDt)}/${fmtDT(endDt)}`;
+        } else {
+          const startDt = new Date(y, m - 1, d);
+          const endDt = new Date(y, m - 1, d + 1);
+          const fmtD = (dt) => `${dt.getFullYear()}${pad2(dt.getMonth() + 1)}${pad2(dt.getDate())}`;
+          datesParam = `${fmtD(startDt)}/${fmtD(endDt)}`;
+        }
+        const proj = task.projectId ? (state.projects || []).find(pr => pr.id === task.projectId) : null;
+        const details = proj ? `Проект: ${proj.name}\nCreator Game` : 'Creator Game';
+        const url = new URL('https://calendar.google.com/calendar/render');
+        url.searchParams.set('action', 'TEMPLATE');
+        url.searchParams.set('text', task.title || '');
+        url.searchParams.set('dates', datesParam);
+        url.searchParams.set('details', details);
+        return url.toString();
+      }
+
+      function downloadAppleCalendarICSRU(task) {
+        if (!task || !task.date) return;
+        const pad2 = (n) => String(n).padStart(2, '0');
+        const dateParts = String(task.date).split('-').map(Number);
+        const dt = new Date(dateParts[0], (dateParts[1] || 1) - 1, dateParts[2] || 1);
+        let dtStart = '';
+        let dtEnd = '';
+        if (task.time && /^\d{1,2}:\d{2}$/.test(String(task.time).trim())) {
+          const [hh, mm] = String(task.time).trim().split(':').map(Number);
+          const s = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate(), hh, mm, 0);
+          const e = new Date(s.getTime() + 60 * 60 * 1000);
+          const fmt = (dd) => `${dd.getFullYear()}${pad2(dd.getMonth()+1)}${pad2(dd.getDate())}T${pad2(dd.getHours())}${pad2(dd.getMinutes())}00`;
+          dtStart = `DTSTART:${fmt(s)}`;
+          dtEnd = `DTEND:${fmt(e)}`;
+        } else {
+          const s = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());
+          const e = new Date(s.getTime() + 24 * 60 * 60 * 1000);
+          const fmtD = (dd) => `${dd.getFullYear()}${pad2(dd.getMonth()+1)}${pad2(dd.getDate())}`;
+          dtStart = `DTSTART;VALUE=DATE:${fmtD(s)}`;
+          dtEnd = `DTEND;VALUE=DATE:${fmtD(e)}`;
+        }
+        const proj = task.projectId ? (state.projects || []).find(pr => pr.id === task.projectId) : null;
+        const desc = (proj ? `Проект: ${proj.name} — ` : '') + 'Creator Game';
+        const escIcs = (s) => String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+        const ics = [
+          'BEGIN:VCALENDAR',
+          'VERSION:2.0',
+          'PRODID:-//Creator Game//Planner//RU',
+          'BEGIN:VEVENT',
+          `UID:${task.id || Date.now()}@creator-game`,
+          dtStart,
+          dtEnd,
+          `SUMMARY:${escIcs(task.title)}`,
+          `DESCRIPTION:${escIcs(desc)}`,
+          'END:VEVENT',
+          'END:VCALENDAR'
+        ].join('\r\n');
+        const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        const safeName = String(task.title || 'task').slice(0, 32).replace(/[^\p{L}\p{N}_-]+/gu, '_');
+        a.download = `${safeName || 'task'}.ics`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        showToast('Файл .ics для Apple Календаря скачан 📅');
+      }
+
+      function openAdminQuickShareModal(scope, taskId) {
+        let title = 'Поделиться';
+        let text = '';
+        if (scope === 'share_task' && taskId) {
+          const task = (state.tasks || []).find(t => t.id === taskId);
+          if (!task) return;
+          const proj = task.projectId ? (state.projects || []).find(pr => pr.id === task.projectId) : null;
+          title = 'Поделиться задачей';
+          text = `Задача: ${task.title}` +
+            (task.date ? `\nДата: ${task.date}${task.time ? ' ' + task.time : ''}` : '') +
+            (proj ? `\nПроект: ${proj.name}` : '') +
+            (task.notes ? `\nЗаметка: ${task.notes}` : '') +
+            `\n\nСоздано в Creator Game`;
+        } else if (scope === 'share_project') {
+          const cur = (state.projects || []).find(pr => pr.id === state.activeProjectId) || (state.projects || [])[0];
+          if (!cur) return;
+          const tasks = (state.tasks || []).filter(t => t.projectId === cur.id);
+          title = `Поделиться проектом: ${cur.name}`;
+          text = `Проект: ${cur.name}` + (cur.tagline ? `\n${cur.tagline}` : '') +
+            (tasks.length ? `\n\nЗадачи:\n` + tasks.map(t => `${t.done ? '✓' : '○'} ${t.title}${t.date ? ' (' + t.date + ')' : ''}`).join('\n') : '');
+        } else if (scope === 'share_blog') {
+          const posts = (state.blogPosts || []).filter(bp => !isBlogPostPublished(bp));
+          title = 'Поделиться планом блога';
+          text = `Контент-план блога (${posts.length}):\n` +
+            posts.map(bp => `• [${bp.platform}] ${bp.title}${bp.date ? ' — ' + bp.date : ''}`).join('\n');
+        }
+        openModal(`
+          <div class="pro-modal-box">
+            <span class="pro-modal-kicker">👑 Доступ администратора</span>
+            <h2 class="modal-title" style="margin:0;">${esc(title)}</h2>
+            <p class="pro-modal-desc" style="font-size:13px;color:var(--text-muted);">Вы делитесь <strong>только этим ${scope === 'share_task' ? 'элементом (задачей)' : (scope === 'share_project' ? 'проектом' : 'разделом «Блог»')}</strong> — весь остальной планер и все остальные разделы надёжно защищены и недоступны для просмотра другим пользователям.</p>
+            <ul class="pro-modal-list" style="font-size:12.5px;color:var(--text-muted);">
+              <li>В живом совместном доступе доступны два варианта: <strong>только для просмотра</strong> или <strong>для редактирования</strong></li>
+              <li>Сейчас можно скопировать готовую карточку для отправки в Telegram, WhatsApp или почту</li>
+            </ul>
+            <textarea id="adminShareText" rows="7" style="width:100%;font-size:13px;border-radius:12px;padding:10px;border:1px solid var(--border);background:var(--surface-soft);color:var(--text);">${esc(text)}</textarea>
+            <div class="row-gap" style="justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-soft" data-close-modal>Закрыть</button>
+              <button type="button" class="btn" id="btnCopyAdminShare">📋 Скопировать</button>
+            </div>
+          </div>
+        `, (box) => {
+          box.querySelector('#btnCopyAdminShare').addEventListener('click', async () => {
+            const ta = box.querySelector('#adminShareText');
+            try {
+              await navigator.clipboard.writeText(ta.value);
+              showToast('Скопировано в буфер обмена 📋');
+            } catch (_) {
+              ta.select();
+              document.execCommand('copy');
+              showToast('Скопировано в буфер обмена 📋');
+            }
+          });
+        });
+      }
+
       function renderGCalMiniBtn(task) {
         if (!task) return '';
         const calBtns = task.date ? `
-          <button type="button" class="mini-action" data-pro-feature="task_gcal" title="В Google Календарь" aria-label="В Google Календарь" style="display:inline-flex;align-items:center;justify-content:center;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></button>
-          <button type="button" class="mini-action" data-pro-feature="task_acal" title="В Apple Календарь (.ics)" aria-label="В Apple Календарь" style="font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;"></button>
+          <button type="button" class="mini-action" data-pro-feature="task_cal_choice" data-task-id="${esc(task.id)}" title="Добавить в календарь (Google / Apple)" aria-label="Добавить в календарь" style="display:inline-flex;align-items:center;justify-content:center;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></button>
         ` : '';
-        return `${calBtns}<button type="button" class="mini-action" data-pro-feature="share_task" title="Поделиться задачей" aria-label="Поделиться задачей" style="display:inline-flex;align-items:center;justify-content:center;">🔗</button>`;
+        return `${calBtns}<button type="button" class="mini-action" data-pro-feature="share_task" data-task-id="${esc(task.id)}" title="Поделиться задачей" aria-label="Поделиться задачей" style="display:inline-flex;align-items:center;justify-content:center;">🔗</button>`;
       }
 
       function renderTaskRow(task, showTomorrowBtn = false) {
@@ -8518,15 +8731,15 @@
 
           <div class="toggle-pill-bar" style="flex-wrap:wrap;margin-bottom:14px;">
             <button type="button" class="filter-toggle-btn ${showPlan ? 'active' : ''}" id="btnToggleBlogPlan">
-              ${showPlan ? '✓' : '+'} ${isEn ? 'Publication plan' : 'План публикаций'}
+              ${showPlan ? '✓' : '+'} ${isEn ? 'Plan' : 'План'}
             </button>
             <button type="button" class="filter-toggle-btn ${showIdeas ? 'active' : ''}" id="btnToggleBlogIdeas">
               ${showIdeas ? '✓' : '+'} ${isEn ? 'Ideas bank' : 'Банк идей'}
             </button>
             <button type="button" class="filter-toggle-btn ${showCalendar ? 'active' : ''}" id="btnToggleBlogCalendar">
-              ${showCalendar ? '✓' : '+'} ${isEn ? 'Weekly calendar' : 'Календарь публикаций'}
+              ${showCalendar ? '✓' : '+'} ${isEn ? 'Calendar' : 'Календарь'}
             </button>
-            <button type="button" class="filter-toggle-btn" data-pro-feature="share_blog">🔗 Поделиться блогом</button>
+            <button type="button" class="filter-toggle-btn" data-pro-feature="share_blog">🔗 ${isEn ? 'Share' : 'Поделиться'}</button>
             <button type="button" class="btn btn-soft btn-sm" id="btnShowPublishedPosts">
               📋 ${isEn ? 'Published' : 'Опубликованные'} (${published})
             </button>
@@ -8832,7 +9045,7 @@
 
       function renderDiary() {
         const isEn = getLang() === 'en';
-        const diaryMode = 'text';
+        const diaryMode = (isAdminUser() && state.ui && state.ui.diaryInputMode === 'pencil') ? 'pencil' : 'text';
         const isDark = document.documentElement.getAttribute('data-mode') === 'dark';
         const pencilColors = isDark
           ? ['#F4EFE6', '#E5B4BC', '#9AC46E', '#E8C57B', '#C3A8F0', '#8CD6B9', '#F0B397', '#8EC2F0']
@@ -9034,9 +9247,7 @@
             { id: 'learn_n1', title: 'Правило 20 минут между задачами', tag: 'Продуктивность', body: 'Оставляйте минимум 20 минут между слотами, чтобы не копить усталость и спокойно переключаться.' },
             { id: 'learn_n2', title: 'Формула сильного хука', tag: 'Блог', body: 'Первая фраза должна давать конкретный результат или разрушать привычный миф за 2 секунды.' }
           ],
-          links: [
-            { id: 'learn_k1', title: 'Гайд по анти-выгоранию Creators Game', url: 'https://creators-planner.pages.dev/', desc: 'Официальная страница и материалы планировщика.' }
-          ],
+          links: [],
           tags: ['Продуктивность', 'Блог'],
           activeTagFilter: 'all'
         };
@@ -9049,6 +9260,7 @@
         if (!Array.isArray(state.learning.lessons)) state.learning.lessons = [];
         if (!Array.isArray(state.learning.notes)) state.learning.notes = [];
         if (!Array.isArray(state.learning.links)) state.learning.links = [];
+        state.learning.links = state.learning.links.filter(k => k && k.id !== 'learn_k1' && !String(k.url || '').includes('creators-planner.pages.dev'));
         if (!Array.isArray(state.learning.tags)) state.learning.tags = ['Продуктивность', 'Блог'];
         if (!state.learning.activeTagFilter) state.learning.activeTagFilter = 'all';
         return state.learning;
@@ -12014,7 +12226,8 @@
                 p: Math.round((pt.p || 0.5) * 100) / 100
               })) : []
             })),
-            height: Math.max(200, Math.round(cropH / dpr))
+            height: Math.max(200, Math.round(cropH / dpr)),
+            width: Math.max(260, Math.round(w / dpr))
           };
         };
 
@@ -12178,7 +12391,7 @@
         // Diary
         bind('btnSaveDiaryThought', 'click', () => {
           const isEn = getLang() === 'en';
-          const diaryMode = 'text';
+          const diaryMode = (isAdminUser() && state.ui && state.ui.diaryInputMode === 'pencil') ? 'pencil' : 'text';
           if (diaryMode === 'pencil') {
             const canvas = document.getElementById('diaryPencilCanvas');
             const ps = window._diaryPencilState;
@@ -12192,16 +12405,33 @@
               return;
             }
             const isDark = document.documentElement.getAttribute('data-mode') === 'dark';
-            state.diary.unshift({
-              id: uid(),
+            const newId = uid();
+            const bgCol = isDark ? '#1B2133' : '#FCFBF8';
+            const newEntry = {
+              id: newId,
               type: 'Инсайт',
               date: todayISO(),
               text: '',
+              hasDrawing: true,
+              drawingHeight: exported.height,
+              drawingBg: bgCol
+            };
+            const drawingPayload = {
               drawing: exported.dataUrl,
               drawingStrokes: exported.strokes,
               drawingHeight: exported.height,
-              drawingBg: isDark ? '#1B2133' : '#FCFBF8'
-            });
+              drawingBg: bgCol
+            };
+            if (typeof setCachedDiaryDrawing === 'function') {
+              setCachedDiaryDrawing(newId, drawingPayload);
+            } else {
+              newEntry.drawing = exported.dataUrl;
+              newEntry.drawingStrokes = exported.strokes;
+            }
+            state.diary.unshift(newEntry);
+            if (typeof syncDiaryDrawingToCloud === 'function') {
+              syncDiaryDrawingToCloud(newId, drawingPayload).catch(() => {});
+            }
             ps.strokes = [];
             ps.hasDrawing = false;
             ps.undoStack = [];
@@ -12610,7 +12840,7 @@
         if (!pbtn) return;
         e.preventDefault();
         e.stopPropagation();
-        showProFeatureModal(pbtn.dataset.proFeature);
+        showProFeatureModal(pbtn.dataset.proFeature, pbtn.dataset.taskId || '');
       });
       document.getElementById('btnUpdates').addEventListener('click', openUpdatesModal);
       document.getElementById('btnSettings').addEventListener('click', openSettingsModal);
