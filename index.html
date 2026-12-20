@@ -2068,21 +2068,7 @@
       }
     }
 
-    .bottom-backup-footer {
-      max-width: 1240px;
-      margin: 24px auto 90px auto;
-      padding: 0 18px;
-      display: flex;
-      justify-content: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
 
-    @media (min-width: 768px) {
-      .bottom-backup-footer {
-        margin-bottom: 28px;
-      }
-    }
 
 
     .creator-right-panel {
@@ -2714,6 +2700,1417 @@
       font-size: 11.5px;
       font-weight: 800;
     }
+
+    /* === THEME & DARK MODE VARIABLES === */
+    :root {
+      --lilac-text: #5C2866;
+    }
+
+    /* 1. AQUA CALM EDITORIAL (Light Mode — Reference: Warm Cream + Aqua Splash + Sage + Lavender Mist) */
+    :root[data-theme="aqua"]:not([data-mode="dark"]) {
+      --bg: #F7F5F0;
+      --surface: #FAFAF9;
+      --surface-soft: #F3EFE6;
+      --primary: #162B3A;
+      --primary-hover: #2E8B99;
+      --accent: #2E8B99;
+      --aqua: #74C7D3;
+      --lilac: #8B7EC8;
+      --lilac-soft: #ECEBFA;
+      --lilac-text: #3E356B;
+      --lime: #6F9E7B;
+      --lime-soft: #EDF3EE;
+      --cream: #F5F1E8;
+      --cream-border: rgba(155, 138, 108, 0.24);
+      --text: #1A1A1A;
+      --text-muted: #5A6468;
+      --border: rgba(22, 43, 58, 0.10);
+      --shadow: 0 8px 26px rgba(22, 43, 58, 0.045);
+      --shadow-sm: 0 3px 12px rgba(22, 43, 58, 0.035);
+      --radius: 18px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .topbar,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .mobile-nav {
+      background: rgba(247, 245, 240, 0.94) !important;
+      border-color: rgba(22, 43, 58, 0.08) !important;
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .hero-title,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .card-title,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .section-title,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .day-title,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .creator-game-title,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .quote-text,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .prompt-question {
+      font-family: 'Newsreader', Georgia, serif !important;
+      letter-spacing: -0.015em;
+      color: #1A1A1A;
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .card,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .creator-game-card,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .day-card {
+      background: #FAFAF9 !important;
+      border-radius: 18px !important;
+      border: 1px solid rgba(22, 43, 58, 0.09) !important;
+      box-shadow: var(--shadow);
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .section-hero {
+      background: #F4F1EA !important;
+      border: 1px solid rgba(22, 43, 58, 0.08) !important;
+      border-radius: 18px !important;
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .creator-game-card {
+      background: #FAFAF9 !important;
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .creator-stage {
+      background: radial-gradient(circle at 50% 48%, rgba(116, 199, 211, 0.14) 0%, rgba(247, 245, 240, 0.45) 50%, rgba(255, 255, 255, 0) 76%) !important;
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .creator-sub-badge {
+      background: #F3EFE6 !important;
+      color: #162B3A !important;
+      border: 1px solid var(--cream-border) !important;
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .creator-right-panel {
+      background: #F7F5F0 !important;
+      border-color: var(--cream-border) !important;
+    }
+    /* Start of Day: Lavender Mist ruled reflection card + Warm Cream quote & main thing */
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .prompt-box {
+      background: #ECEBFA !important;
+      background-image: repeating-linear-gradient(to bottom, transparent 0px, transparent 31px, rgba(139, 126, 200, 0.13) 31px, rgba(139, 126, 200, 0.13) 32px) !important;
+      border: 1px solid rgba(139, 126, 200, 0.25) !important;
+      border-radius: 16px !important;
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .prompt-box textarea {
+      background: rgba(255, 255, 255, 0.78) !important;
+      border: 1px solid rgba(139, 126, 200, 0.22) !important;
+      color: #1A1A1A !important;
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .quote-box,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .quote-text {
+      background: #F7F5F0 !important;
+      border-color: var(--cream-border) !important;
+      color: #1A1A1A !important;
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .main-thing-box {
+      background: #F5F1E8 !important;
+      border: 1px solid var(--cream-border) !important;
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .main-thing-box textarea {
+      background: #FAFAF9 !important;
+      color: #1A1A1A !important;
+    }
+    /* Manifestation Board: Light Olive/Sage by default -> Lavender Mist when manifested */
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .manifest-card {
+      background: #EDF3EE !important;
+      border: 1px solid rgba(111, 158, 123, 0.28) !important;
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .manifest-card .progress-fill {
+      background: #6F9E7B !important;
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .manifest-grounding-note {
+      background: #DCE9DF !important;
+      color: #25442E !important;
+      border: 1px solid rgba(111, 158, 123, 0.28) !important;
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .manifest-card.manifested {
+      background: #ECEBFA !important;
+      border: 1px solid rgba(139, 126, 200, 0.30) !important;
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .manifest-card.manifested .manifest-state {
+      background: #DFDDF7 !important;
+      color: #3E356B !important;
+    }
+    /* Tasks: Active = Aqua Mist, Completed = Soft Sage/Olive */
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .task-row {
+      background: #E8F4F6 !important;
+      border: 1px solid rgba(46, 139, 153, 0.16) !important;
+      border-radius: 14px !important;
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .task-row.done {
+      background: #ECF3ED !important;
+      border: 1px solid rgba(111, 158, 123, 0.22) !important;
+    }
+    /* Project Notes, Project Focus, Diary Entries, Blog/Health Cream accents (NOT blue!) */
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .proj-card-notes .task-row,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .diary-entry-row,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .proj-link-item {
+      background: #F5F1E8 !important;
+      border: 1px solid var(--cream-border) !important;
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .proj-card-status {
+      background: #F5F1E8 !important;
+      border: 1px solid var(--cream-border) !important;
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .proj-card-status textarea {
+      background: #FAFAF9 !important;
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .diary-entry-row.diary-manifest {
+      background: #ECEBFA !important;
+      border: 1px solid rgba(139, 126, 200, 0.26) !important;
+    }
+    /* Project pills & warm cream tags to balance blue */
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .pill {
+      background: #F3EFE6 !important;
+      color: #3F3A32 !important;
+      border-color: var(--cream-border) !important;
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .pill.lilac {
+      background: #EFE9DA !important;
+      color: #4A3F2E !important;
+      border-color: rgba(155, 138, 108, 0.28) !important;
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .home-block-start .pill.lilac,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .home-block-dayend .pill,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .diary-tag-mini.lilac {
+      background: #E6E6FA !important;
+      color: #3E356B !important;
+      border-color: rgba(139, 126, 200, 0.26) !important;
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .pill.lime {
+      background: #E6F0E8 !important;
+      color: #274730 !important;
+      border-color: rgba(111, 158, 123, 0.26) !important;
+    }
+    /* End of Day: Lavender Mist Reflection card */
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .home-block-dayend {
+      background: #ECEBFA !important;
+      border: 1px solid rgba(139, 126, 200, 0.24) !important;
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .home-block-dayend textarea {
+      background: rgba(255, 255, 255, 0.80) !important;
+      border: 1px solid rgba(139, 126, 200, 0.22) !important;
+    }
+    /* Habits: Sage Green cells & rows (Reference: Habit Landscape) */
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .tracker-cell {
+      background: #EFECE6 !important;
+      border-color: rgba(22, 43, 58, 0.08) !important;
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .tracker-cell.on {
+      background: #6F9E7B !important;
+      border-color: #6F9E7B !important;
+      color: #FFFFFF !important;
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .tracker-cell.today-col:not(.on) {
+      border: 2px solid #2E8B99 !important;
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .habit-row {
+      background: #F5F1E8 !important;
+      border: 1px solid var(--cream-border) !important;
+    }
+    /* Health & Blog Cream/Olive balance */
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .phase-banner {
+      background: #F5F1E8 !important;
+      border: 1px solid var(--cream-border) !important;
+      color: var(--text) !important;
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .blog-platform-card {
+      background: #F7F5F0 !important;
+      border: 1px solid var(--cream-border) !important;
+    }
+    /* Buttons & Navigation */
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .btn:not(.btn-soft):not(.btn-ghost):not(.btn-danger):not(.btn-lime-lilac-grad):not(.btn-lilac):not(.btn-lime):not(.btn-soft-lime) {
+      background: #2E8B99;
+      color: #FFFFFF;
+      border-radius: 14px;
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .btn:not(.btn-soft):not(.btn-ghost):not(.btn-danger):not(.btn-lime-lilac-grad):not(.btn-lilac):not(.btn-lime):not(.btn-soft-lime):hover {
+      background: #247380;
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .btn-soft,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .btn-lilac,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .btn-lime,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .btn-soft-lime {
+      border-radius: 14px;
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .btn-soft-lime {
+      background: #EDF3EE !important;
+      color: #25442E !important;
+      border: 1px solid rgba(111, 158, 123, 0.25) !important;
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .btn-lilac {
+      background: #E8F4F6 !important;
+      color: #162B3A !important;
+      border: 1px solid rgba(46, 139, 153, 0.22) !important;
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .btn-lime-lilac-grad {
+      background: #2E8B99 !important;
+      color: #FFFFFF !important;
+      border: none !important;
+      border-radius: 14px !important;
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .nav-btn.active,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .mnav-btn.active,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .mobile-nav .active {
+      background: #162B3A !important;
+      color: #FFFFFF !important;
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .check-btn {
+      border-color: #2E8B99;
+      background: #FFFFFF;
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .check-btn.checked,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .switch.on {
+      background: #6F9E7B !important;
+      border-color: #6F9E7B !important;
+      color: #FFFFFF !important;
+    }
+
+    /* 2. UNIFIED DARK MODE — NIGHTFALL (Exact Reference Moodboard: #121622 / #1B2133 / #F2EFE9 / #648996 / #5E7360 / #8E6B72) */
+    :root[data-mode="dark"] {
+      --bg: #121622;
+      --surface: #1B2133;
+      --surface-soft: #232A3E;
+      --primary: #648996;
+      --primary-hover: #759AA7;
+      --lilac: #B58E95;
+      --lilac-soft: #6B4D54;
+      --lilac-text: #F2EFE9;
+      --lime: #7E9A82;
+      --lime-soft: #5E7360;
+      --text: #F2EFE9;
+      --text-muted: #A9B2C3;
+      --border: rgba(242, 239, 233, 0.14);
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.40);
+      --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.25);
+      --radius: 14px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    :root[data-mode="dark"] body {
+      background: #121622 !important;
+      color: #F2EFE9 !important;
+    }
+    /* Headings & Editorial Serif Typography */
+    :root[data-mode="dark"] .hero-title,
+    :root[data-mode="dark"] .card-title,
+    :root[data-mode="dark"] .section-title,
+    :root[data-mode="dark"] .day-title,
+    :root[data-mode="dark"] .creator-game-title,
+    :root[data-mode="dark"] .quote-text,
+    :root[data-mode="dark"] .prompt-question,
+    :root[data-mode="dark"] .blog-platform-card > div:first-child > span:first-child,
+    :root[data-mode="dark"] .blog-platform-title {
+      color: #EFE2CB !important;
+      font-family: 'Newsreader', Georgia, serif !important;
+      letter-spacing: -0.015em;
+    }
+    :root[data-mode="dark"] .blog-platform-card > div:first-child > span:first-child,
+    :root[data-mode="dark"] .blog-platform-title {
+      font-size: 17px !important;
+      font-weight: 600 !important;
+    }
+    :root[data-mode="dark"] .quote-meta {
+      font-family: 'Newsreader', Georgia, serif !important;
+      font-style: italic;
+      font-size: 12.5px;
+      color: #D6CCBC !important;
+      text-align: left !important;
+    }
+    :root[data-mode="dark"] .quote-text {
+      text-align: left !important;
+      font-style: normal !important;
+      font-size: 15px !important;
+      font-weight: 500 !important;
+      line-height: 1.5 !important;
+    }
+    :root[data-mode="dark"] .prompt-question {
+      text-align: center !important;
+    }
+    :root[data-mode="dark"] .main-thing-box textarea {
+      font-weight: 400 !important;
+      font-family: var(--font) !important;
+    }
+    :root[data-mode="dark"] .main-thing-box textarea::placeholder {
+      font-weight: 400 !important;
+      color: #A9B2C3 !important;
+    }
+    :root[data-mode="dark"] .stat-val,
+    :root[data-mode="dark"] .task-group-title,
+    :root[data-mode="dark"] .manifest-card > div:nth-child(2) {
+      color: #F2EFE9 !important;
+    }
+    :root[data-mode="dark"] .hero-kicker {
+      color: #A9B2C3 !important;
+    }
+    /* Reference Border Radii: 12-14px cards, 8-10px buttons & pills (NO 999px capsules) */
+    :root[data-mode="dark"] .section-hero,
+    :root[data-mode="dark"] .card,
+    :root[data-mode="dark"] .day-card,
+    :root[data-mode="dark"] .creator-game-card,
+    :root[data-mode="dark"] .blog-platform-card,
+    :root[data-mode="dark"] .modal {
+      background: #1B2133 !important;
+      color: #F2EFE9 !important;
+      border: 1px solid rgba(242, 239, 233, 0.14) !important;
+      border-radius: 14px !important;
+    }
+    :root[data-mode="dark"] .task-row,
+    :root[data-mode="dark"] .habit-row,
+    :root[data-mode="dark"] .prompt-box,
+    :root[data-mode="dark"] .quote-box,
+    :root[data-mode="dark"] .main-thing-box,
+    :root[data-mode="dark"] .proj-link-item,
+    :root[data-mode="dark"] .manifest-card,
+    :root[data-mode="dark"] .phase-banner,
+    :root[data-mode="dark"] .empty-note,
+    :root[data-mode="dark"] .stat-pill {
+      border-radius: 11px !important;
+    }
+    :root[data-mode="dark"] .btn,
+    :root[data-mode="dark"] .btn-soft,
+    :root[data-mode="dark"] .btn-ghost,
+    :root[data-mode="dark"] .btn-lilac,
+    :root[data-mode="dark"] .btn-lime,
+    :root[data-mode="dark"] .btn-soft-lime,
+    :root[data-mode="dark"] .btn-danger,
+    :root[data-mode="dark"] .btn-lime-lilac-grad,
+    :root[data-mode="dark"] .nav-btn,
+    :root[data-mode="dark"] .mobile-nav-btn,
+    :root[data-mode="dark"] .subtab,
+    :root[data-mode="dark"] .filter-toggle-btn,
+    :root[data-mode="dark"] .pill,
+    :root[data-mode="dark"] .creator-pill-link,
+    :root[data-mode="dark"] .creator-sub-badge,
+    :root[data-mode="dark"] .creator-stars-pill {
+      border-radius: 9px !important;
+    }
+    /* Topbar & Navigation */
+    :root[data-mode="dark"] .topbar,
+    :root[data-mode="dark"] .mobile-nav {
+      background: #1B2133 !important;
+      border-color: rgba(242, 239, 233, 0.12) !important;
+      color: #F2EFE9 !important;
+    }
+    :root[data-mode="dark"] .nav-btn,
+    :root[data-mode="dark"] .mobile-nav-btn {
+      color: #A9B2C3 !important;
+    }
+    :root[data-mode="dark"] .nav-btn.active,
+    :root[data-mode="dark"] .mobile-nav-btn.active {
+      background: #648996 !important;
+      color: #F2EFE9 !important;
+    }
+    :root[data-mode="dark"] .topbar .icon-btn svg {
+      color: #F2EFE9;
+    }
+    :root[data-mode="dark"] .nav-btn.active svg,
+    :root[data-mode="dark"] .mobile-nav-btn.active svg {
+      color: #F2EFE9 !important;
+    }
+    /* Creator Hero */
+    :root[data-mode="dark"] .creator-right-panel {
+      background: #1B2133 !important;
+      border-color: rgba(242, 239, 233, 0.14) !important;
+    }
+    :root[data-mode="dark"] .creator-stage {
+      background: radial-gradient(circle at 50% 48%, rgba(100, 137, 150, 0.10) 0%, rgba(27, 33, 51, 0) 70%) !important;
+    }
+    :root[data-mode="dark"] .mari-avatar-wrap {
+      border-color: rgba(242, 239, 233, 0.35) !important;
+      box-shadow: 0 0 0 5px rgba(242, 239, 233, 0.08) !important;
+    }
+    :root[data-mode="dark"] .creator-sub-badge,
+    :root[data-mode="dark"] .creator-stars-pill {
+      background: #232A3E !important;
+      color: #F2EFE9 !important;
+      border: 1px solid rgba(242, 239, 233, 0.18) !important;
+    }
+    /* Inputs, Quotes, Start of Day (SOLID colors, NO semi-transparent mud!) */
+    :root[data-mode="dark"] .stat-pill,
+    :root[data-mode="dark"] .icon-btn,
+    :root[data-mode="dark"] .search-wrap input,
+    :root[data-mode="dark"] input,
+    :root[data-mode="dark"] textarea,
+    :root[data-mode="dark"] select,
+    :root[data-mode="dark"] .creator-pill-link,
+    :root[data-mode="dark"] .social-icon-btn,
+    :root[data-mode="dark"] .empty-note,
+    :root[data-mode="dark"] .quote-box,
+    :root[data-mode="dark"] .quote-text,
+    :root[data-mode="dark"] .proj-link-item {
+      background: #232A3E !important;
+      color: #F2EFE9 !important;
+      border: 1px solid rgba(242, 239, 233, 0.16) !important;
+    }
+    :root[data-mode="dark"] .prompt-box {
+      background: #262E42 !important;
+      border: 1px solid rgba(242, 239, 233, 0.22) !important;
+    }
+    :root[data-mode="dark"] .prompt-box textarea,
+    :root[data-mode="dark"] .main-thing-box textarea {
+      background: #1B2133 !important;
+      color: #F2EFE9 !important;
+      border: 1px solid rgba(242, 239, 233, 0.18) !important;
+    }
+    :root[data-mode="dark"] .main-thing-box {
+      background: #232A3E !important;
+      border: 1px solid rgba(242, 239, 233, 0.24) !important;
+    }
+    /* Tasks: Active = Elevated Slate with Cream Border & Cream Text; Completed = Solid Muted Olive (#5E7360) */
+    :root[data-mode="dark"] .task-row {
+      background: #1B2133 !important;
+      color: #F2EFE9 !important;
+      border: 1px solid rgba(242, 239, 233, 0.34) !important;
+    }
+    :root[data-mode="dark"] .task-row .task-title {
+      color: #F2EFE9 !important;
+    }
+    :root[data-mode="dark"] .task-row.done {
+      background: #5E7360 !important;
+      color: #F2EFE9 !important;
+      border: 1px solid #7E9A82 !important;
+    }
+    :root[data-mode="dark"] .task-row.done .task-title {
+      color: #F2EFE9 !important;
+      opacity: 0.88;
+    }
+    /* Habits: Solid Muted Pastel Olive (#5E7360) with Cream (#F2EFE9) text & Solid Darker Olive (#4A5D4C / #344437) cells */
+    :root[data-mode="dark"] .home-block-habits,
+    :root[data-mode="dark"] .habits-tracker-card {
+      background: #5E7360 !important;
+      border: 1px solid #7E9A82 !important;
+      color: #F2EFE9 !important;
+    }
+    :root[data-mode="dark"] .home-block-habits .card-title,
+    :root[data-mode="dark"] .habits-tracker-card .card-title {
+      color: #EFE2CB !important;
+    }
+    :root[data-mode="dark"] .home-block-habits .habit-name,
+    :root[data-mode="dark"] .home-block-habits .habit-streak,
+    :root[data-mode="dark"] .habits-tracker-card .tracker-table th,
+    :root[data-mode="dark"] .habits-tracker-card .tracker-table td,
+    :root[data-mode="dark"] .habits-tracker-card .habit-streak-val {
+      color: #F2EFE9 !important;
+    }
+    :root[data-mode="dark"] .habits-tracker-card .tracker-table th.habit-col,
+    :root[data-mode="dark"] .habits-tracker-card .tracker-table td.habit-name-col {
+      background: #5E7360 !important;
+      color: #F2EFE9 !important;
+    }
+    :root[data-mode="dark"] .home-block-habits .habit-row {
+      background: #4A5D4C !important;
+      border: 1px solid rgba(242, 239, 233, 0.22) !important;
+    }
+    :root[data-mode="dark"] .home-block-habits .pill.lime {
+      background: #4A5D4C !important;
+      color: #F2EFE9 !important;
+      border: 1px solid rgba(242, 239, 233, 0.25) !important;
+    }
+    :root[data-mode="dark"] .home-block-habits .switch {
+      background: #364538 !important;
+    }
+    :root[data-mode="dark"] .home-block-habits .switch.on {
+      background: #7E9A82 !important;
+    }
+    :root[data-mode="dark"] .habits-tracker-card .tracker-cell {
+      background: #4A5D4C !important;
+      border: 1px solid rgba(242, 239, 233, 0.20) !important;
+    }
+    :root[data-mode="dark"] .habits-tracker-card .tracker-cell.on {
+      background: #344437 !important;
+      border: 1px solid #F2EFE9 !important;
+      color: #F2EFE9 !important;
+    }
+    :root[data-mode="dark"] .habits-tracker-card .tracker-cell.today-col:not(.on) {
+      border: 2px solid #F2EFE9 !important;
+    }
+    :root[data-mode="dark"] .habits-tracker-card .btn {
+      background: #1B2133 !important;
+      color: #F2EFE9 !important;
+      border: 1px solid rgba(242, 239, 233, 0.34) !important;
+    }
+    /* End of Day: Dark card (#1B2133) + Reference Dusty Rose ruled inner area (#B58E95) + Reference Action Button (#648996) */
+    :root[data-mode="dark"] .home-block-dayend {
+      background: #1B2133 !important;
+      border: 1px solid rgba(242, 239, 233, 0.20) !important;
+      color: #F2EFE9 !important;
+    }
+    :root[data-mode="dark"] .home-block-dayend .card-title {
+      color: #EFE2CB !important;
+    }
+    :root[data-mode="dark"] .home-block-dayend label {
+      color: #F2EFE9 !important;
+    }
+    :root[data-mode="dark"] .home-block-dayend .pill {
+      background: #232A3E !important;
+      color: #F2EFE9 !important;
+      border: 1px solid rgba(242, 239, 233, 0.25) !important;
+    }
+    :root[data-mode="dark"] .home-block-dayend textarea {
+      background: #B58E95 !important;
+      background-image: repeating-linear-gradient(to bottom, transparent 0px, transparent 27px, rgba(18, 22, 34, 0.14) 27px, rgba(18, 22, 34, 0.14) 28px) !important;
+      color: #181C28 !important;
+      border: 1px solid #C9A3AA !important;
+    }
+    :root[data-mode="dark"] .home-block-dayend textarea::placeholder {
+      color: #3D2B30 !important;
+    }
+    /* Diary: Thoughts & Insights dark card with cream border; Diary Feed entries in Reference Dusty Rose (#B58E95) */
+    :root[data-mode="dark"] .diary-thought-card {
+      background: #1B2133 !important;
+      border: 1px solid rgba(242, 239, 233, 0.42) !important;
+      color: #F2EFE9 !important;
+    }
+    :root[data-mode="dark"] .diary-thought-card .card-title {
+      color: #EFE2CB !important;
+    }
+    :root[data-mode="dark"] .diary-thought-card .pill {
+      background: #232A3E !important;
+      color: #F2EFE9 !important;
+      border: 1px solid rgba(242, 239, 233, 0.26) !important;
+    }
+    :root[data-mode="dark"] .diary-thought-card textarea {
+      background: #232A3E !important;
+      background-image: repeating-linear-gradient(to bottom, transparent 0px, transparent 27px, rgba(242, 239, 233, 0.10) 27px, rgba(242, 239, 233, 0.10) 28px) !important;
+      color: #F2EFE9 !important;
+      border: 1px solid rgba(242, 239, 233, 0.24) !important;
+    }
+    :root[data-mode="dark"] .diary-thought-card textarea::placeholder {
+      color: #A9B2C3 !important;
+    }
+    :root[data-mode="dark"] .task-row.diary-entry-row,
+        .sub-important-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .sub-important-box strong {
+      color: var(--text);
+    }
+    :root[data-mode="dark"] .sub-important-box {
+      background: #B58E95 !important;
+      border: 1px solid #C9A3AA !important;
+      color: #181C28 !important;
+      border-radius: 11px !important;
+    }
+    :root[data-mode="dark"] .sub-important-box strong {
+      color: #121622 !important;
+    }
+    :root[data-mode="dark"] .diary-entry-row {
+      background: #B58E95 !important;
+      border: 1px solid #C9A3AA !important;
+      color: #181C28 !important;
+    }
+    :root[data-mode="dark"] .task-row.diary-entry-row .task-title,
+    :root[data-mode="dark"] .diary-entry-row .task-title,
+    :root[data-mode="dark"] .diary-entry-row div {
+      color: #181C28 !important;
+    }
+    :root[data-mode="dark"] .task-row.diary-entry-row.diary-manifest,
+    :root[data-mode="dark"] .diary-entry-row.diary-manifest {
+      background: #5E7360 !important;
+      border: 1px solid #7E9A82 !important;
+      color: #F2EFE9 !important;
+    }
+    :root[data-mode="dark"] .task-row.diary-entry-row.diary-manifest div {
+      color: #F2EFE9 !important;
+    }
+    :root[data-mode="dark"] .diary-entry-row .diary-tag-mini.lime {
+      background: #5E7360 !important;
+      color: #F2EFE9 !important;
+      border: 1px solid #7E9A82 !important;
+    }
+    :root[data-mode="dark"] .diary-entry-row .diary-tag-mini.lilac {
+      background: #648996 !important;
+      color: #F2EFE9 !important;
+      border: 1px solid #7CA1AE !important;
+    }
+        :root[data-mode="dark"] .diary-entry-row span[style*="color:var(--text-muted)"] {
+      color: #2E2125 !important;
+    }
+    :root[data-mode="dark"] .diary-entry-row.diary-manifest span[style*="color:var(--text-muted)"] {
+      color: #DCE6DD !important;
+    }
+:root[data-mode="dark"] .diary-entry-row .pill:not(.diary-tag-mini) {
+      background: #232A3E !important;
+      color: #F2EFE9 !important;
+      border: 1px solid rgba(242, 239, 233, 0.24) !important;
+    }
+    /* Manifestation Board: Reference typography on IN FLOW & My Main Intention + Olive->Rose Flow bar */
+    :root[data-mode="dark"] .manifest-card {
+      background: #232A3E !important;
+      border: 1px solid rgba(242, 239, 233, 0.24) !important;
+      color: #F2EFE9 !important;
+    }
+    :root[data-mode="dark"] .manifest-state {
+      font-family: var(--font) !important;
+      font-size: 11px !important;
+      font-weight: 600 !important;
+      letter-spacing: 0.06em !important;
+      color: #D6CCBC !important;
+    }
+    :root[data-mode="dark"] .home-block-manifest .manifest-card > div:nth-child(2) {
+      font-family: var(--font) !important;
+      font-size: 14px !important;
+      font-weight: 700 !important;
+      line-height: 1.35 !important;
+      color: #EFE2CB !important;
+    }
+    :root[data-mode="dark"] .manifest-card .progress-track {
+      background: #1B2133 !important;
+    }
+    :root[data-mode="dark"] .manifest-card .progress-fill {
+      background: linear-gradient(90deg, #7E9A82 0%, #B58E95 100%) !important;
+    }
+    :root[data-mode="dark"] .manifest-grounding-note {
+      background: #5E7360 !important;
+      color: #F2EFE9 !important;
+      border: 1px solid #7E9A82 !important;
+      font-weight: 600 !important;
+    }
+    :root[data-mode="dark"] .manifest-card.manifested {
+      background: #6B4D54 !important;
+      border: 1px solid #9D767F !important;
+    }
+    :root[data-mode="dark"] .manifest-card.manifested .manifest-state {
+      background: #B58E95 !important;
+      color: #121622 !important;
+      padding: 3px 8px;
+      border-radius: 7px;
+    }
+    /* Blog, Health & Projects solid cards */
+    :root[data-mode="dark"] .blog-platform-card {
+      background: #232A3E !important;
+      border: 1px solid rgba(242, 239, 233, 0.16) !important;
+      color: #F2EFE9 !important;
+    }
+    :root[data-mode="dark"] .phase-banner {
+      background: #485F69 !important;
+      border: 1px solid #648996 !important;
+      color: #F2EFE9 !important;
+    }
+    :root[data-mode="dark"] .proj-card-status {
+      background: #232A3E !important;
+      border: 1px solid rgba(242, 239, 233, 0.20) !important;
+    }
+    :root[data-mode="dark"] .proj-card-notes .task-row {
+      background: #5E7360 !important;
+      border: 1px solid #7E9A82 !important;
+    }
+    /* ALL Action Buttons in Nightfall: Unified Reference Button (#648996, #F2EFE9 cream text, 9px radius, Inter 600) */
+    :root[data-mode="dark"] .btn:not(.btn-soft):not(.btn-ghost):not(.btn-danger),
+    :root[data-mode="dark"] .btn-lime-lilac-grad,
+    :root[data-mode="dark"] .btn-soft-lime,
+    :root[data-mode="dark"] .btn-lilac,
+    :root[data-mode="dark"] .btn-lime,
+    :root[data-mode="dark"] #btnAddManifest {
+      background: #648996 !important;
+      color: #F2EFE9 !important;
+      border: 1px solid #7CA1AE !important;
+      border-radius: 9px !important;
+      font-family: var(--font) !important;
+      font-weight: 600 !important;
+    }
+    :root[data-mode="dark"] .btn:not(.btn-soft):not(.btn-ghost):not(.btn-danger):hover,
+    :root[data-mode="dark"] .btn-lime-lilac-grad:hover,
+    :root[data-mode="dark"] .btn-soft-lime:hover,
+    :root[data-mode="dark"] .btn-lilac:hover,
+    :root[data-mode="dark"] #btnAddManifest:hover {
+      background: #7398A5 !important;
+    }
+    :root[data-mode="dark"] .btn-soft,
+    :root[data-mode="dark"] .btn-ghost {
+      background: #1B2133 !important;
+      color: #F2EFE9 !important;
+      border: 1px solid rgba(242, 239, 233, 0.34) !important;
+      border-radius: 9px !important;
+      font-family: var(--font) !important;
+    }
+    :root[data-mode="dark"] .btn-soft:hover {
+      background: #252E44 !important;
+    }
+    :root[data-mode="dark"] .btn-danger {
+      background: #6E464D !important;
+      color: #F2EFE9 !important;
+      border: 1px solid #9D767F !important;
+      border-radius: 9px !important;
+    }
+    :root[data-mode="dark"] .check-btn {
+      background: #1B2133 !important;
+      border: 1.5px solid #F2EFE9 !important;
+      color: #F2EFE9 !important;
+      border-radius: 7px !important;
+    }
+    :root[data-mode="dark"] .check-btn.checked {
+      background: #F2EFE9 !important;
+      border-color: #F2EFE9 !important;
+      color: #121622 !important;
+    }
+    /* Solid Pills & Tags (NO semi-transparent pills!) */
+    :root[data-mode="dark"] .pill {
+      background: #3A4D59 !important;
+      color: #F2EFE9 !important;
+      border: 1px solid #536B7A !important;
+    }
+    :root[data-mode="dark"] .pill.lilac {
+      background: #7C5A62 !important;
+      color: #F2EFE9 !important;
+      border: 1px solid #9D767F !important;
+    }
+    :root[data-mode="dark"] .pill.lime {
+      background: #5E7360 !important;
+      color: #F2EFE9 !important;
+      border: 1px solid #7E9A82 !important;
+    }
+    :root[data-mode="dark"] .mini-action,
+    :root[data-mode="dark"] .filter-toggle-btn {
+      background: #1B2133 !important;
+      color: #F2EFE9 !important;
+      border: 1px solid rgba(242, 239, 233, 0.34) !important;
+    }
+    :root[data-mode="dark"] .filter-toggle-btn.active {
+      background: #648996 !important;
+      color: #F2EFE9 !important;
+      border: 1px solid #7CA1AE !important;
+    }
+    :root[data-mode="dark"] #btnToggleBlogPlan.active,
+    :root[data-mode="dark"] #btnToggleBlogIdeas.active,
+    :root[data-mode="dark"] #btnToggleBlogCalendar.active {
+      background: #B58E95 !important;
+      color: #181C28 !important;
+      border: 1px solid #C9A3AA !important;
+      font-weight: 600 !important;
+    }
+    :root[data-mode="dark"] .filter-toggle-btn.del {
+      background: #6E464D !important;
+      color: #F2EFE9 !important;
+      border: 1px solid #9D767F !important;
+    }
+    :root[data-mode="dark"] .switch {
+      background: #2C354D !important;
+    }
+    :root[data-mode="dark"] .switch.on {
+      background: #7E9A82 !important;
+    }
+    :root[data-mode="dark"] a {
+      color: #9BB6C0;
+    }
+    :root[data-mode="dark"] .blog-platform-card div[style*="color:var(--primary)"],
+    :root[data-mode="dark"] .phase-banner div[style*="color:var(--primary)"],
+    :root[data-mode="dark"] .phase-banner span[style*="color:var(--primary)"] {
+      color: #F2EFE9 !important;
+    }
+
+    /* Editorial Fonts & Navigation / Topbar Icons for Aqua Calm & Nightfall */
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .brand,
+    :root[data-mode="dark"] .brand {
+      font-family: 'Newsreader', Georgia, serif !important;
+      font-size: 20px !important;
+      letter-spacing: -0.015em;
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .brand {
+      color: #162B3A !important;
+    }
+    :root[data-mode="dark"] .brand {
+      color: #F2EFE9 !important;
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .nav-btn,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .mobile-nav-btn {
+      color: #4A555B;
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .nav-btn.active,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .mobile-nav-btn.active,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .subtab.active {
+      background: #162B3A !important;
+      color: #FFFFFF !important;
+      border-color: #162B3A !important;
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .subtab {
+      background: #F3EFE6 !important;
+      color: #3F3A32 !important;
+      border-color: rgba(155, 138, 108, 0.24) !important;
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .filter-toggle-btn {
+      background: #F5F1E8 !important;
+      color: #3F3A32 !important;
+      border-color: rgba(155, 138, 108, 0.24) !important;
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .filter-toggle-btn.active {
+      background: #2E8B99 !important;
+      color: #FFFFFF !important;
+      border-color: #2E8B99 !important;
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .topbar .icon-btn,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) #btnCloudSync {
+      background: #F3EFE6 !important;
+      color: #162B3A !important;
+      border: 1px solid rgba(22, 43, 58, 0.10) !important;
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .topbar .icon-btn.primary {
+      background: #162B3A !important;
+      color: #FFFFFF !important;
+      border-color: #162B3A !important;
+    }
+    :root[data-mode="dark"] .mobile-nav-btn {
+      color: #A3ACBE !important;
+    }
+    :root[data-mode="dark"] .mobile-nav-btn.active,
+    :root[data-mode="dark"] .subtab.active {
+      background: #6C8C97 !important;
+      color: #F2E9E0 !important;
+      border-color: #6C8C97 !important;
+    }
+    :root[data-mode="dark"] .subtab {
+      background: #232A40 !important;
+      color: #F2EFE9 !important;
+      border-color: rgba(242, 239, 233, 0.14) !important;
+    }
+    :root[data-mode="dark"] .subtab[data-select-project].active {
+      background: #B58E95 !important;
+      color: #181C28 !important;
+      border-color: #C9A3AA !important;
+      font-weight: 600 !important;
+    }
+    :root[data-mode="dark"] .subtab[data-select-project]:hover:not(.active) {
+      border-color: #B58E95 !important;
+    }
+    :root[data-mode="dark"] #btnAddProject {
+      background: #5E7360 !important;
+      color: #F2EFE9 !important;
+      border: 1px solid #7E9A82 !important;
+    }
+    :root[data-mode="dark"] #btnAddProject:hover {
+      background: #6D846F !important;
+    }
+    :root[data-mode="dark"] #btnAddProjAnyTask,
+    :root[data-mode="dark"] #btnAddSharedProjTask {
+      background: #648996 !important;
+      color: #F2EFE9 !important;
+      border: 1px solid #7CA1AE !important;
+    }
+    :root[data-mode="dark"] #btnAddProjAnyTask:hover,
+    :root[data-mode="dark"] #btnAddSharedProjTask:hover {
+      background: #7398A5 !important;
+    }
+    :root[data-mode="dark"] .topbar .icon-btn,
+    :root[data-mode="dark"] #btnCloudSync {
+      background: #232A40 !important;
+      color: #F2EFE9 !important;
+      border: 1px solid rgba(242, 239, 233, 0.14) !important;
+    }
+    :root[data-mode="dark"] .topbar .icon-btn.primary {
+      background: #6C8C97 !important;
+      color: #F2E9E0 !important;
+      border-color: #6C8C97 !important;
+    }
+    .nav-btn span:first-child,
+    .mobile-nav-btn .ico {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .nav-ico-svg {
+      width: 15px;
+      height: 15px;
+      display: block;
+    }
+    .mobile-nav-btn .nav-ico-svg {
+      width: 17px;
+      height: 17px;
+    }
+
+
+    /* === AQUA CALM: Refined Pastel Task, Habit, Blog, Health, Project & Diary palette === */
+    /* Typography consistency: Book attribution & Blog platform headers use editorial serif; task meta uses clean sans */
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .quote-meta {
+      font-family: 'Newsreader', Georgia, serif !important;
+      font-style: italic;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .blog-platform-card > div:first-child > span:first-child,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .blog-platform-title {
+      font-family: 'Newsreader', Georgia, serif !important;
+      font-size: 17px !important;
+      font-weight: 600 !important;
+      letter-spacing: -0.015em;
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .task-meta,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .task-meta .pill {
+      font-family: var(--font) !important;
+    }
+    /* One main thing for today: soft hint weight, not bold */
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .main-thing-box textarea {
+      font-weight: 400 !important;
+      font-family: var(--font) !important;
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .main-thing-box textarea::placeholder {
+      font-weight: 400 !important;
+      color: var(--text-muted) !important;
+      opacity: 0.78;
+    }
+    /* Unchecked tasks: soft light-olive; Completed tasks: pastel translucent cream */
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .task-row {
+      background: #E8EFE6 !important;
+      border: 1px solid rgba(111, 158, 123, 0.24) !important;
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .task-row.done {
+      background: rgba(245, 241, 232, 0.72) !important;
+      border: 1px solid rgba(155, 138, 108, 0.22) !important;
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .task-row.done .check-btn.checked {
+      background: #A3B3A0 !important;
+      border-color: #A3B3A0 !important;
+      color: #FFFFFF !important;
+    }
+    /* Habits Today rows: very soft translucent light-blue */
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .home-block-habits .habit-row {
+      background: rgba(228, 242, 246, 0.78) !important;
+      border: 1px solid rgba(46, 139, 153, 0.16) !important;
+    }
+    /* Flow Energy: soft, calm green-to-lilac mini-gradient */
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .manifest-card .progress-fill {
+      background: linear-gradient(90deg, #9EC1A3 0%, #BEB3E4 100%) !important;
+    }
+    /* End of Day card & Close day button: calm pastel (NO bright/neon colors) */
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .home-block-dayend {
+      background: #F4F2FC !important;
+      border: 1px solid rgba(139, 126, 200, 0.20) !important;
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .btn-lime-lilac-grad {
+      background: linear-gradient(135deg, #E8F1E8 0%, #EFEAFB 100%) !important;
+      color: #2A3932 !important;
+      border: 1px solid rgba(139, 126, 200, 0.24) !important;
+    }
+    /* Non-add primary action buttons in Aqua Calm: soft pastel olive (NO bright/neon green) */
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .btn:not(.btn-soft):not(.btn-ghost):not(.btn-danger):not(.btn-lime-lilac-grad):not(.btn-lilac):not(.btn-lime):not(.btn-soft-lime) {
+      background: #E4EDE4 !important;
+      color: #26422C !important;
+      border: 1px solid rgba(111, 158, 123, 0.28) !important;
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .btn:not(.btn-soft):not(.btn-ghost):not(.btn-danger):not(.btn-lime-lilac-grad):not(.btn-lilac):not(.btn-lime):not(.btn-soft-lime):hover {
+      background: #D8E6D9 !important;
+    }
+    /* ALL + / Add buttons in Aqua Calm: very pastel translucent light-blue (matching Habits Today) */
+    :root[data-theme="aqua"]:not([data-mode="dark"]) #btnAddManifest,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) #btnAddTodayTask,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) #btnAddToCreate,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) #btnAddHabit,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) #btnAddBlogPost,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) #btnAddIdea,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) #btnAddWorkout,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) #btnAddProject,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) #btnAddProjAnyTask,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) #btnAddProjNote,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) #btnAddProjLink,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) #btnAddSharedProjTask,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) #btnAddSharedProjNote,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) #btnAddSharedProjLink,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) #btnSharedProjAddTask,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) #btnSharedBlogAddPost,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) #btnSharedBlogAddIdea,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) #btnAddWord,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .day-card .icon-btn {
+      background: rgba(228, 242, 246, 0.76) !important;
+      color: #1E3E4B !important;
+      border: 1px solid rgba(46, 139, 153, 0.20) !important;
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) #btnAddManifest:hover,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) #btnAddTodayTask:hover,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) #btnAddToCreate:hover,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) #btnAddHabit:hover,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) #btnAddBlogPost:hover,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) #btnAddIdea:hover,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) #btnAddWorkout:hover,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) #btnAddProject:hover,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) #btnAddProjAnyTask:hover,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) #btnAddProjNote:hover,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) #btnAddProjLink:hover,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) #btnAddSharedProjTask:hover,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) #btnAddSharedProjNote:hover,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) #btnAddSharedProjLink:hover,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) #btnSharedProjAddTask:hover,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) #btnSharedBlogAddPost:hover,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) #btnSharedBlogAddIdea:hover,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) #btnAddWord:hover,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .day-card .icon-btn:hover {
+      background: rgba(214, 236, 242, 0.92) !important;
+    }
+    /* Hide completed & general active filter toggles: muted light olive */
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .filter-toggle-btn.active {
+      background: #E4EDE4 !important;
+      color: #26422C !important;
+      border-color: rgba(111, 158, 123, 0.30) !important;
+    }
+    /* Blog: selected platforms -> very light pastel lavender; Plan/Ideas/Weekly -> soft green */
+    :root[data-theme="aqua"]:not([data-mode="dark"]) [data-toggle-blog-platform].active {
+      background: #EFEAFB !important;
+      color: #3E356B !important;
+      border-color: rgba(139, 126, 200, 0.26) !important;
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) #btnToggleBlogPlan.active,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) #btnToggleBlogIdeas.active,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) #btnToggleBlogCalendar.active {
+      background: #EBF4EA !important;
+      color: #26422C !important;
+      border: 1px solid rgba(111, 158, 123, 0.26) !important;
+    }
+    /* Health: Cycle/Workouts toggles -> light olive; Phase banner -> soft light blue */
+    :root[data-theme="aqua"]:not([data-mode="dark"]) #btnToggleCycleBlock.active,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) #btnToggleWorkoutsBlock.active {
+      background: #E4EDE4 !important;
+      color: #26422C !important;
+      border-color: rgba(111, 158, 123, 0.28) !important;
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .phase-banner {
+      background: #EAF4F7 !important;
+      border: 1px solid rgba(46, 139, 153, 0.18) !important;
+      color: #162B3A !important;
+    }
+    /* Projects: Key Notes outer card -> warm cream; inner notes -> soft green like Diary Feed; Focus -> pastel lavender; Links -> warm cream */
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .proj-card-notes {
+      background: #FAFAF9 !important;
+      border: 1px solid rgba(22, 43, 58, 0.09) !important;
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .proj-card-notes .task-row {
+      background: #EDF3EE !important;
+      border: 1px solid rgba(111, 158, 123, 0.24) !important;
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .proj-card-status {
+      background: #F1EFFB !important;
+      border: 1px solid rgba(139, 126, 200, 0.24) !important;
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .proj-card-links {
+      background: #FAFAF9 !important;
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .proj-link-item {
+      background: #F5F1E8 !important;
+      border: 1px solid rgba(155, 138, 108, 0.24) !important;
+    }
+    /* Diary: Thoughts & Insights -> soft lilac; Diary Feed entries -> warm cream / soft olive, NEVER blue */
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .diary-thought-card {
+      background: #F1EFFB !important;
+      border: 1px solid rgba(139, 126, 200, 0.24) !important;
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .diary-thought-card textarea {
+      background: rgba(255, 255, 255, 0.80) !important;
+      border: 1px solid rgba(139, 126, 200, 0.22) !important;
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .task-row.diary-entry-row {
+      background: #F5F1E8 !important;
+      border: 1px solid rgba(155, 138, 108, 0.24) !important;
+    }
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .task-row.diary-entry-row.diary-manifest {
+      background: #EDF3EE !important;
+      border: 1px solid rgba(111, 158, 123, 0.26) !important;
+    }
+
+    /* Compact Tomorrow button & single-line task actions */
+    .task-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .task-meta {
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    .task-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: nowrap;
+      flex-shrink: 0;
+      margin-left: auto;
+    }
+    .mini-tomorrow {
+      white-space: nowrap;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 999px;
+    }
+    @media (max-width: 420px) {
+      .task-actions { gap: 2px; }
+      .task-actions .mini-action { padding: 2px 5px; font-size: 10.5px; }
+      .mini-tomorrow { padding: 2px 6px; font-size: 9.5px; }
+    }
+
+
+    /* Diary Pencil / Handwriting Mode */
+    .diary-mode-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+    }
+    .diary-mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all .15s ease;
+    }
+    .diary-mode-btn.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(31, 58, 18, 0.16);
+    }
+    .diary-pencil-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .diary-pencil-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+    .diary-pencil-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .pencil-tool-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all .15s ease;
+    }
+    .pencil-tool-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .pencil-color-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform .15s ease, border-color .15s ease;
+      padding: 0;
+    }
+    .pencil-color-dot.active {
+      transform: scale(1.16);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--surface);
+    }
+    .diary-canvas-box {
+      position: relative;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      background-color: #FCFBF8;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 31px,
+        rgba(31, 58, 18, 0.07) 31px,
+        rgba(31, 58, 18, 0.07) 32px
+      );
+    }
+    .diary-canvas {
+      display: block;
+      width: 100%;
+      touch-action: none;
+      cursor: crosshair;
+    }
+    .diary-canvas-hint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .diary-handwriting-wrap {
+      margin-top: 6px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      padding: 6px;
+      overflow: hidden;
+    }
+    .diary-handwriting-img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+    }
+
+    :root[data-mode="dark"] .diary-mode-btn.active,
+    :root[data-mode="dark"] .pencil-tool-btn.active {
+      background: #648996;
+      color: #F4EFE6;
+      border-color: #7CA1AE;
+    }
+    :root[data-mode="dark"] .diary-canvas-box {
+      background-color: #1B2133;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 31px,
+        rgba(244, 239, 230, 0.07) 31px,
+        rgba(244, 239, 230, 0.07) 32px
+      );
+    }
+
+    /* Time conflict highlight — overrides all 3 themes */
+    :root .task-row.conflict,
+    :root[data-theme] .task-row.conflict,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .task-row.conflict,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .week-grid .task-row.conflict {
+      border: 1.5px solid rgba(217, 119, 6, 0.72) !important;
+      box-shadow: 0 0 0 1px rgba(217, 119, 6, 0.14) inset !important;
+    }
+    :root[data-mode="dark"] .task-row.conflict,
+    :root[data-theme][data-mode="dark"] .task-row.conflict {
+      border: 1.5px solid rgba(245, 158, 11, 0.78) !important;
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.18) inset !important;
+    }
+    :root .task-row.conflict .pill.conflict,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .task-row.conflict .pill.conflict {
+      background: rgba(245, 158, 11, 0.24) !important;
+      color: #92400E !important;
+      border: 1px solid rgba(217, 119, 6, 0.5) !important;
+      font-weight: 700 !important;
+    }
+    :root[data-mode="dark"] .task-row.conflict .pill.conflict {
+      background: rgba(245, 158, 11, 0.26) !important;
+      color: #FDE68A !important;
+      border: 1px solid rgba(245, 158, 11, 0.55) !important;
+      font-weight: 700 !important;
+
+    /* === Compact JSON Export Footer (matching Global EN) === */
+    .bottom-backup-footer {
+      max-width: 1240px;
+      margin: 14px auto 10px auto;
+      padding: 0 14px;
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .bottom-backup-footer .btn {
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 999px;
+      min-height: 0;
+      line-height: 1.25;
+      opacity: 0.85;
+    }
+    .bottom-backup-footer .btn:hover { opacity: 1; }
+    @media (min-width: 768px) {
+      .bottom-backup-footer { margin: 16px auto 8px auto; }
+    }
+
+    /* === Live Theme Preview Banner (non-saving preview for non-admins) === */
+    .theme-preview-banner {
+      position: fixed;
+      left: 50%;
+      bottom: 78px;
+      transform: translateX(-50%);
+      z-index: 950;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      max-width: calc(100vw - 24px);
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1.5px solid var(--primary);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.22);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    @media (min-width: 768px) {
+      .theme-preview-banner { bottom: 20px; }
+    }
+    .theme-preview-banner .tpb-actions {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .pro-modal-box {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .pro-modal-kicker {
+      display: inline-flex;
+      align-self: flex-start;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: var(--lilac-soft, #EADBF0);
+      color: var(--lilac-text, #5C2866);
+    }
+    .pro-modal-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: var(--text);
+    }
+    .pro-modal-note {
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      border: 1px dashed var(--border);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+
+    /* === 20-min time conflict highlight (border-only, all themes) === */
+    .task-row.conflict,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .task-row.conflict,
+    :root[data-mode="dark"] .task-row.conflict {
+      border: 1.5px solid #D97706 !important;
+      background: var(--surface) !important;
+    }
+    .pill.conflict,
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .pill.conflict,
+    :root[data-mode="dark"] .pill.conflict {
+      background: transparent !important;
+      border: 1px solid #D97706 !important;
+      color: #B45309 !important;
+    }
+    :root[data-mode="dark"] .pill.conflict {
+      color: #FBBF24 !important;
+      border-color: #F59E0B !important;
+    }
+
   </style>
 </head>
 <body>
@@ -2737,7 +4134,7 @@
         <div class="topbar-action-btns">
           <div class="lang-switch" role="group" aria-label="Language">
             <button class="lang-btn" id="btnLangRu" data-set-lang="ru">RU</button>
-            <button class="lang-btn" id="btnLangEn" data-set-lang="en">EN<span class="pro-badge" style="margin-left:4px;font-size:8.5px;padding:0 4px;">PRO</span></button>
+            <button class="lang-btn" id="btnLangEn" data-set-lang="en">EN</button>
           </div>
           <button class="btn btn-soft btn-sm" id="btnCloudSync" title="Облако" style="padding:7px 10px;font-size:12px;white-space:nowrap;">☁</button>
           <button class="btn btn-soft btn-sm" id="btnTopAuth" style="padding:7px 10px;font-size:12px;white-space:nowrap;">Войти</button>
@@ -4967,6 +6364,404 @@
         return hasTasks || hasDiary || hasBlog || hasIdeas || hasHabitLogs || hasMoreProjects || hasStars || hasName || hasDayText || hasManifest || hasCycleHist || hasWorkouts;
       }
 
+      // === Handwritten Diary Storage (IndexedDB + Supabase diary_drawings) ===
+      const DRAWINGS_IDB_NAME = 'creators_game_drawings_v1';
+      const DRAWINGS_IDB_STORE = 'drawings';
+      let _drawingsDbPromise = null;
+      let _drawingsIdbFailed = false;
+      const diaryDrawingsCache = new Map();
+      const diaryDrawingsCloudSynced = new Set();
+      const diaryDrawingsLoading = new Set();
+      let diaryDrawingsTableReady = null;
+      let diaryDrawingsLastError = '';
+      let _migratingDiaryDrawings = false;
+      let _fetchingDiaryDrawings = false;
+
+      function getDrawingsUserScope() {
+        return (authSession && authSession.user && authSession.user.id) ? authSession.user.id : 'local_guest';
+      }
+
+      function getDrawingIdbKey(entryId) {
+        return getDrawingsUserScope() + '::' + entryId;
+      }
+
+      function openDrawingsDB() {
+        if (_drawingsIdbFailed || typeof indexedDB === 'undefined') return Promise.resolve(null);
+        if (_drawingsDbPromise) return _drawingsDbPromise;
+        _drawingsDbPromise = new Promise((resolve) => {
+          try {
+            const req = indexedDB.open(DRAWINGS_IDB_NAME, 1);
+            req.onupgradeneeded = () => {
+              const db = req.result;
+              if (!db.objectStoreNames.contains(DRAWINGS_IDB_STORE)) {
+                db.createObjectStore(DRAWINGS_IDB_STORE, { keyPath: 'key' });
+              }
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => { _drawingsIdbFailed = true; resolve(null); };
+            req.onblocked = () => resolve(null);
+          } catch (_) {
+            _drawingsIdbFailed = true;
+            resolve(null);
+          }
+        });
+        return _drawingsDbPromise;
+      }
+
+      async function idbPutDrawing(entryId, payload) {
+        const db = await openDrawingsDB();
+        if (!db || !entryId || !payload) return false;
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(DRAWINGS_IDB_STORE, 'readwrite');
+            tx.objectStore(DRAWINGS_IDB_STORE).put({
+              key: getDrawingIdbKey(entryId),
+              userId: getDrawingsUserScope(),
+              entryId,
+              drawing: payload.drawing || '',
+              drawingStrokes: Array.isArray(payload.drawingStrokes) ? payload.drawingStrokes : null,
+              drawingWidth: Number(payload.drawingWidth || 0),
+              drawingHeight: Number(payload.drawingHeight || 0),
+              drawingBg: payload.drawingBg || '',
+              updatedAt: Number(payload.updatedAt || Date.now())
+            });
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+          } catch (_) { resolve(false); }
+        });
+      }
+
+      async function idbGetAllDrawingsForUser() {
+        const db = await openDrawingsDB();
+        if (!db) return [];
+        const scopePrefix = getDrawingsUserScope() + '::';
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(DRAWINGS_IDB_STORE, 'readonly');
+            const req = tx.objectStore(DRAWINGS_IDB_STORE).getAll();
+            req.onsuccess = () => {
+              const all = Array.isArray(req.result) ? req.result : [];
+              resolve(all.filter(r => r && typeof r.key === 'string' && r.key.startsWith(scopePrefix)));
+            };
+            req.onerror = () => resolve([]);
+          } catch (_) { resolve([]); }
+        });
+      }
+
+      async function idbDeleteDrawing(entryId) {
+        const db = await openDrawingsDB();
+        if (!db || !entryId) return false;
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(DRAWINGS_IDB_STORE, 'readwrite');
+            tx.objectStore(DRAWINGS_IDB_STORE).delete(getDrawingIdbKey(entryId));
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+          } catch (_) { resolve(false); }
+        });
+      }
+
+      function normalizeStrokePoints(strokes) {
+        if (!Array.isArray(strokes)) return null;
+        return strokes.map(st => {
+          if (!st) return null;
+          return {
+            tool: st.tool,
+            style: st.style,
+            color: st.color,
+            isGradient: Boolean(st.isGradient),
+            width: st.width,
+            smoothing: st.smoothing,
+            points: Array.isArray(st.points) ? st.points.map(pt => ({
+              x: Math.round(((pt && pt.x) || 0) * 10) / 10,
+              y: Math.round(((pt && pt.y) || 0) * 10) / 10,
+              p: Math.round(((pt && pt.p) || 0.5) * 100) / 100
+            })) : []
+          };
+        }).filter(Boolean);
+      }
+
+      function entryHasHandwritingMeta(entry) {
+        if (!entry) return false;
+        return Boolean(
+          entry.hasDrawing ||
+          entry.drawing ||
+          (Array.isArray(entry.drawingStrokes) && entry.drawingStrokes.length > 0) ||
+          diaryDrawingsCache.has(entry.id)
+        );
+      }
+
+      function getDiaryDrawingPayload(entry) {
+        if (!entry) return null;
+        const cached = diaryDrawingsCache.get(entry.id);
+        if (cached && (cached.drawing || (Array.isArray(cached.drawingStrokes) && cached.drawingStrokes.length))) {
+          return cached;
+        }
+        if (entry.drawing || (Array.isArray(entry.drawingStrokes) && entry.drawingStrokes.length)) {
+          return {
+            drawing: entry.drawing || '',
+            drawingStrokes: Array.isArray(entry.drawingStrokes) ? entry.drawingStrokes : [],
+            drawingWidth: Number(entry.drawingWidth || 0),
+            drawingHeight: Number(entry.drawingHeight || 0),
+            drawingBg: entry.drawingBg || ''
+          };
+        }
+        return null;
+      }
+
+      function setCachedDiaryDrawing(entryId, payload) {
+        if (!entryId || !payload) return;
+        const clean = {
+          drawing: payload.drawing || '',
+          drawingStrokes: normalizeStrokePoints(payload.drawingStrokes) || [],
+          drawingWidth: Number(payload.drawingWidth || 0),
+          drawingHeight: Number(payload.drawingHeight || 0),
+          drawingBg: payload.drawingBg || '',
+          updatedAt: Number(payload.updatedAt || Date.now())
+        };
+        diaryDrawingsCache.set(entryId, clean);
+        idbPutDrawing(entryId, clean).catch(() => {});
+        return clean;
+      }
+
+      async function syncDiaryDrawingToCloud(entryId, payload) {
+        if (!isCloudConfigured() || !authSession || !authSession.user || !entryId || !payload) return false;
+        if (diaryDrawingsTableReady === false) return false;
+        const userId = authSession.user.id;
+        const body = JSON.stringify({
+          user_id: userId,
+          entry_id: entryId,
+          drawing: payload.drawing || null,
+          drawing_strokes: normalizeStrokePoints(payload.drawingStrokes),
+          drawing_width: Number(payload.drawingWidth || 0) || null,
+          drawing_height: Number(payload.drawingHeight || 0) || null,
+          drawing_bg: payload.drawingBg || null,
+          updated_at: new Date(payload.updatedAt || Date.now()).toISOString()
+        });
+        try {
+          let res = await fetch(`${PUBLIC_SUPABASE_URL}/rest/v1/diary_drawings?on_conflict=user_id,entry_id`, {
+            method: 'POST',
+            headers: getCloudAuthHeaders({
+              'Content-Type': 'application/json',
+              'Prefer': 'resolution=merge-duplicates,return=minimal'
+            }),
+            body
+          });
+          if (res.status === 401 && await refreshCloudSession()) {
+            res = await fetch(`${PUBLIC_SUPABASE_URL}/rest/v1/diary_drawings?on_conflict=user_id,entry_id`, {
+              method: 'POST',
+              headers: getCloudAuthHeaders({
+                'Content-Type': 'application/json',
+                'Prefer': 'resolution=merge-duplicates,return=minimal'
+              }),
+              body
+            });
+          }
+          if (res.ok) {
+            diaryDrawingsTableReady = true;
+            diaryDrawingsLastError = '';
+            diaryDrawingsCloudSynced.add(entryId);
+            return true;
+          }
+          const errBody = await res.text().catch(() => '');
+          diaryDrawingsLastError = `${res.status}: ${errBody.slice(0, 120)}`;
+          if (res.status === 404) {
+            diaryDrawingsTableReady = false;
+            return false;
+          }
+        } catch (err) {
+          diaryDrawingsLastError = String((err && err.message) || err || 'Network error').slice(0, 120);
+        }
+        return false;
+      }
+
+      async function deleteDiaryDrawingFromCloud(entryId) {
+        if (!entryId) return;
+        diaryDrawingsCache.delete(entryId);
+        diaryDrawingsCloudSynced.delete(entryId);
+        idbDeleteDrawing(entryId).catch(() => {});
+        if (!isCloudConfigured() || !authSession || !authSession.user || diaryDrawingsTableReady === false) return;
+        const userId = authSession.user.id;
+        const url = `${PUBLIC_SUPABASE_URL}/rest/v1/diary_drawings?user_id=eq.${encodeURIComponent(userId)}&entry_id=eq.${encodeURIComponent(entryId)}`;
+        try {
+          let res = await fetch(url, { method: 'DELETE', headers: getCloudAuthHeaders() });
+          if (res.status === 401 && await refreshCloudSession()) {
+            res = await fetch(url, { method: 'DELETE', headers: getCloudAuthHeaders() });
+          }
+          if (res.status === 404) diaryDrawingsTableReady = false;
+        } catch (_) {}
+      }
+
+      async function hydrateLocalDiaryDrawingsCache() {
+        const rows = await idbGetAllDrawingsForUser();
+        let added = false;
+        for (const row of rows) {
+          if (row && row.entryId && !diaryDrawingsCache.has(row.entryId)) {
+            diaryDrawingsCache.set(row.entryId, {
+              drawing: row.drawing || '',
+              drawingStrokes: Array.isArray(row.drawingStrokes) ? row.drawingStrokes : [],
+              drawingWidth: Number(row.drawingWidth || 0),
+              drawingHeight: Number(row.drawingHeight || 0),
+              drawingBg: row.drawingBg || '',
+              updatedAt: Number(row.updatedAt || Date.now())
+            });
+            added = true;
+          }
+        }
+        if (added && state && state.activeTab === 'diary') render();
+      }
+
+      async function fetchDiaryDrawingsForMissingEntries() {
+        if (_fetchingDiaryDrawings || !state || !Array.isArray(state.diary)) return;
+        if (!isCloudConfigured() || !authSession || !authSession.user || diaryDrawingsTableReady === false) return;
+        const missingIds = state.diary
+          .filter(e => e && e.id && e.hasDrawing && !getDiaryDrawingPayload(e) && !diaryDrawingsLoading.has(e.id))
+          .map(e => e.id);
+        if (!missingIds.length) return;
+        _fetchingDiaryDrawings = true;
+        missingIds.forEach(id => diaryDrawingsLoading.add(id));
+        try {
+          const userId = authSession.user.id;
+          let updated = false;
+          for (let i = 0; i < missingIds.length; i += 20) {
+            const chunk = missingIds.slice(i, i + 20);
+            const inFilter = chunk.map(id => `"${String(id).replace(/"/g, '')}"`).join(',');
+            const url = `${PUBLIC_SUPABASE_URL}/rest/v1/diary_drawings?user_id=eq.${encodeURIComponent(userId)}&entry_id=in.(${encodeURIComponent(inFilter)})&select=entry_id,drawing,drawing_strokes,drawing_width,drawing_height,drawing_bg,updated_at`;
+            let res = await fetch(url, { headers: getCloudAuthHeaders() });
+            if (res.status === 401 && await refreshCloudSession()) {
+              res = await fetch(url, { headers: getCloudAuthHeaders() });
+            }
+            if (res.status === 404) {
+              diaryDrawingsTableReady = false;
+              break;
+            }
+            if (!res.ok) continue;
+            diaryDrawingsTableReady = true;
+            const rows = await res.json();
+            if (Array.isArray(rows)) {
+              for (const row of rows) {
+                if (!row || !row.entry_id) continue;
+                setCachedDiaryDrawing(row.entry_id, {
+                  drawing: row.drawing || '',
+                  drawingStrokes: Array.isArray(row.drawing_strokes) ? row.drawing_strokes : [],
+                  drawingWidth: Number(row.drawing_width || 0),
+                  drawingHeight: Number(row.drawing_height || 0),
+                  drawingBg: row.drawing_bg || '',
+                  updatedAt: row.updated_at ? Date.parse(row.updated_at) : Date.now()
+                });
+                diaryDrawingsCloudSynced.add(row.entry_id);
+                updated = true;
+              }
+            }
+          }
+          if (updated && state.activeTab === 'diary') render();
+        } catch (_) {} finally {
+          missingIds.forEach(id => diaryDrawingsLoading.delete(id));
+          _fetchingDiaryDrawings = false;
+        }
+      }
+
+      function buildSlimStateForStorage(s, forCloud = false) {
+        if (!s || !Array.isArray(s.diary)) return s;
+        const canStripLocal = !_drawingsIdbFailed && typeof indexedDB !== 'undefined';
+        let changed = false;
+        const nextDiary = s.diary.map(entry => {
+          if (!entry) return entry;
+          const hasInline = Boolean(entry.drawing || (Array.isArray(entry.drawingStrokes) && entry.drawingStrokes.length));
+          if (!hasInline) return entry;
+          const inCache = diaryDrawingsCache.has(entry.id);
+          const inCloud = diaryDrawingsCloudSynced.has(entry.id);
+          const safeToStrip = forCloud
+            ? (diaryDrawingsTableReady === true && inCloud)
+            : (canStripLocal && inCache);
+          if (!safeToStrip) return entry;
+          changed = true;
+          const slim = Object.assign({}, entry);
+          slim.hasDrawing = true;
+          delete slim.drawing;
+          delete slim.drawingStrokes;
+          return slim;
+        });
+        if (!changed) return s;
+        return Object.assign({}, s, { diary: nextDiary });
+      }
+
+      async function migrateInlineDiaryDrawings(forceNow = false) {
+        if (_migratingDiaryDrawings || !state || !Array.isArray(state.diary)) {
+          return { total: 0, uploaded: 0, skipped: true };
+        }
+        if (forceNow) {
+          diaryDrawingsTableReady = null;
+          diaryDrawingsLastError = '';
+          await hydrateLocalDiaryDrawingsCache();
+        }
+        const candidates = state.diary.filter(e => {
+          if (!e || !e.id) return false;
+          const hasInline = Boolean(e.drawing || (Array.isArray(e.drawingStrokes) && e.drawingStrokes.length));
+          const needsCloudUpload = Boolean(
+            isCloudConfigured() && authSession && authSession.user &&
+            diaryDrawingsTableReady !== false &&
+            (forceNow || !diaryDrawingsCloudSynced.has(e.id)) &&
+            (e.hasDrawing || hasInline || diaryDrawingsCache.has(e.id)) &&
+            (hasInline || diaryDrawingsCache.has(e.id))
+          );
+          return hasInline || needsCloudUpload;
+        });
+        let uploadedCount = 0;
+        let failedCount = 0;
+        let hasStillInline = false;
+        _migratingDiaryDrawings = true;
+        try {
+          for (const entry of candidates) {
+            const hasInline = Boolean(entry.drawing || (Array.isArray(entry.drawingStrokes) && entry.drawingStrokes.length));
+            const cached = hasInline
+              ? setCachedDiaryDrawing(entry.id, {
+                  drawing: entry.drawing || '',
+                  drawingStrokes: entry.drawingStrokes || [],
+                  drawingWidth: entry.drawingWidth || 0,
+                  drawingHeight: entry.drawingHeight || 0,
+                  drawingBg: entry.drawingBg || ''
+                })
+              : diaryDrawingsCache.get(entry.id);
+            if (!cached) continue;
+            entry.hasDrawing = true;
+            if (isCloudConfigured() && authSession && authSession.user && diaryDrawingsTableReady !== false && (forceNow || !diaryDrawingsCloudSynced.has(entry.id))) {
+              const ok = await syncDiaryDrawingToCloud(entry.id, cached);
+              if (ok) {
+                uploadedCount++;
+                delete entry.drawing;
+                delete entry.drawingStrokes;
+              } else {
+                failedCount++;
+                if (hasInline) hasStillInline = true;
+                if (diaryDrawingsTableReady === false) break;
+              }
+            }
+          }
+          // When forceNow is triggered and all drawings are confirmed synced, push slim state immediately
+          const allDiaryIds = (state.diary || []).filter(e => e && e.id && entryHasHandwritingMeta(e));
+          const allSynced = allDiaryIds.every(e => diaryDrawingsCloudSynced.has(e.id));
+          saveLocalOnly();
+          if (uploadedCount > 0 || (forceNow && failedCount === 0 && !hasStillInline && (allSynced || allDiaryIds.length === 0))) {
+            state._updatedAt = Math.max(Date.now(), Number(state._updatedAt || 0) + 1);
+            saveLocalOnly();
+            clearTimeout(syncTimer);
+            if (forceNow) {
+              syncTimer = null;
+              await pushToCloud();
+            } else {
+              syncTimer = setTimeout(() => { syncTimer = null; pushToCloud(); }, 400);
+            }
+          }
+          return { total: candidates.length, uploaded: uploadedCount, failed: failedCount, error: diaryDrawingsLastError };
+        } catch (err) {
+          diaryDrawingsLastError = String((err && err.message) || err || 'Migration error').slice(0, 120);
+          return { total: candidates.length, uploaded: uploadedCount, failed: failedCount, error: diaryDrawingsLastError };
+        } finally {
+          _migratingDiaryDrawings = false;
+        }
+      }
+
       function stripBloatFromState(s) {
         if (!s || !Array.isArray(s.diary)) return s;
         for (const entry of s.diary) {
@@ -5002,7 +6797,7 @@
           const userId = authSession.user.id;
           const payload = JSON.stringify({
             user_id: userId,
-            data: stripBloatFromState(state),
+            data: buildSlimStateForStorage(state, true),
             updated_at: new Date(state._updatedAt || Date.now()).toISOString()
           });
           const fetchOpts = {
@@ -5217,6 +7012,7 @@
             return true;
           }
           setSyncBadge('☁ Ок', 'Synced');
+          try { migrateInlineDiaryDrawings(); fetchDiaryDrawingsForMissingEntries(); } catch (_) {}
           return true;
         } catch (e) {
           setSyncBadge('☁ Офлайн', 'Offline');
@@ -5231,7 +7027,7 @@
         let serialized = '';
         try {
           stripBloatFromState(state);
-          serialized = JSON.stringify(state);
+          serialized = JSON.stringify(buildSlimStateForStorage(state, false));
           localStorage.setItem(getUserStorageKey(), serialized);
         } catch (e) {
           if (e && (e.name === 'QuotaExceededError' || e.code === 22)) {
@@ -5424,12 +7220,187 @@
       // ============================================================
       // NAVIGATION
       // ============================================================
+      // === Theme Preview State (non-persistent for regular users, persistent for Admin) ===
+      let tempPreviewTheme = null; // null | 'sage' | 'aqua' | 'dark'
+
+      function getSavedThemeChoice() {
+        try {
+          const dm = localStorage.getItem('creators_game_dark_v1') === '1';
+          if (dm) return 'dark';
+          const th = localStorage.getItem('creators_game_theme_v1');
+          return th === 'aqua' ? 'aqua' : 'sage';
+        } catch (_) {
+          return 'sage';
+        }
+      }
+
+      function applyThemeAndMode() {
+        const activeChoice = tempPreviewTheme || (isAdminUser() ? getSavedThemeChoice() : 'sage');
+        const th = activeChoice === 'aqua' ? 'aqua' : 'sage';
+        const dm = activeChoice === 'dark';
+        document.documentElement.setAttribute('data-theme', th);
+        document.documentElement.setAttribute('data-mode', dm ? 'dark' : 'light');
+        updateThemePreviewBanner();
+      }
+
+      function saveAdminThemeChoice(choice) {
+        if (!isAdminUser()) return;
+        const th = choice === 'aqua' ? 'aqua' : 'sage';
+        const dm = choice === 'dark';
+        try {
+          localStorage.setItem('creators_game_theme_v1', th);
+          localStorage.setItem('creators_game_dark_v1', dm ? '1' : '0');
+        } catch (_) {}
+        tempPreviewTheme = null;
+        applyThemeAndMode();
+      }
+
+      function updateThemePreviewBanner() {
+        const old = document.getElementById('themePreviewBanner');
+        if (old) old.remove();
+        if (!tempPreviewTheme || tempPreviewTheme === 'sage' || isAdminUser()) return;
+        const name = tempPreviewTheme === 'dark' ? 'Тёмная' : 'Aqua';
+        const div = document.createElement('div');
+        div.id = 'themePreviewBanner';
+        div.className = 'theme-preview-banner';
+        div.innerHTML = `
+          <span>👁 Предпросмотр темы «${name}» · Сохранение в Pro-версии</span>
+          <span class="tpb-actions">
+            <button type="button" class="btn btn-sm" id="btnBannerProInfo">Подробнее о Pro</button>
+            <button type="button" class="btn btn-soft btn-sm" id="btnBannerRevertTheme">Вернуться к Calm Sage</button>
+          </span>
+        `;
+        document.body.appendChild(div);
+        div.querySelector('#btnBannerRevertTheme').addEventListener('click', () => {
+          tempPreviewTheme = null;
+          applyThemeAndMode();
+          showToast('Возвращена основная тема Calm Sage 🌿');
+        });
+        div.querySelector('#btnBannerProInfo').addEventListener('click', () => {
+          showProFeatureModal('theme_save');
+        });
+      }
+
+      const PRO_FEATURES_INFO = {
+        lang_en: {
+          title: 'English интерфейс',
+          desc: 'Мгновенное переключение всего кабинета между русским и английским языками с сохранением всех ваших задач, заметок и проектов.',
+          bullets: [
+            'Полный перевод всех разделов, кнопок и статусов',
+            'Удобно для работы с зарубежными командами и клиентами',
+            'Отдельные настройки языка для каждого устройства'
+          ]
+        },
+        learning_edit: {
+          title: 'Редактирование раздела «Обучение»',
+          desc: 'Просмотр раздела «Обучение» доступен всем уже сейчас. В расширенной Pro-версии вы сможете создавать и вести собственную базу знаний.',
+          bullets: [
+            'Добавление и отметка еженедельных уроков и занятий',
+            'Конспекты с тегами, фильтрами и быстрым поиском',
+            'Сохранённая библиотека полезных ссылок и курсов'
+          ]
+        },
+        diary_handwriting: {
+          title: 'Рукописный ввод в Дневнике',
+          desc: 'Пишите мысли и зарисовки от руки стилусом или пальцем прямо внутри Дневника — как в бумажном блокноте.',
+          bullets: [
+            'Ручка, карандаш, маркер и ластик с плавным сглаживанием линий',
+            'Надёжное хранение страниц в IndexedDB и облаке без засорения памяти',
+            'Мгновенная синхронизация между телефоном, планшетом и ноутбуком'
+          ]
+        },
+        theme_save: {
+          title: 'Сохранение дополнительных тем оформления',
+          desc: 'Вы можете свободно просматривать темы «Aqua» и «Тёмная» прямо сейчас в режиме предпросмотра. Постоянное сохранение темы появится в Pro-версии.',
+          bullets: [
+            'Основная тема Calm Sage всегда бесплатна и активна по умолчанию',
+            'Aqua — светлая редакционная палитра с морским акцентом',
+            'Тёмная тема — мягкий контраст для комфортной работы вечером'
+          ]
+        },
+        task_gcal: {
+          title: 'Добавление задачи в Google Календарь',
+          desc: 'Отправляйте любую задачу со временем в Google Календарь одним кликом — с готовым названием, датой, длительностью и описанием.',
+          bullets: [
+            'Автоматическая подстановка даты, времени и проекта',
+            'Уведомления о задачах прямо на телефоне и компьютере',
+            'Быстрое планирование дня без ручного копирования'
+          ]
+        },
+        task_acal: {
+          title: 'Добавление задачи в Apple Календарь',
+          desc: 'Экспортируйте любую задачу в формате .ics, чтобы она моментально открылась и сохранилась в Apple Календаре (iPhone, iPad, Mac) или Outlook.',
+          bullets: [
+            'Совместимо с Apple Календарём и другими стандартными календарями',
+            'Перенос даты, времени и заметок задачи в одно нажатие',
+            'Работает даже без сторонних подключений'
+          ]
+        },
+        share_task: {
+          title: 'Расшаривание задач',
+          desc: 'Делитесь конкретной задачей с коллегами, подрядчиками или близкими по ссылке или отправляйте приглашение внутри планировщика.',
+          bullets: [
+            'Отдельная ссылка с безопасным просмотром только выбранной задачи',
+            'Удобно для делегирования без доступа ко всему кабинету',
+            'Отзыв доступа в любой момент'
+          ]
+        },
+        share_project: {
+          title: 'Расшаривание проектов',
+          desc: 'Открывайте доступ к выбранному проекту и его списку задач для команды, партнёров или клиентов.',
+          bullets: [
+            'Совместный просмотр этапов и дедлайнов проекта',
+            'Защита личных заметок, привычек и дневника',
+            'Гибкое управление списком приглашённых'
+          ]
+        },
+        share_blog: {
+          title: 'Расшаривание раздела «Блог»',
+          desc: 'Делитесь контент-планом, банком идей и календарём публикаций со своим SMM-специалистом, монтажёром или командой.',
+          bullets: [
+            'Наглядный общий план публикаций по площадкам',
+            'Передача идей и дат выхода без переписок в чатах',
+            'Полный контроль над доступом'
+          ]
+        },
+        calendar_sync: {
+          title: 'Синхронизация с Google и Apple Календарём',
+          desc: 'Двусторонняя и автоматическая синхронизация вашего расписания между Creators Game, Google Календарём и Apple Календарём.',
+          bullets: [
+            'Отправка задач и встреч в календарь в один клик',
+            'Учёт событий из календаря при проверке наложений времени (20 мин)',
+            'Актуальное расписание на всех устройствах'
+          ]
+        }
+      };
+
+      function showProFeatureModal(keyOrName) {
+        const info = PRO_FEATURES_INFO[keyOrName] || {
+          title: String(keyOrName || 'Расширенная функция'),
+          desc: 'Эта возможность готовится к запуску в расширенной Pro-версии Creators Game.',
+          bullets: [
+            'Полный доступ ко всем инструментам планирования',
+            'Удобная работа на телефоне, планшете и компьютере'
+          ]
+        };
+        openModal(`
+          <div class="pro-modal-box">
+            <span class="pro-modal-kicker">✨ Pro-функция</span>
+            <h2 class="modal-title" style="margin:0;">${esc(info.title)}</h2>
+            <p style="margin:0;font-size:14px;line-height:1.5;color:var(--text);">${esc(info.desc)}</p>
+            <ul class="pro-modal-list">
+              ${info.bullets.map(b => `<li>${esc(b)}</li>`).join('')}
+            </ul>
+            <div class="pro-modal-note">Скоро будет доступно в расширенной Pro-версии ✨</div>
+            <div class="row-gap" style="justify-content:flex-end;margin-top:4px;">
+              <button type="button" class="btn" data-close-modal>Понятно</button>
+            </div>
+          </div>
+        `);
+      }
+
       function showProComingSoon(featureName) {
-        const isEn = getLang() === 'en';
-        const msg = isEn
-          ? `${featureName} — coming soon in the Pro version ✨`
-          : `«${featureName}» скоро будет доступно в расширенной Pro-версии ✨`;
-        showToast(msg);
+        showProFeatureModal(featureName);
       }
 
       function getVisibleTabs() {
@@ -5441,7 +7412,7 @@
           { id: 'habits', label: tr('tabs.habits'), icon: '◉' },
           { id: 'blog', label: tr('tabs.blog'), icon: '◈' },
           { id: 'health', label: tr('tabs.health'), icon: '♡' },
-          { id: 'learning', label: isEn ? 'Learning' : 'Обучение', icon: '📖', proLocked: true, always: true },
+          { id: 'learning', label: isEn ? 'Learning' : 'Обучение', icon: '📖', always: true },
           { id: 'projects', label: tr('tabs.projects'), icon: '❖' },
           { id: 'diary', label: tr('tabs.diary'), icon: '❦' }
         ];
@@ -5479,15 +7450,15 @@
         if (!showNav) return;
 
         dNav.innerHTML = tabs.map(t => `
-          <button class="nav-btn ${state.activeTab === t.id ? 'active' : ''}" data-tab="${t.id}" ${t.proLocked ? 'data-pro-tab="1"' : ''}>
-            <span>${t.icon}</span><span>${esc(t.label)}${t.proLocked ? '<span class="pro-badge">PRO</span>' : ''}</span>
+          <button class="nav-btn ${state.activeTab === t.id ? 'active' : ''}" data-tab="${t.id}">
+            <span>${t.icon}</span><span>${esc(t.label)}</span>
           </button>
         `).join('');
 
         mNav.innerHTML = tabs.map(t => `
-          <button class="mobile-nav-btn ${state.activeTab === t.id ? 'active' : ''}" data-tab="${t.id}" ${t.proLocked ? 'data-pro-tab="1"' : ''}>
+          <button class="mobile-nav-btn ${state.activeTab === t.id ? 'active' : ''}" data-tab="${t.id}">
             <span class="ico">${t.icon}</span>
-            <span>${esc(t.label)}${t.proLocked ? ' · PRO' : ''}</span>
+            <span>${esc(t.label)}</span>
           </button>
         `).join('');
 
@@ -6158,9 +8129,12 @@
       }
 
       function renderGCalMiniBtn(task) {
-        if (!task || !task.date) return '';
-        const lbl = 'Добавить в Google Календарь (PRO)';
-        return `<button type="button" class="mini-action" data-pro-gcal="1" title="${lbl}" aria-label="${lbl}" style="display:inline-flex;align-items:center;justify-content:center;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></button>`;
+        if (!task) return '';
+        const calBtns = task.date ? `
+          <button type="button" class="mini-action" data-pro-feature="task_gcal" title="В Google Календарь" aria-label="В Google Календарь" style="display:inline-flex;align-items:center;justify-content:center;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></button>
+          <button type="button" class="mini-action" data-pro-feature="task_acal" title="В Apple Календарь (.ics)" aria-label="В Apple Календарь" style="font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;"></button>
+        ` : '';
+        return `${calBtns}<button type="button" class="mini-action" data-pro-feature="share_task" title="Поделиться задачей" aria-label="Поделиться задачей" style="display:inline-flex;align-items:center;justify-content:center;">🔗</button>`;
       }
 
       function renderTaskRow(task, showTomorrowBtn = false) {
@@ -6552,6 +8526,7 @@
             <button type="button" class="filter-toggle-btn ${showCalendar ? 'active' : ''}" id="btnToggleBlogCalendar">
               ${showCalendar ? '✓' : '+'} ${isEn ? 'Weekly calendar' : 'Календарь публикаций'}
             </button>
+            <button type="button" class="filter-toggle-btn" data-pro-feature="share_blog">🔗 Поделиться блогом</button>
             <button type="button" class="btn btn-soft btn-sm" id="btnShowPublishedPosts">
               📋 ${isEn ? 'Published' : 'Опубликованные'} (${published})
             </button>
@@ -6937,7 +8912,7 @@
               <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                 <div class="diary-mode-switch" role="tablist">
                   <button type="button" class="diary-mode-btn ${diaryMode === 'text' ? 'active' : ''}" data-diary-mode="text">⌨️ ${isEn ? 'Text' : 'Текст'}</button>
-                  <button type="button" class="diary-mode-btn" data-diary-mode="pencil">✏️ ${isEn ? 'Handwriting' : 'Рукописно'}<span class="pro-badge">PRO</span></button>
+                  <button type="button" class="diary-mode-btn ${diaryMode === 'pencil' ? 'active' : ''}" data-diary-mode="pencil">✏️ ${isEn ? 'Handwriting' : 'Рукописно'}</button>
                 </div>
                 <span class="pill lilac">${formatDisplayDate(todayISO())}</span>
               </div>
@@ -7022,11 +8997,20 @@
                          ${item.feeling ? `<div style="font-size:13px;color:var(--text-muted);">${esc(item.feeling)}</div>` : ''}`
                       : `
                         ${item.text ? `<div style="font-size:14px;line-height:1.45;color:var(--text);white-space:pre-wrap;">${esc((item.text || '').trim())}</div>` : ''}
-                        ${item.drawing ? `
-                          <div class="diary-handwriting-wrap" style="background:${esc(item.drawingBg || '#FCFBF8')};">
-                            <img class="diary-handwriting-img" src="${item.drawing}" alt="${isEn ? 'Handwritten diary note' : 'Рукописная запись'}" />
-                          </div>
-                        ` : ''}
+                        ${(() => {
+                          const dp = (typeof getDiaryDrawingPayload === 'function') ? getDiaryDrawingPayload(item) : null;
+                          const imgSrc = item.drawing || (dp && dp.drawing) || '';
+                          const imgBg = item.drawingBg || (dp && dp.drawingBg) || '#FCFBF8';
+                          if (imgSrc) {
+                            return `<div class="diary-handwriting-wrap" style="background:${esc(imgBg)};">
+                              <img class="diary-handwriting-img" src="${imgSrc}" alt="${isEn ? 'Handwritten diary note' : 'Рукописная запись'}" />
+                            </div>`;
+                          }
+                          if (item.hasDrawing) {
+                            return `<div class="empty-note" style="font-size:12px;padding:8px;">⏳ ${isEn ? 'Loading handwritten page…' : 'Загрузка рукописной страницы…'}</div>`;
+                          }
+                          return '';
+                        })()}
                       `
                     }
                   </div>
@@ -7035,6 +9019,266 @@
             ` : `<div class="empty-note">${tr('diaryEmpty')}</div>`}
           </div>
         `;
+      }
+
+      // ============================================================
+      // LEARNING SECTION (viewable for everyone, editable for Admin)
+      // ============================================================
+      function getDefaultLearningData() {
+        return {
+          lessons: [
+            { id: 'learn_l1', title: 'Урок 1: Система планирования без выгорания', schedule: 'Пн, Ср · 19:00', done: false, note: 'Фокус на 3 главных задачах дня и буферах отдыха.' },
+            { id: 'learn_l2', title: 'Урок 2: Контент-воронка и регулярный блог', schedule: 'Пт · 18:00', done: false, note: 'Как превращать одну идею в серию постов.' }
+          ],
+          notes: [
+            { id: 'learn_n1', title: 'Правило 20 минут между задачами', tag: 'Продуктивность', body: 'Оставляйте минимум 20 минут между слотами, чтобы не копить усталость и спокойно переключаться.' },
+            { id: 'learn_n2', title: 'Формула сильного хука', tag: 'Блог', body: 'Первая фраза должна давать конкретный результат или разрушать привычный миф за 2 секунды.' }
+          ],
+          links: [
+            { id: 'learn_k1', title: 'Гайд по анти-выгоранию Creators Game', url: 'https://creators-planner.pages.dev/', desc: 'Официальная страница и материалы планировщика.' }
+          ],
+          tags: ['Продуктивность', 'Блог'],
+          activeTagFilter: 'all'
+        };
+      }
+
+      function ensureLearningState() {
+        if (!state.learning || typeof state.learning !== 'object') {
+          state.learning = getDefaultLearningData();
+        }
+        if (!Array.isArray(state.learning.lessons)) state.learning.lessons = [];
+        if (!Array.isArray(state.learning.notes)) state.learning.notes = [];
+        if (!Array.isArray(state.learning.links)) state.learning.links = [];
+        if (!Array.isArray(state.learning.tags)) state.learning.tags = ['Продуктивность', 'Блог'];
+        if (!state.learning.activeTagFilter) state.learning.activeTagFilter = 'all';
+        return state.learning;
+      }
+
+      function renderLearning() {
+        const l = ensureLearningState();
+        const isAdm = isAdminUser();
+        const activeTag = l.activeTagFilter || 'all';
+        const filteredNotes = activeTag === 'all' ? l.notes : l.notes.filter(n => n.tag === activeTag);
+        const doneCount = l.lessons.filter(x => x.done).length;
+
+        return `
+          <section class="section-hero">
+            <div>
+              <div class="hero-kicker">ОБУЧЕНИЕ И НАВЫКИ</div>
+              <h1 class="hero-title">Обучение</h1>
+              <p class="hero-sub">${isAdm
+                ? 'Управляйте уроками, конспектами и полезными ссылками. У вас полный доступ администратора.'
+                : 'Просматривайте уроки, конспекты и полезные материалы. Редактирование и добавление своих заметок будет доступно в Pro-версии.'}</p>
+            </div>
+            <div class="hero-stats">
+              <div class="stat-pill">
+                <div class="stat-val">${doneCount}/${l.lessons.length}</div>
+                <div class="stat-lbl">уроков пройдено</div>
+              </div>
+              <div class="stat-pill">
+                <div class="stat-val">${l.notes.length}</div>
+                <div class="stat-lbl">конспектов</div>
+              </div>
+              <div class="stat-pill">
+                <div class="stat-val">${l.links.length}</div>
+                <div class="stat-lbl">ссылок</div>
+              </div>
+            </div>
+          </section>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">📅 Уроки и занятия</div>
+              <button type="button" class="btn btn-soft-lime btn-sm" id="btnLearnAddLesson">+ Добавить урок</button>
+            </div>
+            ${l.lessons.length ? `
+              <div class="list-stack">
+                ${l.lessons.map(les => `
+                  <div class="task-row ${les.done ? 'done' : ''}">
+                    <button type="button" class="check-btn ${les.done ? 'checked' : ''}" data-learn-toggle-lesson="${esc(les.id)}" aria-label="Отметить урок">${les.done ? '✓' : ''}</button>
+                    <div class="task-body">
+                      <div class="task-title">${esc(les.title)}</div>
+                      <div class="task-meta">
+                        ${les.schedule ? `<span class="pill">${esc(les.schedule)}</span>` : ''}
+                        ${les.note ? `<span style="font-size:12.5px;color:var(--text-muted);">${esc(les.note)}</span>` : ''}
+                      </div>
+                    </div>
+                    <div class="task-actions">
+                      <button type="button" class="mini-action del" data-learn-del-lesson="${esc(les.id)}" title="Удалить">✕</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            ` : '<div class="empty-note">Уроков пока нет.</div>'}
+          </div>
+
+          <div class="card" style="margin-top:16px;">
+            <div class="card-head" style="flex-wrap:wrap;gap:8px;">
+              <div class="card-title">📝 Конспекты</div>
+              <div class="row-gap" style="flex-wrap:wrap;gap:6px;">
+                <button type="button" class="filter-toggle-btn ${activeTag === 'all' ? 'active' : ''}" data-learn-tag="all">Все</button>
+                ${l.tags.map(tg => `<button type="button" class="filter-toggle-btn ${activeTag === tg ? 'active' : ''}" data-learn-tag="${esc(tg)}">${esc(tg)}</button>`).join('')}
+                <button type="button" class="btn btn-soft-lime btn-sm" id="btnLearnAddNote">+ Конспект</button>
+              </div>
+            </div>
+            ${filteredNotes.length ? `
+              <div class="list-stack">
+                ${filteredNotes.map(n => `
+                  <div class="card" style="padding:12px 14px;background:var(--surface-soft);box-shadow:none;border:1px solid var(--border);">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+                      <div style="font-weight:800;font-size:14px;color:var(--primary);">${esc(n.title)}</div>
+                      <div style="display:flex;align-items:center;gap:6px;">
+                        ${n.tag ? `<span class="pill lilac" style="font-size:10.5px;">${esc(n.tag)}</span>` : ''}
+                        <button type="button" class="mini-action del" data-learn-del-note="${esc(n.id)}" title="Удалить">✕</button>
+                      </div>
+                    </div>
+                    <div style="font-size:13.5px;line-height:1.45;margin-top:6px;white-space:pre-wrap;">${esc(n.body)}</div>
+                  </div>
+                `).join('')}
+              </div>
+            ` : '<div class="empty-note">По этому фильтру конспектов нет.</div>'}
+          </div>
+
+          <div class="card" style="margin-top:16px;">
+            <div class="card-head">
+              <div class="card-title">🔗 Полезные ссылки</div>
+              <button type="button" class="btn btn-soft-lime btn-sm" id="btnLearnAddLink">+ Ссылка</button>
+            </div>
+            ${l.links.length ? `
+              <div class="list-stack">
+                ${l.links.map(k => `
+                  <div class="task-row">
+                    <div class="task-body">
+                      <a href="${esc(k.url)}" target="_blank" rel="noopener" style="font-weight:800;color:var(--primary);text-decoration:none;">${esc(k.title)} ↗</a>
+                      ${k.desc ? `<div style="font-size:12.5px;color:var(--text-muted);margin-top:2px;">${esc(k.desc)}</div>` : ''}
+                    </div>
+                    <div class="task-actions">
+                      <button type="button" class="mini-action del" data-learn-del-link="${esc(k.id)}" title="Удалить">✕</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            ` : '<div class="empty-note">Ссылок пока нет.</div>'}
+          </div>
+        `;
+      }
+
+      function bindLearningEvents() {
+        const l = ensureLearningState();
+        const isAdm = isAdminUser();
+        const guard = () => {
+          if (!isAdm) { showProFeatureModal('learning_edit'); return false; }
+          return true;
+        };
+
+        document.querySelectorAll('[data-learn-tag]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            l.activeTagFilter = btn.dataset.learnTag;
+            saveLocalOnly();
+            render();
+          });
+        });
+
+        const addLesson = document.getElementById('btnLearnAddLesson');
+        if (addLesson) addLesson.addEventListener('click', () => {
+          if (!guard()) return;
+          openModal(`
+            <h2 class="modal-title">Новый урок</h2>
+            <div class="field"><label>Название</label><input id="mlTitle" type="text" placeholder="Например: Урок 3: Монтаж Reels" /></div>
+            <div class="field"><label>Расписание</label><input id="mlSched" type="text" placeholder="Например: Чт · 19:00" /></div>
+            <div class="field"><label>Краткая заметка</label><textarea id="mlNote" rows="2"></textarea></div>
+            <div class="row-gap" style="justify-content:flex-end;margin-top:12px;">
+              <button type="button" class="btn btn-soft" data-close-modal>Отмена</button>
+              <button type="button" class="btn" id="mlSave">Сохранить</button>
+            </div>
+          `, (box) => {
+            box.querySelector('#mlSave').addEventListener('click', () => {
+              const t = box.querySelector('#mlTitle').value.trim();
+              if (!t) return;
+              l.lessons.push({ id: uid('les'), title: t, schedule: box.querySelector('#mlSched').value.trim(), note: box.querySelector('#mlNote').value.trim(), done: false });
+              saveState(); closeModal(); render();
+            });
+          });
+        });
+
+        document.querySelectorAll('[data-learn-toggle-lesson]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (!guard()) return;
+            const item = l.lessons.find(x => x.id === btn.dataset.learnToggleLesson);
+            if (item) { item.done = !item.done; saveState(); render(); }
+          });
+        });
+
+        document.querySelectorAll('[data-learn-del-lesson]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (!guard()) return;
+            l.lessons = l.lessons.filter(x => x.id !== btn.dataset.learnDelLesson);
+            saveState(); render();
+          });
+        });
+
+        const addNote = document.getElementById('btnLearnAddNote');
+        if (addNote) addNote.addEventListener('click', () => {
+          if (!guard()) return;
+          openModal(`
+            <h2 class="modal-title">Новый конспект</h2>
+            <div class="field"><label>Заголовок</label><input id="mnTitle" type="text" placeholder="Заголовок конспекта" /></div>
+            <div class="field"><label>Тег</label><input id="mnTag" type="text" placeholder="Например: Продуктивность" /></div>
+            <div class="field"><label>Текст</label><textarea id="mnBody" rows="4"></textarea></div>
+            <div class="row-gap" style="justify-content:flex-end;margin-top:12px;">
+              <button type="button" class="btn btn-soft" data-close-modal>Отмена</button>
+              <button type="button" class="btn" id="mnSave">Сохранить</button>
+            </div>
+          `, (box) => {
+            box.querySelector('#mnSave').addEventListener('click', () => {
+              const t = box.querySelector('#mnTitle').value.trim();
+              if (!t) return;
+              const tg = box.querySelector('#mnTag').value.trim() || 'Общее';
+              if (!l.tags.includes(tg)) l.tags.push(tg);
+              l.notes.unshift({ id: uid('note'), title: t, tag: tg, body: box.querySelector('#mnBody').value.trim() });
+              saveState(); closeModal(); render();
+            });
+          });
+        });
+
+        document.querySelectorAll('[data-learn-del-note]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (!guard()) return;
+            l.notes = l.notes.filter(x => x.id !== btn.dataset.learnDelNote);
+            saveState(); render();
+          });
+        });
+
+        const addLink = document.getElementById('btnLearnAddLink');
+        if (addLink) addLink.addEventListener('click', () => {
+          if (!guard()) return;
+          openModal(`
+            <h2 class="modal-title">Новая ссылка</h2>
+            <div class="field"><label>Название</label><input id="mkTitle" type="text" /></div>
+            <div class="field"><label>URL</label><input id="mkUrl" type="url" placeholder="https://..." /></div>
+            <div class="field"><label>Описание</label><input id="mkDesc" type="text" /></div>
+            <div class="row-gap" style="justify-content:flex-end;margin-top:12px;">
+              <button type="button" class="btn btn-soft" data-close-modal>Отмена</button>
+              <button type="button" class="btn" id="mkSave">Сохранить</button>
+            </div>
+          `, (box) => {
+            box.querySelector('#mkSave').addEventListener('click', () => {
+              const t = box.querySelector('#mkTitle').value.trim();
+              const u = box.querySelector('#mkUrl').value.trim();
+              if (!t || !u) return;
+              l.links.unshift({ id: uid('lnk'), title: t, url: u, desc: box.querySelector('#mkDesc').value.trim() });
+              saveState(); closeModal(); render();
+            });
+          });
+        });
+
+        document.querySelectorAll('[data-learn-del-link]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (!guard()) return;
+            l.links = l.links.filter(x => x.id !== btn.dataset.learnDelLink);
+            saveState(); render();
+          });
+        });
       }
 
       function renderProjects() {
@@ -7090,6 +9334,7 @@
           </div>
 
           <div class="toggle-pill-bar">
+            <button type="button" class="filter-toggle-btn" data-pro-feature="share_project">🔗 Поделиться проектом</button>
             <button class="filter-toggle-btn" id="btnEditCurrentProject">${tr('btnEditProject')}</button>
             <button class="filter-toggle-btn" id="btnDeleteCurrentProject" style="color:var(--danger);">${tr('btnDelProject')}</button>
             <button class="filter-toggle-btn ${hideDone ? 'active' : ''}" id="btnToggleHideDoneProjects">
@@ -7497,86 +9742,29 @@
             } catch (e) {}
             return btns.length ? `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">${btns.join('')}</div>` : '';
           })()}
-          <div style="font-size:12px;font-weight:800;color:var(--primary);text-transform:uppercase;margin:14px 0 8px;">Темы оформления</div>
-          <div class="theme-preview-grid">
-            <div class="theme-preview-card is-active">
-              <div class="theme-mini-screen" style="background:#E3E7DE;">
-                <div class="theme-mini-bar" style="background:#FFFFFF;">
-                  <span style="width:20px;height:3px;border-radius:99px;background:#1F3A12;"></span>
-                  <span style="width:7px;height:3px;border-radius:99px;background:#B6D98C;"></span>
-                </div>
-                <div class="theme-mini-row" style="background:#FFFFFF;">
-                  <span class="theme-mini-dot" style="background:#1F3A12;"></span>
-                  <span class="theme-mini-line" style="background:rgba(31,58,18,0.22);"></span>
-                  <span class="theme-mini-pill" style="background:#DCE8CE;"></span>
-                </div>
-                <div class="theme-mini-row" style="background:#FFFFFF;">
-                  <span class="theme-mini-dot" style="background:#EADBF0;border:1px solid rgba(92,40,102,0.2);"></span>
-                  <span class="theme-mini-line" style="background:rgba(31,58,18,0.14);"></span>
-                  <span class="theme-mini-pill" style="background:#EADBF0;"></span>
-                </div>
-              </div>
-              <div class="theme-preview-meta">
-                <span>🌿 Calm Sage</span>
-                <span class="pill lime" style="font-size:9px;padding:1px 6px;">Активна</span>
-              </div>
-            </div>
-
-            <div class="theme-preview-card is-pro" id="btnProThemeAqua" role="button" tabindex="0">
-              <div class="theme-mini-screen" style="background:#F7F5F0;">
-                <div class="theme-mini-bar" style="background:#FAFAF9;">
-                  <span style="width:20px;height:3px;border-radius:99px;background:#162B3A;"></span>
-                  <span style="width:7px;height:3px;border-radius:99px;background:#2E8B99;"></span>
-                </div>
-                <div class="theme-mini-row" style="background:#FAFAF9;border:1px solid rgba(22,43,58,0.08);">
-                  <span class="theme-mini-dot" style="background:#2E8B99;"></span>
-                  <span class="theme-mini-line" style="background:rgba(22,43,58,0.22);"></span>
-                  <span class="theme-mini-pill" style="background:rgba(46,139,153,0.22);"></span>
-                </div>
-                <div class="theme-mini-row" style="background:#FAFAF9;border:1px solid rgba(22,43,58,0.08);">
-                  <span class="theme-mini-dot" style="background:rgba(22,43,58,0.18);"></span>
-                  <span class="theme-mini-line" style="background:rgba(22,43,58,0.14);"></span>
-                  <span class="theme-mini-pill" style="background:rgba(22,43,58,0.12);"></span>
-                </div>
-              </div>
-              <div class="theme-preview-meta">
-                <span>🌊 Aqua</span>
-                <span class="pro-badge" style="margin:0;">PRO</span>
-              </div>
-            </div>
-
-            <div class="theme-preview-card is-pro" id="btnProThemeDark" role="button" tabindex="0">
-              <div class="theme-mini-screen" style="background:#121622;border-color:rgba(255,255,255,0.08);">
-                <div class="theme-mini-bar" style="background:#1B2133;">
-                  <span style="width:20px;height:3px;border-radius:99px;background:#F2EFE9;"></span>
-                  <span style="width:7px;height:3px;border-radius:99px;background:#648996;"></span>
-                </div>
-                <div class="theme-mini-row" style="background:#232A3E;">
-                  <span class="theme-mini-dot" style="background:#7E9A82;"></span>
-                  <span class="theme-mini-line" style="background:rgba(242,239,233,0.3);"></span>
-                  <span class="theme-mini-pill" style="background:#5E7360;"></span>
-                </div>
-                <div class="theme-mini-row" style="background:#232A3E;">
-                  <span class="theme-mini-dot" style="background:#B58E95;"></span>
-                  <span class="theme-mini-line" style="background:rgba(242,239,233,0.18);"></span>
-                  <span class="theme-mini-pill" style="background:#6B4D54;"></span>
-                </div>
-              </div>
-              <div class="theme-preview-meta">
-                <span>🌙 Тёмная</span>
-                <span class="pro-badge" style="margin:0;">PRO</span>
-              </div>
-            </div>
+          <div style="font-size:12px;font-weight:800;color:var(--primary);text-transform:uppercase;margin:14px 0 6px;">Темы оформления</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">${isAdminUser()
+            ? 'Выберите тему — для администратора она сохраняется автоматически.'
+            : 'Нажмите на любую тему, чтобы посмотреть её вживую на всём кабинете (без сохранения).'}</div>
+          <div class="row-gap" style="flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+            <button type="button" class="btn ${(tempPreviewTheme || (isAdminUser() ? getSavedThemeChoice() : 'sage')) === 'sage' ? '' : 'btn-soft'} btn-sm" id="btnThemeSage">🌿 Calm Sage</button>
+            <button type="button" class="btn ${(tempPreviewTheme || (isAdminUser() ? getSavedThemeChoice() : 'sage')) === 'aqua' ? '' : 'btn-soft'} btn-sm" id="btnProThemeAqua">🌊 Aqua</button>
+            <button type="button" class="btn ${(tempPreviewTheme || (isAdminUser() ? getSavedThemeChoice() : 'sage')) === 'dark' ? '' : 'btn-soft'} btn-sm" id="btnProThemeDark">🌙 Тёмная</button>
           </div>
 
           <div style="font-size:12px;font-weight:800;color:var(--primary);text-transform:uppercase;margin:14px 0 6px;">Совместный доступ и календари</div>
-          <div class="pro-locked-row" id="btnProSharing" style="margin-bottom:8px;">
+          <div class="pro-locked-row" id="btnProSharing" style="margin-bottom:8px;cursor:pointer;">
             <span style="font-weight:700;font-size:13.5px;">🔗 Расшаривание проектов, задач и раздела «Блог»</span>
-            <span class="pro-badge">PRO</span>
+            <span style="font-size:12px;color:var(--text-muted);">Подробнее →</span>
           </div>
-          <div class="pro-locked-row" id="btnProCalendarSync" style="margin-bottom:14px;">
-            <span style="font-weight:700;font-size:13.5px;">📅 Синхронизация с Google и Apple Календарём</span>
-            <span class="pro-badge">PRO</span>
+          <div style="background:var(--surface-soft);padding:12px;border-radius:14px;margin-bottom:14px;display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span style="font-weight:700;font-size:13.5px;">📅 Автосинхронизация с Google и Apple Календарём</span>
+              <button type="button" class="btn btn-soft btn-sm" id="btnProCalendarSync">Подключить</button>
+            </div>
+            <div style="font-size:12px;color:var(--text-muted);line-height:1.45;">
+              <strong>Как это работает:</strong> задачи со временем отправляются в Google или Apple Календарь одним кликом, а события календаря помогают отслеживать наложения (окно 20 минут).
+            </div>
           </div>
 
           <div style="font-size:12px;font-weight:800;color:var(--primary);text-transform:uppercase;margin:12px 0 6px;">${tr('cloudAccountTitle')}</div>
@@ -7607,22 +9795,29 @@
 
           const btnUpd = box.querySelector('#btnOpenUpdatesFromSettings');
           if (btnUpd) btnUpd.addEventListener('click', openUpdatesModal);
+          const handleThemePick = (choice) => {
+            if (isAdminUser()) {
+              saveAdminThemeChoice(choice);
+              closeModal();
+              render();
+              showToast(`Тема «${choice === 'dark' ? 'Тёмная' : (choice === 'aqua' ? 'Aqua' : 'Calm Sage')}» сохранена ✨`);
+            } else {
+              tempPreviewTheme = choice === 'sage' ? null : choice;
+              closeModal();
+              applyThemeAndMode();
+              if (choice === 'sage') showToast('Возвращена тема Calm Sage 🌿');
+            }
+          };
+          const btnSage = box.querySelector('#btnThemeSage');
+          if (btnSage) btnSage.addEventListener('click', () => handleThemePick('sage'));
           const btnProAqua = box.querySelector('#btnProThemeAqua');
-          if (btnProAqua) btnProAqua.addEventListener('click', () => {
-            showProComingSoon('Тема «Aqua»');
-          });
+          if (btnProAqua) btnProAqua.addEventListener('click', () => handleThemePick('aqua'));
           const btnProDark = box.querySelector('#btnProThemeDark');
-          if (btnProDark) btnProDark.addEventListener('click', () => {
-            showProComingSoon('Тёмная тема');
-          });
+          if (btnProDark) btnProDark.addEventListener('click', () => handleThemePick('dark'));
           const btnProSharing = box.querySelector('#btnProSharing');
-          if (btnProSharing) btnProSharing.addEventListener('click', () => {
-            showProComingSoon('Расшаривание проектов, задач и раздела «Блог»');
-          });
+          if (btnProSharing) btnProSharing.addEventListener('click', () => showProFeatureModal('share_project'));
           const btnProCal = box.querySelector('#btnProCalendarSync');
-          if (btnProCal) btnProCal.addEventListener('click', () => {
-            showProComingSoon('Синхронизация с Google и Apple Календарём');
-          });
+          if (btnProCal) btnProCal.addEventListener('click', () => showProFeatureModal('calendar_sync'));
           const btnF = box.querySelector('#btnSetFemale');
           const btnM = box.querySelector('#btnSetMale');
           btnF.addEventListener('click', () => {
@@ -7809,6 +10004,7 @@
               adminStorageHealth = null;
               adminStorageHealthError = '';
               adminUsersError = '';
+              try { diaryDrawingsCache.clear(); diaryDrawingsCloudSynced.clear(); } catch (_) {}
               saveStoredSession(null);
               localGuestMode = false;
               closeModal();
@@ -9358,15 +11554,16 @@
           });
         });
 
-        // Diary mode toggle (Handwriting locked for upcoming Pro tier)
+        // Diary mode toggle (Handwriting available for Admin; Pro modal for others)
         document.querySelectorAll('[data-diary-mode]').forEach(btn => {
           btn.addEventListener('click', () => {
-            if (btn.dataset.diaryMode === 'pencil') {
-              showProComingSoon(getLang() === 'en' ? 'Handwritten diary' : 'Рукописный ввод в Дневнике');
+            const mode = btn.dataset.diaryMode;
+            if (mode === 'pencil' && !isAdminUser()) {
+              showProFeatureModal('diary_handwriting');
               return;
             }
             if (!state.ui) state.ui = {};
-            state.ui.diaryInputMode = 'text';
+            state.ui.diaryInputMode = mode === 'pencil' ? 'pencil' : 'text';
             saveState();
             render();
           });
@@ -10397,22 +12594,23 @@
       // Topbar permanent listeners
       document.querySelectorAll('[data-set-lang]').forEach(btn => {
         btn.addEventListener('click', () => {
-          if (btn.dataset.setLang === 'en') {
-            showProComingSoon('Переключение языка на English');
+          const nextLang = btn.dataset.setLang === 'en' ? 'en' : 'ru';
+          if (nextLang === 'en' && !isAdminUser()) {
+            showProFeatureModal('lang_en');
             return;
           }
-          state.ui.lang = 'ru';
+          state.ui.lang = nextLang;
           saveState();
           render();
         });
       });
 
       document.addEventListener('click', (e) => {
-        const gbtn = e.target && e.target.closest ? e.target.closest('[data-pro-gcal]') : null;
-        if (!gbtn) return;
+        const pbtn = e.target && e.target.closest ? e.target.closest('[data-pro-feature]') : null;
+        if (!pbtn) return;
         e.preventDefault();
         e.stopPropagation();
-        showProComingSoon('Добавление задачи в Google Календарь');
+        showProFeatureModal(pbtn.dataset.proFeature);
       });
       document.getElementById('btnUpdates').addEventListener('click', openUpdatesModal);
       document.getElementById('btnSettings').addEventListener('click', openSettingsModal);
@@ -10455,8 +12653,20 @@
         }
       });
 
-      document.getElementById('btnExport').addEventListener('click', () => {
-        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      document.getElementById('btnExport').addEventListener('click', async () => {
+        const exportObj = JSON.parse(JSON.stringify(state));
+        if (Array.isArray(exportObj.diary)) {
+          for (const e of exportObj.diary) {
+            if (!e || !e.id) continue;
+            const cached = diaryDrawingsCache.get(e.id);
+            if (cached && !e.drawing && cached.drawing) {
+              e.drawing = cached.drawing;
+              if (cached.drawingBg) e.drawingBg = cached.drawingBg;
+              if (Array.isArray(cached.drawingStrokes)) e.drawingStrokes = cached.drawingStrokes;
+            }
+          }
+        }
+        const blob = new Blob([JSON.stringify(exportObj, null, 2)], { type: 'application/json' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
         a.download = `creator-cabinet-backup-${todayISO()}.json`;
@@ -10581,9 +12791,9 @@
 
 
       // ============================================================
-      // ADMIN PANEL (visible only to marikolmykova.st@gmail.com)
+      // ADMIN PANEL (visible only to mary.kolmykova@gmail.com)
       // ============================================================
-      const ADMIN_EMAILS = ['marikolmykova.st@gmail.com'];
+      const ADMIN_EMAILS = ['mary.kolmykova@gmail.com'];
       let adminUsersCache = [];
       let adminFreeAccessCache = [];
       let adminStorageHealth = null;
@@ -10858,7 +13068,16 @@
                 <div class="card-title">💾 Состояние памяти (Storage Health)</div>
                 <div style="font-size:12px;color:var(--text-muted);">Раннее предупреждение до лимита браузера (~5 МБ)</div>
               </div>
-              <span class="pill" style="${shStyle}font-weight:700;">${shStatus}</span>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-soft btn-sm" id="btnMigrateDiaryDrawings">↗ Перенести рисунки</button>
+                <span class="pill" style="${shStyle}font-weight:700;">${shStatus}</span>
+              </div>
+            </div>
+            <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:10px;display:flex;flex-wrap:wrap;gap:10px;">
+              <span>Рисунков в IndexedDB: <strong>${diaryDrawingsCache.size}</strong></span>
+              <span>Синхронизировано в облако: <strong>${diaryDrawingsCloudSynced.size}</strong></span>
+              <span>Таблица diary_drawings: <strong>${diaryDrawingsTableReady === true ? 'OK' : (diaryDrawingsTableReady === false ? 'Не найдена (404)' : 'Проверка…')}</strong></span>
+              ${diaryDrawingsLastError ? `<span style="color:#B91C1C;">Ошибка: ${esc(diaryDrawingsLastError)}</span>` : ''}
             </div>
             ${!sh ? `
               <div class="empty-note" style="font-size:12.5px;">
@@ -10948,6 +13167,19 @@
         if (backBtn) backBtn.addEventListener('click', () => { state.activeTab = 'home'; render(); });
         const refBtn = document.getElementById('btnAdminRefresh');
         if (refBtn) refBtn.addEventListener('click', () => fetchAdminData(false));
+        const migBtn = document.getElementById('btnMigrateDiaryDrawings');
+        if (migBtn) migBtn.addEventListener('click', async () => {
+          migBtn.disabled = true;
+          migBtn.textContent = 'Перенос…';
+          const res = await migrateInlineDiaryDrawings(true);
+          await fetchAdminData(false);
+          if (res.failed > 0 || res.error) {
+            showToast('Ошибка переноса: ' + (res.error || (res.failed + ' не удалось')));
+          } else {
+            showToast(`Рисунки перенесены (${res.uploaded}/${res.total}) — облако обновлено ✦`);
+          }
+          render();
+        });
         document.querySelectorAll('[data-admin-filter]').forEach(btn => {
           btn.addEventListener('click', () => { adminFilter = btn.dataset.adminFilter; render(); });
         });
@@ -10965,6 +13197,7 @@
       }
 
       function render() {
+        applyThemeAndMode();
         renderNav();
         updateTopAuthButton();
         updateUpdatesBadge();
@@ -10983,6 +13216,7 @@
         else if (t === 'blog') app.innerHTML = renderBlog();
         else if (t === 'health') app.innerHTML = renderHealth();
         else if (t === 'diary') app.innerHTML = renderDiary();
+        else if (t === 'learning') { app.innerHTML = renderLearning(); bindLearningEvents(); return; }
         else if (t === 'projects') app.innerHTML = renderProjects();
         else if (t === 'admin' && isAdminUser()) {
           app.innerHTML = renderAdminView();
@@ -11008,6 +13242,7 @@
           await parseOAuthRedirectIfAny();
         }
         loadUserLocalState();
+        hydrateLocalDiaryDrawingsCache().then(() => { if (state.activeTab === 'diary') render(); }).catch(() => {});
         render();
         if (isCloudConfigured() && authSession && authSession.user) {
           const syncedOk = await pullFromCloud(false);
