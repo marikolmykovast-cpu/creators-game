@@ -445,6 +445,35 @@
       }
     }
 
+    .learning-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 18px;
+      grid-template-areas:
+        "lessons"
+        "notes"
+        "links";
+      min-width: 0;
+      max-width: 100%;
+    }
+    .learning-grid > * {
+      min-width: 0;
+      max-width: 100%;
+    }
+    .learning-area-lessons { grid-area: lessons; }
+    .learning-area-notes { grid-area: notes; }
+    .learning-area-links { grid-area: links; }
+    @media (min-width: 820px) {
+      .learning-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: auto 1fr;
+        grid-template-areas:
+          "lessons notes"
+          "links notes";
+        align-items: start;
+      }
+    }
+
     .grid-3 {
       display: grid;
       grid-template-columns: 1fr;
@@ -7640,6 +7669,29 @@
           }));
       }
 
+      function getTodayLessons() {
+        const t = todayISO();
+        const wkKey = getWeekdayKeyFromISO(t);
+        const curWeek = getWeekStartISO(t);
+        return ((state.learning && Array.isArray(state.learning.lessons)) ? state.learning.lessons : [])
+          .filter(les => {
+            const matchesDay = Array.isArray(les.days) && les.days.includes(wkKey);
+            const matchesDate = les.date === t;
+            return matchesDay || matchesDate;
+          })
+          .map(les => ({
+            id: les.id,
+            kind: 'lesson',
+            title: les.title,
+            time: les.time || '',
+            days: Array.isArray(les.days) ? les.days : [],
+            date: les.date || '',
+            done: (Array.isArray(les.days) && les.days.length)
+              ? !!(les.doneWeekStart === curWeek && les.doneDays && les.doneDays[wkKey])
+              : Boolean(les.done)
+          }));
+      }
+
       function getTodayBlogPosts() {
         const t = todayISO();
         const publishedLabel = getLang() === 'en' ? 'Published' : 'Опубликовано';
@@ -7665,11 +7717,13 @@
           return x.date === t || (!x.date && x.slot !== 'unscheduled');
         });
         const todayWorkouts = getTodayWorkouts();
+        const todayLessons = getTodayLessons();
         const todayBlog = getTodayBlogPosts();
 
-        const totalTodayCount = regularTodayTasks.length + todayWorkouts.length + todayBlog.length;
+        const totalTodayCount = regularTodayTasks.length + todayWorkouts.length + todayLessons.length + todayBlog.length;
         const doneTodayCount = regularTodayTasks.filter(x => x.done).length
           + todayWorkouts.filter(w => w.done).length
+          + todayLessons.filter(l => l.done).length
           + todayBlog.filter(b => b.done).length;
 
         const habitsDone = state.habits.filter(h => h.logs[t]).length;
@@ -7917,10 +7971,18 @@
                   if (idx === 1) return hr >= 12 && hr < 18;
                   return hr >= 18;
                 });
+                const slotLessons = todayLessons.filter(les => {
+                  if (!les.time) return idx === 1;
+                  const hr = parseInt(les.time.split(':')[0], 10) || 12;
+                  if (idx === 0) return hr < 12;
+                  if (idx === 1) return hr >= 12 && hr < 18;
+                  return hr >= 18;
+                });
                 const slotBlog = idx === 1 ? todayBlog : [];
                 const slotCombined = [
                   ...list.map(task => ({ kind: 'task', time: task.time || '', slot: sl.key, task })),
                   ...slotWorkouts.map(w => ({ kind: 'workout', time: w.time || '', slot: sl.key, w })),
+                  ...slotLessons.map(les => ({ kind: 'lesson', time: les.time || '', slot: sl.key, les })),
                   ...slotBlog.map(b => ({ kind: 'blog', time: b.time || '', slot: sl.key, b }))
                 ].sort(compareByTimeThenSlot);
                 const totalSlot = slotCombined.length;
@@ -7946,6 +8008,28 @@
                                 ${w.time ? `<span class="pill ${wConflict ? 'conflict' : ''}">${esc(w.time)}</span>` : ''}
                                 ${wConflict ? `<span class="pill conflict" title="${esc(wTip)}">⚠ Наложение</span>` : ''}
                                 <span class="pill lime">${tr('tagHealth')}</span>
+                              </div>
+                            </div>
+                          </div>
+                        `;
+                      }
+                      if (entry.kind === 'lesson') {
+                        const les = entry.les;
+                        const lConflict = (!les.done && les.time)
+                          ? findTimeConflict({ date: todayISO(), days: les.days || [], time: les.time, ignoreType: 'lesson', ignoreId: les.id })
+                          : null;
+                        const lTip = lConflict ? `${lConflict.source}: ${lConflict.title} (${lConflict.time})` : '';
+                        return `
+                          <div class="task-row ${les.done ? 'done' : ''} ${lConflict ? 'conflict' : ''}" ${lTip ? `title="${esc(lTip)}"` : ''}>
+                            <button class="check-btn ${les.done ? 'checked' : ''}" data-toggle-today-lesson="${esc(les.id)}">${les.done ? '✓' : ''}</button>
+                            <div class="task-body">
+                              <div class="task-title">${esc(les.title)}</div>
+                            </div>
+                            <div class="task-footer">
+                              <div class="task-meta">
+                                ${les.time ? `<span class="pill ${lConflict ? 'conflict' : ''}">${esc(les.time)}</span>` : ''}
+                                ${lConflict ? `<span class="pill conflict" title="${esc(lTip)}">⚠ ${isEn ? 'Overlap' : 'Наложение'}</span>` : ''}
+                                <span class="pill lilac">${isEn ? 'Learning' : 'Обучение'}</span>
                               </div>
                             </div>
                           </div>
@@ -8226,6 +8310,18 @@
             return { source: isEn ? 'Workout' : 'Тренировка', title: item.title, time: (item.time || '').trim(), date: item.date || '' };
           }
         }
+
+        for (const les of ((state.learning && state.learning.lessons) || [])) {
+          if (ignoreType === 'lesson' && les.id === ignoreId) continue;
+          const otherMin = parseTimeMinutes(les.time);
+          if (otherMin === null || Math.abs(targetMin - otherMin) >= 20) continue;
+          const lesDays = Array.isArray(les.days) ? les.days : [];
+          const sameDate = Boolean(date && les.date && les.date === date);
+          const sameDay = Boolean(targetDays.length && lesDays.some(dk => targetDays.includes(dk)));
+          if (sameDate || sameDay) {
+            return { source: isEn ? 'Lesson' : 'Урок', title: les.title, time: (les.time || '').trim(), date: les.date || '' };
+          }
+        }
         return null;
       }
 
@@ -8341,8 +8437,10 @@
 
       function updateSharedBadgeRU() {
         const dot = document.getElementById('sharedBadgeDot');
+        const btnCenter = document.getElementById('btnSharedCenter');
+        if (btnCenter) btnCenter.title = getLang() === 'en' ? 'Shared Access' : 'Общий доступ';
         if (!dot) return;
-        const cnt = (receivedSharesCache || []).length;
+        const cnt = getUnseenReceivedSharesCountRU();
         if (cnt > 0 && hasProAccess()) {
           dot.textContent = cnt > 9 ? '9+' : String(cnt);
           dot.style.display = 'block';
@@ -8351,50 +8449,280 @@
         }
       }
 
+      function getUnseenReceivedSharesCountRU() {
+        const rec = Array.isArray(receivedSharesCache) ? receivedSharesCache : [];
+        const seenMap = (state && state._seenSharedMap) || {};
+        return rec.filter(s => {
+          const ver = String(s.payload_updated_at || s.updated_at || s.created_at || '1');
+          return seenMap[s.id] !== ver;
+        }).length;
+      }
+
+      function markReceivedSharesAsSeenRU() {
+        const rec = Array.isArray(receivedSharesCache) ? receivedSharesCache : [];
+        if (!rec.length) return;
+        state._seenSharedMap = state._seenSharedMap || {};
+        let changed = false;
+        rec.forEach(s => {
+          const ver = String(s.payload_updated_at || s.updated_at || s.created_at || '1');
+          if (state._seenSharedMap[s.id] !== ver) {
+            state._seenSharedMap[s.id] = ver;
+            changed = true;
+          }
+        });
+        if (changed) { try { saveLocalOnly(); } catch (_) {} }
+        const dot = document.getElementById('sharedBadgeDot');
+        if (dot) dot.style.display = 'none';
+      }
+
+      function isTaskSharedByMeRU(taskId) {
+        return Array.isArray(ownedSharesCache) && ownedSharesCache.some(s => s.resource_type === 'task' && s.resource_id === taskId);
+      }
+
+      function isProjectSharedByMeRU(projId) {
+        return Array.isArray(ownedSharesCache) && ownedSharesCache.some(s => s.resource_type === 'project' && s.resource_id === projId);
+      }
+
+      function isBlogSharedByMeRU() {
+        return Array.isArray(ownedSharesCache) && ownedSharesCache.some(s => s.resource_type === 'blog');
+      }
+
+      function applySharedPayloadToOwnerRU(share) {
+        if (!share || !share.payload) return false;
+        const p = share.payload;
+        if (share.resource_type === 'task' && p.task && p.task.id) {
+          const idx = (state.tasks || []).findIndex(t => t.id === p.task.id);
+          if (idx !== -1) {
+            state.tasks[idx] = { ...state.tasks[idx], title: p.task.title ?? state.tasks[idx].title, notes: p.task.notes ?? state.tasks[idx].notes, date: p.task.date ?? state.tasks[idx].date, time: p.task.time ?? state.tasks[idx].time, done: Boolean(p.task.done) };
+            return true;
+          }
+        } else if (share.resource_type === 'project' && p.project && p.project.id) {
+          const pidx = (state.projects || []).findIndex(x => x.id === p.project.id);
+          if (pidx !== -1) {
+            state.projects[pidx] = { ...state.projects[pidx], name: p.project.name ?? state.projects[pidx].name, notes: p.project.notes ?? state.projects[pidx].notes };
+            return true;
+          }
+        } else if (share.resource_type === 'blog' && Array.isArray(p.blogPosts)) {
+          state.blogPosts = p.blogPosts;
+          if (Array.isArray(p.ideas)) state.ideas = p.ideas;
+          return true;
+        }
+        return false;
+      }
+
+      function collectCalendarSyncItemsRU() {
+        const items = [];
+        (state.tasks || []).forEach(t => {
+          if (!t || !t.title || !t.date) return;
+          items.push({ id: t.id, title: t.title, date: t.date, time: t.time || '', notes: t.notes || '' });
+        });
+        ((state.learning && state.learning.lessons) || []).forEach(les => {
+          if (!les || !les.title || !les.date) return;
+          items.push({ id: les.id, title: les.title, date: les.date, time: les.time || '', notes: les.note || '' });
+        });
+        (state.workouts || []).forEach(w => {
+          if (!w || !w.title || !w.date) return;
+          items.push({ id: w.id, title: w.title, date: w.date, time: w.time || '', notes: w.notes || '' });
+        });
+        (state.blogPosts || []).forEach(bp => {
+          if (!bp || !bp.date) return;
+          items.push({ id: bp.id || uid('bp'), title: bp.title || bp.topic || 'Blog post', date: bp.date, time: bp.time || '', notes: bp.notes || '' });
+        });
+        return items;
+      }
+
+      function downloadFullCalendarICSRU() {
+        const items = collectCalendarSyncItemsRU();
+        if (!items.length) {
+          showToast(getLang() === 'en' ? 'No dated items to export' : 'Нет событий с датой для экспорта');
+          return;
+        }
+        const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Creators Game//Planner//RU', 'CALSCALE:GREGORIAN'];
+        const pad = n => String(n).padStart(2, '0');
+        items.forEach(it => {
+          const cleanDate = String(it.date).replace(/-/g, '');
+          if (!/^\d{8}$/.test(cleanDate)) return;
+          lines.push('BEGIN:VEVENT');
+          lines.push(`UID:${String(it.id || Math.random()).replace(/[^a-zA-Z0-9_-]/g, '')}@creators-game`);
+          if (it.time && /^\d{2}:\d{2}/.test(it.time)) {
+            const [hh, mm] = it.time.split(':').map(Number);
+            const dtStart = `${cleanDate}T${pad(hh)}${pad(mm)}00`;
+            const endMin = hh * 60 + mm + 30;
+            const dtEnd = `${cleanDate}T${pad(Math.floor(endMin / 60) % 24)}${pad(endMin % 60)}00`;
+            lines.push(`DTSTART:${dtStart}`);
+            lines.push(`DTEND:${dtEnd}`);
+          } else {
+            lines.push(`DTSTART;VALUE=DATE:${cleanDate}`);
+          }
+          lines.push(`SUMMARY:${String(it.title).replace(/[\r\n]+/g, ' ')}`);
+          if (it.notes) lines.push(`DESCRIPTION:${String(it.notes).replace(/[\r\n]+/g, ' ')}`);
+          lines.push('END:VEVENT');
+        });
+        lines.push('END:VCALENDAR');
+        const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'creators-game-schedule.ics';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+        showToast(getLang() === 'en' ? 'Schedule exported (.ics)' : 'Расписание экспортировано (.ics)');
+      }
+
+      function openSharedItemModalRU(shareId) {
+        const isEn = getLang() === 'en';
+        const all = [...(receivedSharesCache || []), ...(ownedSharesCache || [])];
+        const share = all.find(s => String(s.id) === String(shareId));
+        if (!share) return;
+        const isOwner = authSession && authSession.user && share.owner_id === authSession.user.id;
+        const canEdit = isOwner || share.access_level === 'edit';
+        const p = share.payload || {};
+        const typeLabel = (t) => t === 'task' ? (isEn ? 'Task' : 'Задача') : (t === 'project' ? (isEn ? 'Project' : 'Проект') : (isEn ? 'Blog' : 'Блог'));
+
+        let bodyHtml = '';
+        if (share.resource_type === 'task') {
+          const tObj = p.task || {};
+          bodyHtml = `
+            <div class="field"><label>${isEn ? 'Title' : 'Название'}</label><input id="shItemTitle" type="text" value="${esc(tObj.title || share.title || '')}" ${canEdit ? '' : 'disabled'} /></div>
+            <div class="grid-equal-2" style="gap:10px;">
+              <div class="field"><label>${isEn ? 'Date' : 'Дата'}</label><input id="shItemDate" type="date" value="${esc(tObj.date || '')}" ${canEdit ? '' : 'disabled'} /></div>
+              <div class="field"><label>${isEn ? 'Time' : 'Время'}</label><input id="shItemTime" type="time" value="${esc(tObj.time || '')}" ${canEdit ? '' : 'disabled'} /></div>
+            </div>
+            <div class="field"><label>${isEn ? 'Notes' : 'Заметки'}</label><textarea id="shItemNotes" rows="3" ${canEdit ? '' : 'disabled'}>${esc(tObj.notes || '')}</textarea></div>
+            <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">
+              <input id="shItemDone" type="checkbox" ${tObj.done ? 'checked' : ''} ${canEdit ? '' : 'disabled'} />
+              <span>${isEn ? 'Completed' : 'Выполнено'}</span>
+            </label>
+          `;
+        } else if (share.resource_type === 'project') {
+          const proj = p.project || {};
+          const ptasks = Array.isArray(p.tasks) ? p.tasks : [];
+          bodyHtml = `
+            <div class="field"><label>${isEn ? 'Project name' : 'Название проекта'}</label><input id="shItemTitle" type="text" value="${esc(proj.name || share.title || '')}" ${canEdit ? '' : 'disabled'} /></div>
+            <div class="field"><label>${isEn ? 'Notes' : 'Описание / заметки'}</label><textarea id="shItemNotes" rows="3" ${canEdit ? '' : 'disabled'}>${esc(proj.notes || '')}</textarea></div>
+            <div style="font-size:12px;font-weight:700;color:var(--primary);margin-top:4px;">${isEn ? 'Tasks' : 'Задачи'} (${ptasks.length})</div>
+            <div style="display:flex;flex-direction:column;gap:5px;max-height:160px;overflow-y:auto;">
+              ${ptasks.length ? ptasks.map(t => `<div style="font-size:12.5px;padding:6px 9px;border:1px solid var(--border);border-radius:10px;">${t.done ? '✅' : '○'} ${esc(t.title || '')}</div>`).join('') : `<div class="empty-note" style="font-size:12px;">${isEn ? 'No tasks yet' : 'Задач пока нет'}</div>`}
+            </div>
+          `;
+        } else {
+          const posts = Array.isArray(p.blogPosts) ? p.blogPosts : [];
+          const ideas = Array.isArray(p.ideas) ? p.ideas : [];
+          bodyHtml = `
+            <div style="font-size:12px;font-weight:700;color:var(--primary);">${isEn ? 'Content Plan' : 'План публикаций'} (${posts.length})</div>
+            <div style="display:flex;flex-direction:column;gap:5px;max-height:140px;overflow-y:auto;">
+              ${posts.length ? posts.map(bp => `<div style="font-size:12.5px;padding:6px 9px;border:1px solid var(--border);border-radius:10px;">${esc(bp.date || '—')} · ${esc(bp.title || bp.topic || '')}</div>`).join('') : `<div class="empty-note" style="font-size:12px;">${isEn ? 'No posts yet' : 'Публикаций пока нет'}</div>`}
+            </div>
+            <div style="font-size:12px;font-weight:700;color:var(--primary);margin-top:6px;">${isEn ? 'Ideas bank' : 'Банк идей'} (${ideas.length})</div>
+            <div style="display:flex;flex-direction:column;gap:5px;max-height:120px;overflow-y:auto;">
+              ${ideas.length ? ideas.map(bi => `<div style="font-size:12.5px;padding:6px 9px;border:1px solid var(--border);border-radius:10px;">💡 ${esc(bi.title || bi.text || '')}</div>`).join('') : `<div class="empty-note" style="font-size:12px;">${isEn ? 'No ideas yet' : 'Идей пока нет'}</div>`}
+            </div>
+          `;
+        }
+
+        openModal(`
+          <div class="pro-modal-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <h2 class="modal-title" style="margin:0;">${esc(typeLabel(share.resource_type))}: ${esc(share.title || '')}</h2>
+              <button class="icon-btn" data-close-modal>✕</button>
+            </div>
+            <p class="pro-modal-desc" style="font-size:12.5px;color:var(--text-muted);">${isEn ? 'Only this shared item is accessible. All other sections of the planner remain private and protected.' : 'Доступен только этот раздел. Весь остальной планер владельца надёжно защищён и недоступен для просмотра.'}</p>
+            ${bodyHtml}
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-soft btn-sm" id="btnBackToSharedCenter">← ${isEn ? 'Back' : 'Назад'}</button>
+              <div style="display:flex;gap:8px;">
+                ${(canEdit && (share.resource_type === 'task' || share.resource_type === 'project')) ? `<button type="button" class="btn btn-sm" id="btnSaveSharedItemRU">${isEn ? 'Save changes' : 'Сохранить изменения'}</button>` : ''}
+
+              </div>
+            </div>
+          </div>
+        `, (box) => {
+          box.querySelector('#btnBackToSharedCenter').addEventListener('click', () => openSharedCenterModalRU());
+          const saveBtn = box.querySelector('#btnSaveSharedItemRU');
+          if (saveBtn) saveBtn.addEventListener('click', async () => {
+            saveBtn.disabled = true;
+            const nextPayload = JSON.parse(JSON.stringify(p || {}));
+            if (share.resource_type === 'task') {
+              nextPayload.task = nextPayload.task || {};
+              nextPayload.task.title = box.querySelector('#shItemTitle').value.trim() || nextPayload.task.title;
+              nextPayload.task.date = box.querySelector('#shItemDate').value.trim();
+              nextPayload.task.time = box.querySelector('#shItemTime').value.trim();
+              nextPayload.task.notes = box.querySelector('#shItemNotes').value;
+              nextPayload.task.done = Boolean(box.querySelector('#shItemDone').checked);
+            } else if (share.resource_type === 'project') {
+              nextPayload.project = nextPayload.project || {};
+              nextPayload.project.name = box.querySelector('#shItemTitle').value.trim() || nextPayload.project.name;
+              nextPayload.project.notes = box.querySelector('#shItemNotes').value;
+            }
+            const client = getSupabaseClient();
+            if (client) {
+              const { error } = await client.from('shared_resources').update({ payload: nextPayload, updated_at: new Date().toISOString() }).eq('id', share.id);
+              if (!error) {
+                share.payload = nextPayload;
+                if (isOwner && applySharedPayloadToOwnerRU(share)) saveState();
+                showToast(isEn ? 'Changes saved' : 'Изменения сохранены');
+              } else {
+                showToast(isEn ? 'Could not save changes' : 'Не удалось сохранить изменения');
+              }
+            }
+            saveBtn.disabled = false;
+          });
+        });
+      }
+
       function openSharedCenterModalRU() {
         if (!hasProAccess()) {
           showProFeatureModal('share_project');
           return;
         }
+        markReceivedSharesAsSeenRU();
+        const isEn = getLang() === 'en';
         const rec = receivedSharesCache || [];
         const own = ownedSharesCache || [];
-        const typeLabel = (t) => t === 'task' ? 'Задача' : (t === 'project' ? 'Проект' : (t === 'blog' ? 'Блог' : t));
+        const typeLabel = (t) => t === 'task' ? (isEn ? 'Task' : 'Задача') : (t === 'project' ? (isEn ? 'Project' : 'Проект') : (isEn ? 'Blog' : 'Блог'));
         openModal(`
           <div class="pro-modal-box">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-              <h2 class="modal-title" style="margin:0;">👥 Общий доступ</h2>
-              <button type="button" class="btn btn-soft btn-sm" id="btnRefreshSharesRU">↻ Обновить</button>
+              <h2 class="modal-title" style="margin:0;">👥 ${isEn ? 'Shared Access' : 'Общий доступ'}</h2>
+              <button type="button" class="btn btn-soft btn-sm" id="btnRefreshSharesRU">↻ ${isEn ? 'Refresh' : 'Обновить'}</button>
             </div>
-            <p class="pro-modal-desc" style="font-size:13px;color:var(--text-muted);">Здесь собраны все задачи, проекты и разделы «Блог», которыми поделились с вами или поделились вы. Остальные разделы планера всегда скрыты и защищены.</p>
+            <p class="pro-modal-desc" style="font-size:13px;color:var(--text-muted);">${isEn ? 'All tasks, projects, and Blog sections shared with you or by you. All other planner sections always remain private and protected.' : 'Здесь собраны все задачи, проекты и разделы «Блог», которыми поделились с вами или поделились вы. Остальные разделы планера всегда скрыты и защищены.'}</p>
 
-            <div style="font-size:11.5px;font-weight:800;color:var(--primary);text-transform:uppercase;">Поделились со мной (${rec.length})</div>
+            <div style="font-size:11.5px;font-weight:800;color:var(--primary);text-transform:uppercase;">${isEn ? 'Shared with me' : 'Поделились со мной'} (${rec.length})</div>
             <div style="display:flex;flex-direction:column;gap:6px;max-height:190px;overflow-y:auto;">
               ${rec.length ? rec.map(s => `
                 <div style="border:1px solid var(--border);border-radius:12px;padding:9px 11px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
                   <div>
                     <div style="font-size:13px;font-weight:700;color:var(--primary);">${esc(s.title || typeLabel(s.resource_type))}</div>
-                    <div style="font-size:11.5px;color:var(--text-muted);">От: ${esc(s.owner_email || '—')} · ${esc(typeLabel(s.resource_type))}</div>
+                    <div style="font-size:11.5px;color:var(--text-muted);">${isEn ? 'From' : 'От'}: ${esc(s.owner_email || '—')} · ${esc(typeLabel(s.resource_type))}</div>
                   </div>
-                  <span class="pill ${s.access_level === 'edit' ? 'lime' : 'lilac'}" style="font-size:10.5px;">${s.access_level === 'edit' ? 'Редактирование' : 'Только просмотр'}</span>
+                  <div style="display:flex;align-items:center;gap:6px;">
+                    <span class="pill ${s.access_level === 'edit' ? 'lime' : 'lilac'}" style="font-size:10.5px;">${s.access_level === 'edit' ? (isEn ? 'Edit' : 'Редактирование') : (isEn ? 'View only' : 'Только просмотр')}</span>
+                    <button type="button" class="btn btn-soft btn-sm" data-center-open="${esc(s.id)}">${isEn ? 'Open' : 'Открыть'}</button>
+                  </div>
                 </div>
-              `).join('') : '<div class="empty-note" style="font-size:12.5px;padding:8px;">С вами пока ничем не поделились.</div>'}
+              `).join('') : `<div class="empty-note" style="font-size:12.5px;padding:8px;">${isEn ? 'Nothing shared with you yet.' : 'С вами пока ничем не поделились.'}</div>`}
             </div>
 
-            <div style="font-size:11.5px;font-weight:800;color:var(--primary);text-transform:uppercase;margin-top:4px;">Поделился я (${own.length})</div>
+            <div style="font-size:11.5px;font-weight:800;color:var(--primary);text-transform:uppercase;margin-top:4px;">${isEn ? 'Shared by me' : 'Поделился я'} (${own.length})</div>
             <div style="display:flex;flex-direction:column;gap:6px;max-height:190px;overflow-y:auto;">
               ${own.length ? own.map(s => `
                 <div style="border:1px solid var(--border);border-radius:12px;padding:9px 11px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
                   <div>
                     <div style="font-size:13px;font-weight:700;color:var(--primary);">${esc(s.title || typeLabel(s.resource_type))}</div>
-                    <div style="font-size:11.5px;color:var(--text-muted);">Кому: ${esc(s.recipient_email || '—')} · ${s.access_level === 'edit' ? 'Редактирование' : 'Только просмотр'}</div>
+                    <div style="font-size:11.5px;color:var(--text-muted);">${isEn ? 'To' : 'Кому'}: ${esc(s.recipient_email || '—')} · ${s.access_level === 'edit' ? (isEn ? 'Edit' : 'Редактирование') : (isEn ? 'View only' : 'Только просмотр')}</div>
                   </div>
-                  <button type="button" class="btn btn-soft btn-sm" data-center-revoke="${esc(s.id)}" style="color:var(--danger);">Отозвать</button>
+                  <div style="display:flex;align-items:center;gap:6px;">
+                    <button type="button" class="btn btn-soft btn-sm" data-center-open="${esc(s.id)}">${isEn ? 'Open' : 'Открыть'}</button>
+                    <button type="button" class="btn btn-soft btn-sm" data-center-revoke="${esc(s.id)}" style="color:var(--danger);">${isEn ? 'Revoke' : 'Отозвать'}</button>
+                  </div>
                 </div>
-              `).join('') : '<div class="empty-note" style="font-size:12.5px;padding:8px;">Вы пока ничем не делились.</div>'}
+              `).join('') : `<div class="empty-note" style="font-size:12.5px;padding:8px;">${isEn ? 'You have not shared anything yet.' : 'Вы пока ничем не делились.'}</div>`}
             </div>
 
             <div class="row-gap" style="justify-content:flex-end;margin-top:4px;">
-              <button type="button" class="btn btn-soft" data-close-modal>Закрыть</button>
+              <button type="button" class="btn btn-soft" data-close-modal>${isEn ? 'Close' : 'Закрыть'}</button>
             </div>
           </div>
         `, (box) => {
@@ -8403,10 +8731,13 @@
             updateSharedBadgeRU();
             openSharedCenterModalRU();
           });
+          box.querySelectorAll('[data-center-open]').forEach(ob => {
+            ob.addEventListener('click', () => openSharedItemModalRU(ob.dataset.centerOpen));
+          });
           box.querySelectorAll('[data-center-revoke]').forEach(b => {
             b.addEventListener('click', async () => {
               if (await deleteShareRecordRU(b.dataset.centerRevoke)) {
-                showToast('Доступ отозван');
+                showToast(isEn ? 'Access revoked' : 'Доступ отозван');
                 updateSharedBadgeRU();
                 openSharedCenterModalRU();
               }
@@ -8470,6 +8801,15 @@
           const myId = authSession.user.id;
           ownedSharesCache = rows.filter(r => r.owner_id === myId);
           receivedSharesCache = rows.filter(r => r.owner_id !== myId);
+          let ownerChanged = false;
+          (ownedSharesCache || []).forEach(sh => {
+            if (sh.access_level === 'edit' && applySharedPayloadToOwnerRU(sh)) {
+              ownerChanged = true;
+            }
+          });
+          if (ownerChanged) {
+            try { saveState(); render(); } catch (_) {}
+          }
           updateSharedBadgeRU();
         } catch (_) {}
       }
@@ -8669,11 +9009,20 @@
         return `${calBtns}<button type="button" class="mini-action" data-pro-feature="share_task" data-task-id="${esc(task.id)}" title="Поделиться задачей" aria-label="Поделиться задачей" style="display:inline-flex;align-items:center;justify-content:center;">🔗</button>`;
       }
 
+      function renderTomorrowMiniBtn(task, overdue = false) {
+        if (!task || task.done) return '';
+        const isEn = getLang() === 'en';
+        const lbl = isEn ? 'Move to tomorrow' : 'Перенести на завтра';
+        const shortTxt = isEn ? '→ Tom.' : '→ Завтра';
+        return `<button type="button" class="mini-action mini-tomorrow ${overdue ? 'overdue-nudge' : ''}" data-tomorrow-task="${esc(task.id)}" title="${lbl}" aria-label="${lbl}">${shortTxt}</button>`;
+      }
+
       function renderTaskRow(task, showTomorrowBtn = false) {
         const proj = state.projects.find(p => p.id === task.projectId);
         const tagText = proj ? (proj.shortTag || proj.name.split(' ')[0]) : '';
         const overdue = isTaskOverdue(task);
         const isEn = getLang() === 'en';
+        const sharedByMe = typeof isTaskSharedByMeRU === 'function' && isTaskSharedByMeRU(task.id);
         const conflict = (!task.done && task.date && task.time)
           ? findTimeConflict({ date: task.date, time: task.time, ignoreType: 'task', ignoreId: task.id })
           : null;
@@ -8691,9 +9040,11 @@
                 ${overdue ? `<span class="pill danger">${esc(task.date)}</span>` : ''}
                 ${task.time ? `<span class="pill ${conflict ? 'conflict' : ''}">${esc(task.time)}</span>` : ''}
                 ${conflict ? `<span class="pill conflict" title="${esc(conflictTip)}">⚠ ${isEn ? 'Overlap' : 'Наложение'}</span>` : ''}
+                ${sharedByMe ? `<span class="pill lime" title="${isEn ? 'Shared by you' : 'Расшарено вами'}">👥 ${isEn ? 'Shared' : 'Общий'}</span>` : ''}
                 ${proj ? `<span class="pill lilac">${esc(tagText)}</span>` : ''}
               </div>
               <div class="task-actions">
+                ${(showTomorrowBtn || overdue) ? renderTomorrowMiniBtn(task, overdue) : ''}
                 ${renderGCalMiniBtn(task)}
                 <button class="mini-action" data-edit-task="${task.id}">✎</button>
                 <button class="mini-action del" data-del-task="${task.id}">✕</button>
@@ -8765,10 +9116,29 @@
             }));
         };
         const weekTasks = state.tasks.filter(x => x.date && days.some(d => d.iso === x.date));
+        const allLessonsWeek = (state.learning && Array.isArray(state.learning.lessons)) ? state.learning.lessons : [];
+        const getLessonsForDay = (iso) => {
+          const wkKey = getWeekdayKeyFromISO(iso);
+          return allLessonsWeek
+            .filter(les => (Array.isArray(les.days) && les.days.includes(wkKey)) || les.date === iso)
+            .map(les => ({
+              id: les.id,
+              kind: 'lesson',
+              title: les.title,
+              time: les.time || '',
+              days: Array.isArray(les.days) ? les.days : [],
+              date: les.date || '',
+              wkKey,
+              done: (Array.isArray(les.days) && les.days.length)
+                ? !!(les.doneWeekStart === curWeekStart && les.doneDays && les.doneDays[wkKey])
+                : Boolean(les.done)
+            }));
+        };
         const weekWorkoutsAll = days.flatMap(d => getWorkoutsForDay(d.iso));
+        const weekLessonsAll = days.flatMap(d => getLessonsForDay(d.iso));
         const weekBlogAll = days.flatMap(d => getBlogPostsForDay(d.iso));
-        const weekTotalCount = weekTasks.length + weekWorkoutsAll.length + weekBlogAll.length;
-        const weekDone = weekTasks.filter(x => x.done).length + weekWorkoutsAll.filter(w => w.done).length + weekBlogAll.filter(b => b.done).length;
+        const weekTotalCount = weekTasks.length + weekWorkoutsAll.length + weekLessonsAll.length + weekBlogAll.length;
+        const weekDone = weekTasks.filter(x => x.done).length + weekWorkoutsAll.filter(w => w.done).length + weekLessonsAll.filter(l => l.done).length + weekBlogAll.filter(b => b.done).length;
         const overdueTasks = state.tasks.filter(x => x.date && x.date < t && !x.done);
 
         return `
@@ -8837,8 +9207,9 @@
             ${days.map(d => {
               const list = state.tasks.filter(x => x.date === d.iso).map(task => ({ kind: 'task', time: task.time || '', task }));
               const dayWorkouts = getWorkoutsForDay(d.iso);
+              const dayLessons = getLessonsForDay(d.iso);
               const dayBlogPosts = getBlogPostsForDay(d.iso);
-              const combined = [...list, ...dayWorkouts, ...dayBlogPosts].sort(compareByTimeThenSlot);
+              const combined = [...list, ...dayWorkouts, ...dayLessons, ...dayBlogPosts].sort(compareByTimeThenSlot);
               return `
                 <div class="day-card ${d.isToday ? 'today' : ''}">
                   <div class="card-head" style="margin-bottom:10px;">
@@ -8869,6 +9240,27 @@
                                 ${item.time ? `<span class="pill ${wConflict ? 'conflict' : ''}">${esc(item.time)}</span>` : ''}
                                 ${wConflict ? `<span class="pill conflict" title="${esc(wTip)}">⚠ Наложение</span>` : ''}
                                 <span class="pill lime">${tr('tagHealth')}</span>
+                              </div>
+                            </div>
+                          </div>
+                        `;
+                      }
+                      if (item.kind === 'lesson') {
+                        const lConflict = (!item.done && item.time)
+                          ? findTimeConflict({ date: d.iso, days: item.days || [], time: item.time, ignoreType: 'lesson', ignoreId: item.id })
+                          : null;
+                        const lTip = lConflict ? `${lConflict.source}: ${lConflict.title} (${lConflict.time})` : '';
+                        return `
+                          <div class="task-row ${item.done ? 'done' : ''} ${lConflict ? 'conflict' : ''}" ${lTip ? `title="${esc(lTip)}"` : ''}>
+                            <button class="check-btn ${item.done ? 'checked' : ''}" data-toggle-week-lesson="${esc(item.id)}" data-wk-key="${esc(item.wkKey)}">${item.done ? '✓' : ''}</button>
+                            <div class="task-body">
+                              <div class="task-title">${esc(item.title)}</div>
+                            </div>
+                            <div class="task-footer">
+                              <div class="task-meta">
+                                ${item.time ? `<span class="pill ${lConflict ? 'conflict' : ''}">${esc(item.time)}</span>` : ''}
+                                ${lConflict ? `<span class="pill conflict" title="${esc(lTip)}">⚠ ${lang === 'en' ? 'Overlap' : 'Наложение'}</span>` : ''}
+                                <span class="pill lilac">${lang === 'en' ? 'Learning' : 'Обучение'}</span>
                               </div>
                             </div>
                           </div>
@@ -9559,8 +9951,8 @@
       function getDefaultLearningData() {
         return {
           lessons: [
-            { id: 'learn_l1', title: 'Урок 1: Система планирования без выгорания', schedule: 'Пн, Ср · 19:00', done: false, note: 'Фокус на 3 главных задачах дня и буферах отдыха.' },
-            { id: 'learn_l2', title: 'Урок 2: Контент-воронка и регулярный блог', schedule: 'Пт · 18:00', done: false, note: 'Как превращать одну идею в серию постов.' }
+            { id: 'learn_l1', title: 'Урок 1: Система планирования без выгорания', days: ['mon', 'wed'], date: '', time: '19:00', done: false, doneDays: {}, doneWeekStart: '', note: 'Фокус на 3 главных задачах дня и буферах отдыха.' },
+            { id: 'learn_l2', title: 'Урок 2: Контент-воронка и регулярный блог', days: ['fri'], date: '', time: '18:00', done: false, doneDays: {}, doneWeekStart: '', note: 'Как превращать одну идею в серию постов.' }
           ],
           notes: [
             { id: 'learn_n1', title: 'Правило 20 минут между задачами', tag: 'Продуктивность', body: 'Оставляйте минимум 20 минут между слотами, чтобы не копить усталость и спокойно переключаться.' },
@@ -9585,72 +9977,118 @@
         return state.learning;
       }
 
+      function isLessonDoneThisWeekRU(les) {
+        const curWeek = getWeekStartISO(todayISO());
+        if (!les || !Array.isArray(les.days) || les.days.length === 0) return Boolean(les && les.done);
+        if (les.doneWeekStart !== curWeek) return false;
+        const doneDays = les.doneDays || {};
+        return les.days.every(d => Boolean(doneDays[d]));
+      }
+
+      function formatLessonDateRU(iso) {
+        if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(String(iso))) return iso || '';
+        const [y, m, d] = String(iso).split('-');
+        return `${d}.${m}.${y}`;
+      }
+
       function renderLearning() {
         const l = ensureLearningState();
-        const isAdm = isAdminUser();
+        const isAdm = hasProAccess();
+        const isEn = getLang() === 'en';
+        const shortNames = tr('weekdaysShort');
         const activeTag = l.activeTagFilter || 'all';
-        const filteredNotes = activeTag === 'all' ? l.notes : l.notes.filter(n => n.tag === activeTag);
-        const doneCount = l.lessons.filter(x => x.done).length;
+        const filteredNotes = activeTag === 'all' ? l.notes : l.notes.filter(n => Array.isArray(n.tags) ? n.tags.includes(activeTag) : n.tag === activeTag);
+        const doneCount = l.lessons.filter(isLessonDoneThisWeekRU).length;
 
         return `
           <section class="section-hero">
             <div>
-              <div class="hero-kicker">ОБУЧЕНИЕ И НАВЫКИ</div>
-              <h1 class="hero-title">Обучение</h1>
+              <div class="hero-kicker">${isEn ? 'LEARNING & SKILLS' : 'ОБУЧЕНИЕ И НАВЫКИ'}</div>
+              <h1 class="hero-title">${isEn ? 'Learning' : 'Обучение'}</h1>
               <p class="hero-sub">${isAdm
-                ? 'Управляйте уроками, конспектами и полезными ссылками. У вас полный доступ администратора.'
-                : 'Просматривайте уроки, конспекты и полезные материалы. Редактирование и добавление своих заметок будет доступно в Pro-версии.'}</p>
+                ? (isEn ? 'Weekly classes, recurring or one-off lessons, and tagged study notes you can filter anytime.' : 'Еженедельные занятия, повторяющиеся или разовые уроки и заметки с тегами, которые удобно фильтровать в любой момент.')
+                : (isEn ? 'Browse lessons, notes, and helpful materials. Editing and adding your own notes will be available in Pro.' : 'Просматривайте уроки, конспекты и полезные материалы. Редактирование и добавление своих заметок будет доступно в Pro-версии.')}</p>
             </div>
             <div class="hero-stats">
               <div class="stat-pill">
                 <div class="stat-val">${doneCount}/${l.lessons.length}</div>
-                <div class="stat-lbl">уроков пройдено</div>
+                <div class="stat-lbl">${isEn ? 'lessons done' : 'уроков пройдено'}</div>
               </div>
               <div class="stat-pill">
                 <div class="stat-val">${l.notes.length}</div>
-                <div class="stat-lbl">конспектов</div>
+                <div class="stat-lbl">${isEn ? 'study notes' : 'конспектов'}</div>
               </div>
               <div class="stat-pill">
                 <div class="stat-val">${l.links.length}</div>
-                <div class="stat-lbl">ссылок</div>
+                <div class="stat-lbl">${isEn ? 'links' : 'ссылок'}</div>
               </div>
             </div>
           </section>
 
-          <div class="card">
-            <div class="card-head">
-              <div class="card-title">📅 Уроки и занятия</div>
-              <button type="button" class="btn btn-soft-lime btn-sm" id="btnLearnAddLesson">+ Добавить урок</button>
+          <div class="learning-grid">
+          <div class="card learning-area-lessons">
+            <div class="card-head" style="flex-wrap:wrap;gap:8px;">
+              <div>
+                <div class="card-title">📅 ${isEn ? 'Lessons & Sessions' : 'Уроки и занятия'}</div>
+                <div class="card-sub">${isEn ? 'Repeating classes by weekday or one-off lessons with date and time' : 'Повторяющиеся занятия по дням недели или разовые уроки с датой и временем'}</div>
+              </div>
+              <button type="button" class="btn btn-soft-lime btn-sm" id="btnLearnAddLesson">+ ${isEn ? 'Add' : 'Добавить'}</button>
             </div>
             ${l.lessons.length ? `
               <div class="list-stack">
-                ${l.lessons.map(les => `
-                  <div class="task-row ${les.done ? 'done' : ''}">
-                    <button type="button" class="check-btn ${les.done ? 'checked' : ''}" data-learn-toggle-lesson="${esc(les.id)}" aria-label="Отметить урок">${les.done ? '✓' : ''}</button>
+                ${l.lessons.map(les => {
+                  const doneAll = isLessonDoneThisWeekRU(les);
+                  const weekdaysTxt = Array.isArray(les.days) && les.days.length
+                    ? les.days.map(dk => shortNames[WEEKDAY_KEYS.indexOf(dk)]).filter(Boolean).join(', ')
+                    : '';
+                  const lConflict = (!doneAll && les.time) ? findTimeConflict({ date: les.date || '', days: Array.isArray(les.days) ? les.days : [], time: les.time, ignoreType: 'lesson', ignoreId: les.id }) : null;
+                  const lTip = lConflict ? `${lConflict.source}: ${lConflict.title} (${lConflict.time})` : '';
+                  return `
+                  <div class="task-row ${doneAll ? 'done' : ''} ${lConflict ? 'conflict' : ''}" ${lTip ? `title="${esc(lTip)}"` : ''}>
+                    <button type="button" class="check-btn ${doneAll ? 'checked' : ''}" data-learn-toggle-lesson="${esc(les.id)}" aria-label="Отметить урок">${doneAll ? '✓' : ''}</button>
                     <div class="task-body">
                       <div class="task-title">${esc(les.title)}</div>
                       <div class="task-meta">
-                        ${les.schedule ? `<span class="pill">${esc(les.schedule)}</span>` : ''}
+                        ${weekdaysTxt ? `<span class="pill lime">${esc(weekdaysTxt)}</span>` : ''}
+                        ${les.date ? `<span class="pill lilac">${esc(formatLessonDateRU(les.date))}</span>` : ''}
+                        ${les.time ? `<span class="pill ${lConflict ? 'conflict' : 'lilac'}">${esc(les.time)}</span>` : ''}
+                        ${lConflict ? `<span class="pill conflict" title="${esc(lTip)}">⚠ ${isEn ? 'Overlap' : 'Наложение'}</span>` : ''}
+                        ${(!weekdaysTxt && !les.date && !les.time && les.schedule) ? `<span class="pill">${esc(les.schedule)}</span>` : ''}
                         ${les.note ? `<span style="font-size:12.5px;color:var(--text-muted);">${esc(les.note)}</span>` : ''}
                       </div>
                     </div>
                     <div class="task-actions">
+                      <button type="button" class="mini-action" data-learn-cal-lesson="${esc(les.id)}" title="Добавить в календарь (Google / Apple)" aria-label="Добавить в календарь" style="display:inline-flex;align-items:center;justify-content:center;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></button>
+                      <button type="button" class="mini-action" data-learn-edit-lesson="${esc(les.id)}" title="Редактировать">✎</button>
                       <button type="button" class="mini-action del" data-learn-del-lesson="${esc(les.id)}" title="Удалить">✕</button>
                     </div>
                   </div>
-                `).join('')}
+                `;
+                }).join('')}
               </div>
-            ` : '<div class="empty-note">Уроков пока нет.</div>'}
+            ` : '<div class="empty-note">Уроков пока нет. Нажмите «+ Добавить», чтобы создать регулярное или разовое занятие.</div>'}
           </div>
 
-          <div class="card" style="margin-top:16px;">
+          <div class="card learning-area-notes">
             <div class="card-head" style="flex-wrap:wrap;gap:8px;">
-              <div class="card-title">📝 Конспекты</div>
-              <div class="row-gap" style="flex-wrap:wrap;gap:6px;">
-                <button type="button" class="filter-toggle-btn ${activeTag === 'all' ? 'active' : ''}" data-learn-tag="all">Все</button>
-                ${l.tags.map(tg => `<button type="button" class="filter-toggle-btn ${activeTag === tg ? 'active' : ''}" data-learn-tag="${esc(tg)}">${esc(tg)}</button>`).join('')}
-                <button type="button" class="btn btn-soft-lime btn-sm" id="btnLearnAddNote">+ Конспект</button>
+              <div>
+                <div class="card-title">📝 ${isEn ? 'Study Notes' : 'Конспекты и заметки'}</div>
+                <div class="card-sub">${isEn ? 'Notes by lesson or topic with tag filter' : 'Заметки по урокам и темам с фильтром по тегам'}</div>
               </div>
+              <div class="row-gap" style="flex-wrap:wrap;gap:6px;">
+                <button type="button" class="btn btn-soft btn-sm" id="btnManageLearningTags">🏷 ${isEn ? 'Tags' : 'Теги'}</button>
+                <button type="button" class="btn btn-soft-lime btn-sm" id="btnLearnAddNote">+ ${isEn ? 'Note' : 'Конспект'}</button>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;margin-bottom:10px;">
+              <label for="learningTagFilterSelect" style="font-size:11.5px;font-weight:700;color:var(--text-muted);white-space:nowrap;">${isEn ? 'Filter:' : 'Фильтр:'}</label>
+              <select id="learningTagFilterSelect" style="width:auto;max-width:210px;height:28px;padding:3px 22px 3px 10px;font-size:12px;font-weight:600;line-height:1.2;border-radius:999px;">
+                <option value="all" ${activeTag === 'all' ? 'selected' : ''}>${isEn ? 'All tags' : 'Все теги'} (${l.notes.length})</option>
+                ${l.tags.map(tg => {
+                  const cnt = l.notes.filter(n => Array.isArray(n.tags) ? n.tags.includes(tg) : n.tag === tg).length;
+                  return `<option value="${esc(tg)}" ${activeTag === tg ? 'selected' : ''}>${esc(tg)} (${cnt})</option>`;
+                }).join('')}
+              </select>
             </div>
             ${filteredNotes.length ? `
               <div class="list-stack">
@@ -9659,8 +10097,8 @@
                     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
                       <div style="font-weight:800;font-size:14px;color:var(--primary);">${esc(n.title)}</div>
                       <div style="display:flex;align-items:center;gap:6px;">
-                        ${n.tag ? `<span class="pill lilac" style="font-size:10.5px;">${esc(n.tag)}</span>` : ''}
-                        <button type="button" class="mini-action del" data-learn-del-note="${esc(n.id)}" title="Удалить">✕</button>
+                        ${(Array.isArray(n.tags) && n.tags.length ? n.tags : (n.tag ? [n.tag] : [])).map(tg => `<span class="pill lilac" style="font-size:10.5px;">${esc(tg)}</span>`).join('')}
+                        <button type="button" class="mini-action" data-learn-edit-note="${esc(n.id)}" title="Редактировать">✎</button><button type="button" class="mini-action del" data-learn-del-note="${esc(n.id)}" title="Удалить">✕</button>
                       </div>
                     </div>
                     <div style="font-size:13.5px;line-height:1.45;margin-top:6px;white-space:pre-wrap;">${esc(n.body)}</div>
@@ -9670,9 +10108,12 @@
             ` : '<div class="empty-note">По этому фильтру конспектов нет.</div>'}
           </div>
 
-          <div class="card" style="margin-top:16px;">
+          <div class="card proj-card-links learning-area-links">
             <div class="card-head">
-              <div class="card-title">🔗 Полезные ссылки</div>
+              <div>
+                <div class="card-title">🔗 ${isEn ? 'Links & Materials' : 'Полезные ссылки'}</div>
+                <div class="card-sub">${isEn ? 'Courses, videos, docs, and study resources' : 'Курсы, видео, документы и материалы для обучения'}</div>
+              </div>
               <button type="button" class="btn btn-soft-lime btn-sm" id="btnLearnAddLink">+ Ссылка</button>
             </div>
             ${l.links.length ? `
@@ -9684,50 +10125,274 @@
                       ${k.desc ? `<div style="font-size:12.5px;color:var(--text-muted);margin-top:2px;">${esc(k.desc)}</div>` : ''}
                     </div>
                     <div class="task-actions">
-                      <button type="button" class="mini-action del" data-learn-del-link="${esc(k.id)}" title="Удалить">✕</button>
+                      <button type="button" class="mini-action" data-learn-edit-link="${esc(k.id)}" title="${getLang() === 'en' ? 'Edit' : 'Редактировать'}">✎</button>
+                      <button type="button" class="mini-action del" data-learn-del-link="${esc(k.id)}" title="${getLang() === 'en' ? 'Delete' : 'Удалить'}">✕</button>
                     </div>
                   </div>
                 `).join('')}
               </div>
             ` : '<div class="empty-note">Ссылок пока нет.</div>'}
           </div>
+          </div>
         `;
       }
 
       function bindLearningEvents() {
         const l = ensureLearningState();
-        const isAdm = isAdminUser();
+        const isAdm = hasProAccess();
         const guard = () => {
           if (!isAdm) { showProFeatureModal('learning_edit'); return false; }
           return true;
         };
 
-        document.querySelectorAll('[data-learn-tag]').forEach(btn => {
+        const tagSel = document.getElementById('learningTagFilterSelect');
+        if (tagSel) tagSel.addEventListener('change', () => {
+          l.activeTagFilter = tagSel.value || 'all';
+          saveLocalOnly();
+          render();
+        });
+
+        const manageTagsBtn = document.getElementById('btnManageLearningTags');
+        if (manageTagsBtn) manageTagsBtn.addEventListener('click', () => {
+          if (!guard()) return;
+          const openTagsModal = () => {
+            const tags = l.tags || ['Общее'];
+            openModal(`
+              <div class="modal-head">
+                <div class="card-title">🏷 Управление тегами</div>
+                <button class="icon-btn" data-close-modal>✕</button>
+              </div>
+              <div class="field">
+                <label>Создать новый тег</label>
+                <div style="display:flex;gap:8px;">
+                  <input type="text" id="mLearningNewTag" placeholder="Например: Монтаж, Английский, Дизайн" style="flex:1;" />
+                  <button type="button" class="btn btn-sm" id="mLearningAddTagBtn">+ Добавить</button>
+                </div>
+              </div>
+              <div class="field">
+                <label>Сохранённые теги (${tags.length})</label>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;max-height:220px;overflow-y:auto;">
+                  ${tags.map(tg => `
+                    <span class="pill lilac" style="display:inline-flex;align-items:center;gap:6px;">
+                      <span>${esc(tg)}</span>
+                      ${tags.length > 1 ? `<button type="button" class="mini-action del" data-m-del-tag="${esc(tg)}" style="padding:1px 5px;font-size:10px;">✕</button>` : ''}
+                    </span>
+                  `).join('')}
+                </div>
+              </div>
+              <div class="row-gap" style="justify-content:flex-end;">
+                <button type="button" class="btn btn-soft" data-close-modal>Готово</button>
+              </div>
+            `, (box) => {
+              box.querySelector('#mLearningAddTagBtn').addEventListener('click', () => {
+                const v = box.querySelector('#mLearningNewTag').value.trim();
+                if (!v || l.tags.includes(v)) return;
+                l.tags.push(v);
+                saveState();
+                openTagsModal();
+                render();
+              });
+              box.querySelectorAll('[data-m-del-tag]').forEach(db => {
+                db.addEventListener('click', () => {
+                  const rm = db.dataset.mDelTag;
+                  l.tags = l.tags.filter(t => t !== rm);
+                  if (l.activeTagFilter === rm) l.activeTagFilter = 'all';
+                  saveState();
+                  openTagsModal();
+                  render();
+                });
+              });
+            });
+          };
+          openTagsModal();
+        });
+
+        document.querySelectorAll('[data-learn-edit-note]').forEach(btn => {
           btn.addEventListener('click', () => {
-            l.activeTagFilter = btn.dataset.learnTag;
-            saveLocalOnly();
-            render();
+            if (!guard()) return;
+            const n = (l.notes || []).find(x => x.id === btn.dataset.learnEditNote);
+            if (!n) return;
+            let selTags = Array.isArray(n.tags) && n.tags.length ? n.tags.slice() : (n.tag ? [n.tag] : []);
+            openModal(`
+              <div class="modal-head">
+                <div class="card-title">Редактировать конспект</div>
+                <button class="icon-btn" data-close-modal>✕</button>
+              </div>
+              <div class="field"><label>Заголовок</label><input id="mnEditTitle" type="text" value="${esc(n.title || '')}" /></div>
+              <div class="field">
+                <label>Теги</label>
+                <div class="weekday-chips">
+                  ${(l.tags || []).map(tg => `<button type="button" class="weekday-chip ${selTags.includes(tg) ? 'active' : ''}" data-mn-tag="${esc(tg)}">${esc(tg)}</button>`).join('')}
+                </div>
+              </div>
+              <div class="field"><label>Текст</label><textarea id="mnEditBody" rows="4">${esc(n.body || '')}</textarea></div>
+              <div class="row-gap" style="justify-content:flex-end;margin-top:12px;">
+                <button type="button" class="btn btn-soft" data-close-modal>Отмена</button>
+                <button type="button" class="btn" id="mnEditSave">Сохранить</button>
+              </div>
+            `, (box) => {
+              box.querySelectorAll('[data-mn-tag]').forEach(ch => {
+                ch.addEventListener('click', () => {
+                  const tg = ch.dataset.mnTag;
+                  if (selTags.includes(tg)) { selTags = selTags.filter(x => x !== tg); ch.classList.remove('active'); }
+                  else { selTags.push(tg); ch.classList.add('active'); }
+                });
+              });
+              box.querySelector('#mnEditSave').addEventListener('click', () => {
+                n.title = box.querySelector('#mnEditTitle').value.trim() || n.title;
+                n.body = box.querySelector('#mnEditBody').value;
+                n.tags = selTags.slice();
+                n.tag = selTags[0] || '';
+                saveState(); closeModal(); render();
+              });
+            });
           });
         });
 
-        const addLesson = document.getElementById('btnLearnAddLesson');
-        if (addLesson) addLesson.addEventListener('click', () => {
+        const openLessonModalRU = (id = null) => {
           if (!guard()) return;
+          const existing = id ? (l.lessons || []).find(x => x.id === id) : null;
+          const shortNames = tr('weekdaysShort');
+          let selectedDays = existing && Array.isArray(existing.days) ? existing.days.slice() : (existing ? [] : ['tue', 'thu']);
           openModal(`
-            <h2 class="modal-title">Новый урок</h2>
-            <div class="field"><label>Название</label><input id="mlTitle" type="text" placeholder="Например: Урок 3: Монтаж Reels" /></div>
-            <div class="field"><label>Расписание</label><input id="mlSched" type="text" placeholder="Например: Чт · 19:00" /></div>
-            <div class="field"><label>Краткая заметка</label><textarea id="mlNote" rows="2"></textarea></div>
+            <div class="modal-head">
+              <div class="card-title">${existing ? 'Редактировать занятие' : 'Добавить урок или занятие'}</div>
+              <button class="icon-btn" data-close-modal>✕</button>
+            </div>
+            <div class="field">
+              <label>Название</label>
+              <input id="mlTitle" type="text" value="${esc(existing ? existing.title : '')}" placeholder="Например: Урок испанского / Гитара / Модуль курса" />
+            </div>
+            <div class="field">
+              <label>Повторяющиеся дни недели (необязательно)</label>
+              <div class="weekday-chips" id="mlDays">
+                ${WEEKDAY_KEYS.map((dk, idx) => `
+                  <button type="button" class="weekday-chip ${selectedDays.includes(dk) ? 'active' : ''}" data-les-day="${dk}">${shortNames[idx]}</button>
+                `).join('')}
+              </div>
+            </div>
+            <div class="grid-equal-2" style="gap:10px;">
+              <div class="field">
+                <label>Время (необязательно)</label>
+                <input id="mlTime" type="time" value="${esc(existing ? (existing.time || '') : '')}" />
+              </div>
+              <div class="field">
+                <label>Дата (для разового, необязательно)</label>
+                <input id="mlDate" type="date" value="${esc(existing ? (existing.date || '') : '')}" />
+              </div>
+            </div>
+            <div class="field">
+              <label>Краткая заметка (необязательно)</label>
+              <textarea id="mlNote" rows="2" placeholder="Ссылка на урок, тема или напоминание">${esc(existing ? (existing.note || '') : '')}</textarea>
+            </div>
             <div class="row-gap" style="justify-content:flex-end;margin-top:12px;">
               <button type="button" class="btn btn-soft" data-close-modal>Отмена</button>
               <button type="button" class="btn" id="mlSave">Сохранить</button>
             </div>
           `, (box) => {
+            box.querySelectorAll('[data-les-day]').forEach(chip => {
+              chip.addEventListener('click', () => {
+                const dk = chip.dataset.lesDay;
+                if (selectedDays.includes(dk)) {
+                  selectedDays = selectedDays.filter(x => x !== dk);
+                  chip.classList.remove('active');
+                } else {
+                  selectedDays.push(dk);
+                  chip.classList.add('active');
+                }
+              });
+            });
             box.querySelector('#mlSave').addEventListener('click', () => {
               const t = box.querySelector('#mlTitle').value.trim();
               if (!t) return;
-              l.lessons.push({ id: uid('les'), title: t, schedule: box.querySelector('#mlSched').value.trim(), note: box.querySelector('#mlNote').value.trim(), done: false });
+              const timeVal = box.querySelector('#mlTime').value.trim();
+              const dateVal = box.querySelector('#mlDate').value.trim();
+              const noteVal = box.querySelector('#mlNote').value.trim();
+              if (timeVal) {
+                const lConflict = findTimeConflict({
+                  date: dateVal,
+                  days: selectedDays,
+                  time: timeVal,
+                  ignoreType: existing ? 'lesson' : '',
+                  ignoreId: existing ? existing.id : ''
+                });
+                if (lConflict) {
+                  const isEn = getLang() === 'en';
+                  alert(isEn
+                    ? `Time conflict (less than 20 min gap) with ${lConflict.source}: "${lConflict.title}" (${lConflict.time}). Please pick another time.`
+                    : `Наложение по времени (меньше 20 минут) с «${lConflict.source}: ${lConflict.title}» (${lConflict.time}). Выберите другое время.`);
+                  return;
+                }
+              }
+              if (existing) {
+                existing.title = t;
+                existing.days = selectedDays.slice();
+                existing.time = timeVal;
+                existing.date = dateVal;
+                existing.note = noteVal;
+                if (!selectedDays.length) {
+                  existing.doneDays = {};
+                  existing.doneWeekStart = '';
+                }
+              } else {
+                l.lessons.push({
+                  id: uid('les'),
+                  title: t,
+                  days: selectedDays.slice(),
+                  time: timeVal,
+                  date: dateVal,
+                  note: noteVal,
+                  done: false,
+                  doneDays: {},
+                  doneWeekStart: ''
+                });
+              }
               saveState(); closeModal(); render();
+            });
+          });
+        };
+
+        const addLesson = document.getElementById('btnLearnAddLesson');
+        if (addLesson) addLesson.addEventListener('click', () => openLessonModalRU(null));
+
+        document.querySelectorAll('[data-learn-edit-lesson]').forEach(btn => {
+          btn.addEventListener('click', () => openLessonModalRU(btn.dataset.learnEditLesson));
+        });
+
+        document.querySelectorAll('[data-learn-cal-lesson]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (!hasProAccess()) { showProFeatureModal('calendar_sync'); return; }
+            const les = l.lessons.find(x => x.id === btn.dataset.learnCalLesson);
+            if (!les) return;
+            const fakeTask = {
+              id: les.id,
+              title: les.title,
+              date: les.date || todayISO(),
+              time: les.time || '',
+              notes: les.note || ''
+            };
+            openModal(`
+              <div class="pro-modal-box">
+                <span class="pro-modal-kicker">${isAdminUser() ? '👑 Доступ администратора' : '✨ Pro-функция'}</span>
+                <h2 class="modal-title" style="margin:0;">Добавить занятие в календарь</h2>
+                <p style="margin:0;font-size:14px;line-height:1.5;color:var(--text);">Выберите, куда добавить «<strong>${esc(les.title)}</strong>»:</p>
+                <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px;">
+                  <button type="button" class="btn" id="btnLesCalGoogle" style="justify-content:center;">📅 Добавить в Google Календарь</button>
+                  <button type="button" class="btn btn-soft" id="btnLesCalApple" style="justify-content:center;">🍎 Добавить в Apple Календарь (.ics)</button>
+                </div>
+                <div style="display:flex;justify-content:flex-end;margin-top:8px;">
+                  <button type="button" class="btn btn-soft btn-sm" data-close-modal>Закрыть</button>
+                </div>
+              </div>
+            `, (box) => {
+              box.querySelector('#btnLesCalGoogle').addEventListener('click', () => {
+                window.open(buildGoogleCalendarUrlRU(fakeTask), '_blank', 'noopener');
+                closeModal();
+              });
+              box.querySelector('#btnLesCalApple').addEventListener('click', () => {
+                downloadAppleCalendarICSRU(fakeTask);
+                closeModal();
+              });
             });
           });
         });
@@ -9736,7 +10401,19 @@
           btn.addEventListener('click', () => {
             if (!guard()) return;
             const item = l.lessons.find(x => x.id === btn.dataset.learnToggleLesson);
-            if (item) { item.done = !item.done; saveState(); render(); }
+            if (!item) return;
+            if (Array.isArray(item.days) && item.days.length > 0) {
+              const curWeek = getWeekStartISO(todayISO());
+              const doneAll = isLessonDoneThisWeekRU(item);
+              item.doneWeekStart = curWeek;
+              item.doneDays = {};
+              if (!doneAll) {
+                item.days.forEach(d => { item.doneDays[d] = true; });
+              }
+            } else {
+              item.done = !item.done;
+            }
+            saveState(); render();
           });
         });
 
@@ -9799,6 +10476,38 @@
               if (!t || !u) return;
               l.links.unshift({ id: uid('lnk'), title: t, url: u, desc: box.querySelector('#mkDesc').value.trim() });
               saveState(); closeModal(); render();
+            });
+          });
+        });
+
+        document.querySelectorAll('[data-learn-edit-link]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (!guard()) return;
+            const k = (l.links || []).find(x => x.id === btn.dataset.learnEditLink);
+            if (!k) return;
+            const isEn = getLang() === 'en';
+            openModal(`
+              <div class="modal-head">
+                <div class="card-title">${isEn ? 'Edit link' : 'Редактировать ссылку'}</div>
+                <button class="icon-btn" data-close-modal>✕</button>
+              </div>
+              <div class="field"><label>${isEn ? 'Title' : 'Название'}</label><input id="mkTitle" type="text" value="${esc(k.title || '')}" /></div>
+              <div class="field"><label>URL</label><input id="mkUrl" type="url" value="${esc(k.url || '')}" /></div>
+              <div class="field"><label>${isEn ? 'Description' : 'Описание'}</label><input id="mkDesc" type="text" value="${esc(k.desc || '')}" /></div>
+              <div class="row-gap" style="justify-content:flex-end;margin-top:12px;">
+                <button type="button" class="btn btn-soft" data-close-modal>${isEn ? 'Cancel' : 'Отмена'}</button>
+                <button type="button" class="btn" id="mkSave">${isEn ? 'Save' : 'Сохранить'}</button>
+              </div>
+            `, (box) => {
+              box.querySelector('#mkSave').addEventListener('click', () => {
+                const t = box.querySelector('#mkTitle').value.trim();
+                const u = box.querySelector('#mkUrl').value.trim();
+                if (!t || !u) return;
+                k.title = t;
+                k.url = u;
+                k.desc = box.querySelector('#mkDesc').value.trim();
+                saveState(); closeModal(); render();
+              });
             });
           });
         });
@@ -13828,6 +14537,50 @@
           await pushToCloud();
         }
       }, 15000);
+
+      function ensureCalendarFeedTokenRU() {
+        state.settings = state.settings || {};
+        if (!state.settings.calendarFeedToken) {
+          state.settings.calendarFeedToken = 'cg_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+          try { saveLocalOnly(); } catch (_) {}
+        }
+        return state.settings.calendarFeedToken;
+      }
+
+      document.addEventListener('click', (e) => {
+        const tomBtn = e.target.closest('[data-tomorrow-task]');
+        if (!tomBtn) return;
+        e.preventDefault();
+        const tid = tomBtn.dataset.tomorrowTask;
+        const t = (state.tasks || []).find(x => x.id === tid);
+        if (!t) return;
+        const base = new Date();
+        base.setDate(base.getDate() + 1);
+        const pad = n => String(n).padStart(2, '0');
+        t.date = `${base.getFullYear()}-${pad(base.getMonth() + 1)}-${pad(base.getDate())}`;
+        saveState();
+        render();
+        showToast(getLang() === 'en' ? 'Moved to tomorrow →' : 'Перенесено на завтра →');
+      });
+
+      document.addEventListener('click', (e) => {
+        const tlBtn = e.target.closest('[data-toggle-today-lesson], [data-toggle-week-lesson]');
+        if (!tlBtn) return;
+        const id = tlBtn.dataset.toggleTodayLesson || tlBtn.dataset.toggleWeekLesson;
+        const wkKey = tlBtn.dataset.wkKey || getWeekdayKeyFromISO(todayISO());
+        const les = ((state.learning && state.learning.lessons) || []).find(x => x.id === id);
+        if (!les) return;
+        if (Array.isArray(les.days) && les.days.length) {
+          const curWeek = getWeekStartISO(todayISO());
+          if (les.doneWeekStart !== curWeek) { les.doneWeekStart = curWeek; les.doneDays = {}; }
+          les.doneDays = les.doneDays || {};
+          les.doneDays[wkKey] = !les.doneDays[wkKey];
+        } else {
+          les.done = !les.done;
+        }
+        saveState();
+        render();
+      });
 
     })();
   </script>
