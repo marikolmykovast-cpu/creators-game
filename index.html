@@ -4168,6 +4168,7 @@
           </div>
           <button class="btn btn-soft btn-sm" id="btnCloudSync" title="Облако" style="padding:7px 10px;font-size:12px;white-space:nowrap;">☁</button>
           <button class="btn btn-soft btn-sm" id="btnTopAuth" style="padding:7px 10px;font-size:12px;white-space:nowrap;">Войти</button>
+          <button class="icon-btn has-badge" id="btnSharedCenter" title="Общий доступ">👥<span class="updates-badge" id="sharedBadgeDot" style="display:none;"></span></button>
           <button class="icon-btn has-badge" id="btnUpdates" title="Что нового">✨<span class="updates-badge" id="updatesBadge" style="display:none;"></span></button>
           <button class="icon-btn" id="btnSettings" title="Настройки">⚙</button>
           <button class="icon-btn primary" id="btnQuickAdd" title="Добавить">+</button>
@@ -4250,6 +4251,26 @@
       };
 
       const APP_UPDATES = [
+        {
+          version: 'v1.4',
+          date: '2026-12-20',
+          title_ru: 'Обновлённая верхняя панель, общий доступ и календарь',
+          title_en: 'Cleaner Top Bar, Shared Access & Calendar Button',
+          items_ru: [
+            'Кнопка «Выйти» перенесена из верхней панели в раздел «Настройки» — шапка стала чище и компактнее.',
+            'В верхней панели появилась кнопка «Общий доступ» (👥) со счётчиком входящих приглашений: видно, чем поделились с вами и чем поделились вы (для Pro-доступа и администратора).',
+            'Кнопки добавления задачи в Google и Apple Календарь объединены в одну кнопку с выбором календаря внутри.',
+            'В разделе «Блог» сокращены названия кнопок («План», «Банк идей», «Календарь», «Поделиться»), а при расшаривании уточнено, что остальные разделы планера защищены и недоступны другим пользователям.',
+            'У просроченных задач убрана сплошная красная заливка карточки — теперь аккуратно подсвечивается только дата.'
+          ],
+          items_en: [
+            'Moved the Sign Out button from the top bar into Settings for a cleaner header.',
+            'Added the Shared Access (👥) button with an unread badge to the top bar to track items shared with you and by you (Pro & admin).',
+            'Combined Google and Apple Calendar export into a single task button with a choice dialog.',
+            'Shortened Blog buttons to Plan, Ideas bank, Calendar, and Share, and clarified privacy rules when sharing.',
+            'Removed the full red background fill on overdue task cards — only the date badge is highlighted now.'
+          ]
+        },
         {
           version: 'v1.3',
           date: '2026-12-19',
@@ -7405,7 +7426,7 @@
       };
 
       function showTaskCalendarChoiceModal(taskId) {
-        const isAdm = isAdminUser();
+        const isAdm = hasProAccess();
         const task = taskId ? (state.tasks || []).find(t => t.id === taskId) : null;
         openModal(`
           <div class="pro-modal-box">
@@ -7451,7 +7472,7 @@
           showTaskCalendarChoiceModal(taskId);
           return;
         }
-        if (isAdminUser() && (keyOrName === 'share_task' || keyOrName === 'share_project' || keyOrName === 'share_blog')) {
+        if (hasProAccess() && (keyOrName === 'share_task' || keyOrName === 'share_project' || keyOrName === 'share_blog')) {
           openAdminQuickShareModal(keyOrName, taskId);
           return;
         }
@@ -8286,62 +8307,360 @@
         showToast('Файл .ics для Apple Календаря скачан 📅');
       }
 
-      function openAdminQuickShareModal(scope, taskId) {
-        let title = 'Поделиться';
-        let text = '';
-        if (scope === 'share_task' && taskId) {
-          const task = (state.tasks || []).find(t => t.id === taskId);
-          if (!task) return;
-          const proj = task.projectId ? (state.projects || []).find(pr => pr.id === task.projectId) : null;
-          title = 'Поделиться задачей';
-          text = `Задача: ${task.title}` +
-            (task.date ? `\nДата: ${task.date}${task.time ? ' ' + task.time : ''}` : '') +
-            (proj ? `\nПроект: ${proj.name}` : '') +
-            (task.notes ? `\nЗаметка: ${task.notes}` : '') +
-            `\n\nСоздано в Creator Game`;
-        } else if (scope === 'share_project') {
-          const cur = (state.projects || []).find(pr => pr.id === state.activeProjectId) || (state.projects || [])[0];
-          if (!cur) return;
-          const tasks = (state.tasks || []).filter(t => t.projectId === cur.id);
-          title = `Поделиться проектом: ${cur.name}`;
-          text = `Проект: ${cur.name}` + (cur.tagline ? `\n${cur.tagline}` : '') +
-            (tasks.length ? `\n\nЗадачи:\n` + tasks.map(t => `${t.done ? '✓' : '○'} ${t.title}${t.date ? ' (' + t.date + ')' : ''}`).join('\n') : '');
-        } else if (scope === 'share_blog') {
-          const posts = (state.blogPosts || []).filter(bp => !isBlogPostPublished(bp));
-          title = 'Поделиться планом блога';
-          text = `Контент-план блога (${posts.length}):\n` +
-            posts.map(bp => `• [${bp.platform}] ${bp.title}${bp.date ? ' — ' + bp.date : ''}`).join('\n');
+      let ownedSharesCache = [];
+      let receivedSharesCache = [];
+      let cloudFreeAccess = false;
+
+      function hasProAccess() {
+        return isAdminUser() || Boolean(cloudFreeAccess);
+      }
+
+      async function checkMyFreeProAccessRU() {
+        if (!isCloudConfigured() || !authSession || !authSession.user) {
+          cloudFreeAccess = false;
+          return false;
         }
+        if (isAdminUser()) {
+          cloudFreeAccess = true;
+          return true;
+        }
+        const myEmail = getCurrentUserEmailLower();
+        if (!myEmail) return false;
+        try {
+          const res = await fetch(`${PUBLIC_SUPABASE_URL}/rest/v1/free_access_emails?email=eq.${encodeURIComponent(myEmail)}&select=email`, {
+            headers: getCloudAuthHeaders()
+          });
+          if (!res.ok) return false;
+          const rows = await res.json().catch(() => []);
+          cloudFreeAccess = Array.isArray(rows) && rows.length > 0;
+          return cloudFreeAccess;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function updateSharedBadgeRU() {
+        const dot = document.getElementById('sharedBadgeDot');
+        if (!dot) return;
+        const cnt = (receivedSharesCache || []).length;
+        if (cnt > 0 && hasProAccess()) {
+          dot.textContent = cnt > 9 ? '9+' : String(cnt);
+          dot.style.display = 'block';
+        } else {
+          dot.style.display = 'none';
+        }
+      }
+
+      function openSharedCenterModalRU() {
+        if (!hasProAccess()) {
+          showProFeatureModal('share_project');
+          return;
+        }
+        const rec = receivedSharesCache || [];
+        const own = ownedSharesCache || [];
+        const typeLabel = (t) => t === 'task' ? 'Задача' : (t === 'project' ? 'Проект' : (t === 'blog' ? 'Блог' : t));
         openModal(`
           <div class="pro-modal-box">
-            <span class="pro-modal-kicker">👑 Доступ администратора</span>
-            <h2 class="modal-title" style="margin:0;">${esc(title)}</h2>
-            <p class="pro-modal-desc" style="font-size:13px;color:var(--text-muted);">Вы делитесь <strong>только этим ${scope === 'share_task' ? 'элементом (задачей)' : (scope === 'share_project' ? 'проектом' : 'разделом «Блог»')}</strong> — весь остальной планер и все остальные разделы надёжно защищены и недоступны для просмотра другим пользователям.</p>
-            <ul class="pro-modal-list" style="font-size:12.5px;color:var(--text-muted);">
-              <li>В живом совместном доступе доступны два варианта: <strong>только для просмотра</strong> или <strong>для редактирования</strong></li>
-              <li>Сейчас можно скопировать готовую карточку для отправки в Telegram, WhatsApp или почту</li>
-            </ul>
-            <textarea id="adminShareText" rows="7" style="width:100%;font-size:13px;border-radius:12px;padding:10px;border:1px solid var(--border);background:var(--surface-soft);color:var(--text);">${esc(text)}</textarea>
-            <div class="row-gap" style="justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <h2 class="modal-title" style="margin:0;">👥 Общий доступ</h2>
+              <button type="button" class="btn btn-soft btn-sm" id="btnRefreshSharesRU">↻ Обновить</button>
+            </div>
+            <p class="pro-modal-desc" style="font-size:13px;color:var(--text-muted);">Здесь собраны все задачи, проекты и разделы «Блог», которыми поделились с вами или поделились вы. Остальные разделы планера всегда скрыты и защищены.</p>
+
+            <div style="font-size:11.5px;font-weight:800;color:var(--primary);text-transform:uppercase;">Поделились со мной (${rec.length})</div>
+            <div style="display:flex;flex-direction:column;gap:6px;max-height:190px;overflow-y:auto;">
+              ${rec.length ? rec.map(s => `
+                <div style="border:1px solid var(--border);border-radius:12px;padding:9px 11px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <div>
+                    <div style="font-size:13px;font-weight:700;color:var(--primary);">${esc(s.title || typeLabel(s.resource_type))}</div>
+                    <div style="font-size:11.5px;color:var(--text-muted);">От: ${esc(s.owner_email || '—')} · ${esc(typeLabel(s.resource_type))}</div>
+                  </div>
+                  <span class="pill ${s.access_level === 'edit' ? 'lime' : 'lilac'}" style="font-size:10.5px;">${s.access_level === 'edit' ? 'Редактирование' : 'Только просмотр'}</span>
+                </div>
+              `).join('') : '<div class="empty-note" style="font-size:12.5px;padding:8px;">С вами пока ничем не поделились.</div>'}
+            </div>
+
+            <div style="font-size:11.5px;font-weight:800;color:var(--primary);text-transform:uppercase;margin-top:4px;">Поделился я (${own.length})</div>
+            <div style="display:flex;flex-direction:column;gap:6px;max-height:190px;overflow-y:auto;">
+              ${own.length ? own.map(s => `
+                <div style="border:1px solid var(--border);border-radius:12px;padding:9px 11px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <div>
+                    <div style="font-size:13px;font-weight:700;color:var(--primary);">${esc(s.title || typeLabel(s.resource_type))}</div>
+                    <div style="font-size:11.5px;color:var(--text-muted);">Кому: ${esc(s.recipient_email || '—')} · ${s.access_level === 'edit' ? 'Редактирование' : 'Только просмотр'}</div>
+                  </div>
+                  <button type="button" class="btn btn-soft btn-sm" data-center-revoke="${esc(s.id)}" style="color:var(--danger);">Отозвать</button>
+                </div>
+              `).join('') : '<div class="empty-note" style="font-size:12.5px;padding:8px;">Вы пока ничем не делились.</div>'}
+            </div>
+
+            <div class="row-gap" style="justify-content:flex-end;margin-top:4px;">
               <button type="button" class="btn btn-soft" data-close-modal>Закрыть</button>
-              <button type="button" class="btn" id="btnCopyAdminShare">📋 Скопировать</button>
             </div>
           </div>
         `, (box) => {
-          box.querySelector('#btnCopyAdminShare').addEventListener('click', async () => {
-            const ta = box.querySelector('#adminShareText');
-            try {
-              await navigator.clipboard.writeText(ta.value);
-              showToast('Скопировано в буфер обмена 📋');
-            } catch (_) {
-              ta.select();
-              document.execCommand('copy');
-              showToast('Скопировано в буфер обмена 📋');
-            }
+          box.querySelector('#btnRefreshSharesRU').addEventListener('click', async () => {
+            await pullSharedResourcesRU();
+            updateSharedBadgeRU();
+            openSharedCenterModalRU();
+          });
+          box.querySelectorAll('[data-center-revoke]').forEach(b => {
+            b.addEventListener('click', async () => {
+              if (await deleteShareRecordRU(b.dataset.centerRevoke)) {
+                showToast('Доступ отозван');
+                updateSharedBadgeRU();
+                openSharedCenterModalRU();
+              }
+            });
           });
         });
       }
 
+      function getCurrentUserEmailLower() {
+        return authSession && authSession.user && authSession.user.email
+          ? String(authSession.user.email).trim().toLowerCase()
+          : '';
+      }
+
+      function generateShareTokenRU() {
+        if (window.crypto && window.crypto.getRandomValues) {
+          const arr = new Uint8Array(12);
+          window.crypto.getRandomValues(arr);
+          return Array.from(arr, b => b.toString(16).padStart(2, '0')).join('');
+        }
+        return 'sh_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+      }
+
+      function buildSharePayloadRU(resourceType, resourceId) {
+        if (resourceType === 'task') {
+          const t = (state.tasks || []).find(x => x.id === resourceId);
+          if (!t) return null;
+          const proj = t.projectId ? (state.projects || []).find(pr => pr.id === t.projectId) : null;
+          return { task: t, projectName: proj ? proj.name : '' };
+        }
+        if (resourceType === 'project') {
+          const pr = (state.projects || []).find(x => x.id === resourceId);
+          if (!pr) return null;
+          const tasks = (state.tasks || []).filter(t => t.projectId === pr.id);
+          return { project: pr, tasks };
+        }
+        if (resourceType === 'blog') {
+          return {
+            blogPosts: state.blogPosts || [],
+            ideas: state.ideas || [],
+            blogPlatforms: (state.ui && state.ui.blogPlatforms) || ['TikTok', 'Instagram', 'Telegram', 'YouTube']
+          };
+        }
+        return null;
+      }
+
+      async function pullSharedResourcesRU() {
+        if (!isCloudConfigured() || !authSession || !authSession.user) return;
+        try {
+          let res = await fetch(`${PUBLIC_SUPABASE_URL}/rest/v1/shared_resources?select=*&order=updated_at.desc`, {
+            headers: getCloudAuthHeaders()
+          });
+          if (res.status === 401 && await refreshCloudSession()) {
+            res = await fetch(`${PUBLIC_SUPABASE_URL}/rest/v1/shared_resources?select=*&order=updated_at.desc`, {
+              headers: getCloudAuthHeaders()
+            });
+          }
+          if (!res.ok) return;
+          const rows = await res.json();
+          if (!Array.isArray(rows)) return;
+          const myId = authSession.user.id;
+          ownedSharesCache = rows.filter(r => r.owner_id === myId);
+          receivedSharesCache = rows.filter(r => r.owner_id !== myId);
+          updateSharedBadgeRU();
+        } catch (_) {}
+      }
+
+      async function createShareRecordRU({ resourceType, resourceId, title, recipientEmail, accessLevel }) {
+        if (!isCloudConfigured() || !authSession || !authSession.user) {
+          return { ok: false, error: 'Войдите в аккаунт, чтобы делиться разделами.' };
+        }
+        const payload = buildSharePayloadRU(resourceType, resourceId);
+        if (!payload) return { ok: false, error: 'Не удалось найти элемент для отправки.' };
+        const cleanEmail = String(recipientEmail || '').trim().toLowerCase();
+        if (!cleanEmail || !cleanEmail.includes('@')) {
+          return { ok: false, error: 'Введите корректный email получателя.' };
+        }
+        const body = {
+          owner_id: authSession.user.id,
+          owner_email: getCurrentUserEmailLower(),
+          recipient_email: cleanEmail,
+          share_token: generateShareTokenRU(),
+          resource_type: resourceType,
+          resource_id: resourceId || '',
+          title: title || resourceType,
+          access_level: accessLevel === 'edit' ? 'edit' : 'view',
+          link_enabled: false,
+          payload,
+          payload_updated_at: Date.now(),
+          updated_by_email: getCurrentUserEmailLower()
+        };
+        try {
+          const res = await fetch(`${PUBLIC_SUPABASE_URL}/rest/v1/shared_resources`, {
+            method: 'POST',
+            headers: getCloudAuthHeaders({ 'Content-Type': 'application/json', 'Prefer': 'return=representation' }),
+            body: JSON.stringify(body)
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            return { ok: false, error: (data && data.message) || 'Не удалось создать доступ. Проверьте, что выполнен SQL shared_resources_setup_ru.sql в Creator Game Public.' };
+          }
+          const created = Array.isArray(data) ? data[0] : data;
+          if (created) ownedSharesCache.unshift(created);
+          return { ok: true, share: created };
+        } catch (_) {
+          return { ok: false, error: 'Ошибка сети при создании доступа.' };
+        }
+      }
+
+      async function updateShareRecordRU(id, patch) {
+        try {
+          const res = await fetch(`${PUBLIC_SUPABASE_URL}/rest/v1/shared_resources?id=eq.${encodeURIComponent(id)}`, {
+            method: 'PATCH',
+            headers: getCloudAuthHeaders({ 'Content-Type': 'application/json', 'Prefer': 'return=representation' }),
+            body: JSON.stringify(patch)
+          });
+          if (!res.ok) return false;
+          const rows = await res.json().catch(() => []);
+          const updated = Array.isArray(rows) ? rows[0] : rows;
+          if (updated) {
+            ownedSharesCache = ownedSharesCache.map(s => s.id === id ? updated : s);
+          }
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      async function deleteShareRecordRU(id) {
+        try {
+          const res = await fetch(`${PUBLIC_SUPABASE_URL}/rest/v1/shared_resources?id=eq.${encodeURIComponent(id)}`, {
+            method: 'DELETE',
+            headers: getCloudAuthHeaders()
+          });
+          if (!res.ok) return false;
+          ownedSharesCache = ownedSharesCache.filter(s => s.id !== id);
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function openAdminQuickShareModal(scope, taskId) {
+        let resourceType = 'blog';
+        let resourceId = 'blog';
+        let title = 'Раздел «Блог»';
+        if (scope === 'share_task' && taskId) {
+          const t = (state.tasks || []).find(x => x.id === taskId);
+          if (!t) return;
+          resourceType = 'task';
+          resourceId = t.id;
+          title = t.title || 'Задача';
+        } else if (scope === 'share_project') {
+          const cur = (state.projects || []).find(pr => pr.id === state.activeProjectId) || (state.projects || [])[0];
+          if (!cur) return;
+          resourceType = 'project';
+          resourceId = cur.id;
+          title = `Проект: ${cur.name}`;
+        }
+
+        const renderLiveModal = () => {
+          const existing = (ownedSharesCache || []).filter(s => s.resource_type === resourceType && String(s.resource_id || '') === String(resourceId));
+          const typeLabel = resourceType === 'task' ? 'задачей' : (resourceType === 'project' ? 'проектом' : 'разделом «Блог»');
+          openModal(`
+            <div class="pro-modal-box">
+              <span class="pro-modal-kicker">👑 Живой совместный доступ</span>
+              <h2 class="modal-title" style="margin:0;">Поделиться: ${esc(title)}</h2>
+              <p class="pro-modal-desc" style="font-size:13px;color:var(--text-muted);">Вы делитесь <strong>только этой ${typeLabel}</strong> — весь остальной планер и все остальные разделы надёжно защищены и недоступны для просмотра другим пользователям.</p>
+              <ul class="pro-modal-list" style="font-size:12.5px;color:var(--text-muted);">
+                <li>Доступны два варианта: <strong>только для просмотра</strong> или <strong>для редактирования</strong></li>
+                <li>Отозвать доступ можно в любой момент</li>
+              </ul>
+
+              <div style="background:var(--surface-soft);border:1px solid var(--border);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;">
+                <input type="email" id="ruShareEmail" placeholder="email@example.com" style="width:100%;" />
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <select id="ruShareAccess" style="flex:1;min-width:160px;">
+                    <option value="view">Только для просмотра</option>
+                    <option value="edit">Для редактирования</option>
+                  </select>
+                  <button type="button" class="btn btn-sm" id="btnRuShareCreate">Поделиться по email</button>
+                </div>
+                <div id="ruShareErr" style="display:none;color:var(--danger);font-size:12.5px;font-weight:700;"></div>
+              </div>
+
+              <div style="font-size:11.5px;font-weight:800;color:var(--primary);text-transform:uppercase;margin-top:2px;">Активные доступы (${existing.length})</div>
+              <div style="display:flex;flex-direction:column;gap:6px;max-height:190px;overflow-y:auto;">
+                ${existing.length ? existing.map(s => `
+                  <div style="border:1px solid var(--border);border-radius:12px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <div>
+                      <div style="font-size:13px;font-weight:700;color:var(--primary);">${esc(s.recipient_email || '—')}</div>
+                      <span class="pill ${s.access_level === 'edit' ? 'lime' : 'lilac'}" style="font-size:10.5px;">${s.access_level === 'edit' ? 'Редактирование' : 'Только просмотр'}</span>
+                    </div>
+                    <div style="display:flex;gap:6px;">
+                      <button type="button" class="btn btn-soft btn-sm" data-ru-share-toggle="${esc(s.id)}" data-curr="${esc(s.access_level)}">${s.access_level === 'edit' ? 'В просмотр' : 'В редактирование'}</button>
+                      <button type="button" class="btn btn-soft btn-sm" data-ru-share-del="${esc(s.id)}" style="color:var(--danger);">Отозвать</button>
+                    </div>
+                  </div>
+                `).join('') : '<div class="empty-note" style="font-size:12.5px;padding:8px;">Пока никому не отправлено.</div>'}
+              </div>
+
+              <div class="row-gap" style="justify-content:flex-end;margin-top:4px;">
+                <button type="button" class="btn btn-soft" data-close-modal>Закрыть</button>
+              </div>
+            </div>
+          `, (box) => {
+            box.querySelector('#btnRuShareCreate').addEventListener('click', async () => {
+              const btn = box.querySelector('#btnRuShareCreate');
+              const errEl = box.querySelector('#ruShareErr');
+              errEl.style.display = 'none';
+              btn.disabled = true;
+              btn.textContent = 'Отправка…';
+              const res = await createShareRecordRU({
+                resourceType,
+                resourceId,
+                title,
+                recipientEmail: box.querySelector('#ruShareEmail').value,
+                accessLevel: box.querySelector('#ruShareAccess').value
+              });
+              btn.disabled = false;
+              btn.textContent = 'Поделиться по email';
+              if (!res.ok) {
+                errEl.textContent = res.error;
+                errEl.style.display = 'block';
+                return;
+              }
+              showToast('Доступ открыт ✦');
+              renderLiveModal();
+            });
+            box.querySelectorAll('[data-ru-share-toggle]').forEach(b => {
+              b.addEventListener('click', async () => {
+                const next = b.dataset.curr === 'edit' ? 'view' : 'edit';
+                if (await updateShareRecordRU(b.dataset.ruShareToggle, { access_level: next })) {
+                  showToast('Права обновлены');
+                  renderLiveModal();
+                }
+              });
+            });
+            box.querySelectorAll('[data-ru-share-del]').forEach(b => {
+              b.addEventListener('click', async () => {
+                if (await deleteShareRecordRU(b.dataset.ruShareDel)) {
+                  showToast('Доступ отозван');
+                  renderLiveModal();
+                }
+              });
+            });
+          });
+        };
+
+        renderLiveModal();
+        pullSharedResourcesRU().then(() => {
+          if (document.getElementById('ruShareEmail')) renderLiveModal();
+        }).catch(() => {});
+      }
       function renderGCalMiniBtn(task) {
         if (!task) return '';
         const calBtns = task.date ? `
@@ -10216,6 +10535,7 @@
               adminStorageHealth = null;
               adminStorageHealthError = '';
               adminUsersError = '';
+              cloudFreeAccess = false; ownedSharesCache = []; receivedSharesCache = []; updateSharedBadgeRU();
               try { diaryDrawingsCache.clear(); diaryDrawingsCloudSynced.clear(); } catch (_) {}
               saveStoredSession(null);
               localGuestMode = false;
@@ -12842,6 +13162,8 @@
         e.stopPropagation();
         showProFeatureModal(pbtn.dataset.proFeature, pbtn.dataset.taskId || '');
       });
+      const _btnSharedCenter = document.getElementById('btnSharedCenter');
+      if (_btnSharedCenter) _btnSharedCenter.addEventListener('click', openSharedCenterModalRU);
       document.getElementById('btnUpdates').addEventListener('click', openUpdatesModal);
       document.getElementById('btnSettings').addEventListener('click', openSettingsModal);
       document.getElementById('btnQuickAdd').addEventListener('click', () => openTaskModal(null, { date: todayISO(), slot: 'day' }));
@@ -13005,9 +13327,7 @@
           return;
         }
         if (authSession && authSession.user) {
-          btn.style.display = 'inline-flex';
-          btn.textContent = isEn ? 'Log out' : 'Выйти';
-          btn.title = authSession.user.email || '';
+          btn.style.display = 'none';
         } else if (isCloudConfigured()) {
           btn.style.display = 'inline-flex';
           btn.textContent = isEn ? 'Sign in' : 'Войти';
@@ -13431,6 +13751,7 @@
         renderNav();
         updateTopAuthButton();
         updateUpdatesBadge();
+        updateSharedBadgeRU();
         const app = document.getElementById('app');
         const prevTrackerScroll = app.querySelector('.tracker-scroll');
         if (prevTrackerScroll) lastHabitTrackerScrollLeft = prevTrackerScroll.scrollLeft;
@@ -13476,6 +13797,7 @@
         render();
         if (isCloudConfigured() && authSession && authSession.user) {
           const syncedOk = await pullFromCloud(false);
+          checkMyFreeProAccessRU().then(() => { pullSharedResourcesRU(); });
           initialCloudSyncDone = Boolean(syncedOk);
           if (syncedOk && pendingCloudPush) {
             pendingCloudPush = false;
