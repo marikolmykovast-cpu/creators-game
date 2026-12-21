@@ -4068,6 +4068,8 @@
     .theme-preview-banner {
       position: fixed;
       top: 0;
+      bottom: auto !important;
+      height: auto !important;
       left: 0;
       right: 0;
       z-index: 9999;
@@ -4089,7 +4091,7 @@
       font-weight: 600;
     }
     @media (min-width: 768px) {
-      .theme-preview-banner { bottom: 20px; }
+      /* top-anchored banner */
     }
     .theme-preview-banner .tpb-actions {
       display: inline-flex;
