@@ -7782,12 +7782,7 @@
           <section class="section-hero">
             <div>
               <div class="hero-kicker">${tr('heroHomeKicker')} · ${formatDisplayDate(t)}</div>
-              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-                <h1 class="hero-title">${esc(getGreeting())}</h1>
-                <button class="btn btn-soft btn-sm" id="btnQuickEditName" style="padding:5px 11px;font-size:12px;">
-                  ${(state.profile && state.profile.name && state.profile.name.trim()) ? '✎ ' + (getLang() === 'en' ? 'Name' : 'Имя') : '+ ' + (getLang() === 'en' ? 'Add your name' : 'Указать имя')}
-                </button>
-              </div>
+              <h1 class="hero-title">${esc(getGreeting())}</h1>
               <p class="hero-sub">${tr('heroHomeSub')}</p>
             </div>
             <div class="hero-stats">
