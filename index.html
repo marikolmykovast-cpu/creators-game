@@ -4034,18 +4034,17 @@
 
     /* === Compact JSON Export Footer (matching Global EN) === */
     .bottom-backup-footer {
-      width: 100%;
-      max-width: 1240px;
-      margin: 14px auto 10px auto !important;
-      padding: 0 14px;
-      box-sizing: border-box;
-      display: flex;
+      width: 100% !important;
+      max-width: none !important;
+      margin: 18px 0 24px 0 !important;
+      padding: 0 16px !important;
+      box-sizing: border-box !important;
+      display: flex !important;
       justify-content: center !important;
-      align-items: center;
-      text-align: center;
-      align-self: center;
-      gap: 6px;
-      flex-wrap: wrap;
+      align-items: center !important;
+      text-align: center !important;
+      gap: 8px !important;
+      flex-wrap: wrap !important;
     }
     .bottom-backup-footer .btn {
       padding: 4px 10px;
@@ -4062,20 +4061,25 @@
     }
 
     /* === Live Theme Preview Banner (non-saving preview for non-admins) === */
+    body.has-theme-preview {
+      padding-top: 56px;
+    }
     .theme-preview-banner {
       position: fixed;
-      left: 50%;
-      bottom: 78px;
-      transform: translateX(-50%);
-      z-index: 950;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 9999;
       display: flex;
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
       justify-content: center;
-      max-width: calc(100vw - 24px);
-      padding: 10px 14px;
-      border-radius: 999px;
+      width: 100%;
+      max-width: none;
+      box-sizing: border-box;
+      padding: 9px 14px;
+      border-radius: 0 0 16px 16px;
       background: var(--surface);
       color: var(--text);
       border: 1.5px solid var(--primary);
@@ -4113,6 +4117,21 @@
       font-size: 14px;
       line-height: 1.5;
       color: var(--text);
+    }
+    #modalContent ul,
+    #modalContent ol,
+    #calSyncInfoPanel ul,
+    #calSyncInfoPanel ol,
+    .pro-modal-list {
+      margin: 6px 0 10px 0 !important;
+      padding-left: 34px !important;
+      list-style-position: outside !important;
+    }
+    #modalContent li,
+    #calSyncInfoPanel li,
+    .pro-modal-list li {
+      padding-left: 2px !important;
+      text-align: left !important;
     }
     .pro-modal-list {
       margin: 0;
@@ -4311,7 +4330,7 @@
           items_ru: [
             'Контроль времени: задачи и тренировки резервируют окно 20 минут — при наложении появляется янтарная рамка и бейдж «⚠ Наложение».',
             'Сортировка: задачи на Главной и в Неделе теперь выстраиваются строго по времени (9:00 перед 10:00), затем без времени.',
-            'Скоро в расширенной Pro-версии: рукописный ввод в Дневнике, раздел «Обучение», синхронизация с Google и Apple Календарём, темы Aqua и тёмная (базовая Calm Sage остаётся бесплатной), расшаривание проектов, задач и Блога, а также переключение на English.'
+            'Скоро в расширенной Pro-версии: рукописный ввод в Дневнике, раздел «Обучение», синхронизация с Google и Apple Календарём, темы Aqua и тёмная (в базовой версии остаётся основная тема Calm Sage), расшаривание проектов, задач и Блога, а также переключение на English.'
           ],
           items_en: [
             'Time conflict guard: tasks and workouts reserve a 20-minute window with an amber border and Overlap badge.',
@@ -6004,6 +6023,7 @@
               habits: true,
               blog: true,
               health: true,
+              learning: true,
               projects: true,
               diary: true
             },
@@ -7341,16 +7361,21 @@
       function updateThemePreviewBanner() {
         const old = document.getElementById('themePreviewBanner');
         if (old) old.remove();
-        if (!tempPreviewTheme || tempPreviewTheme === 'sage' || isAdminUser()) return;
-        const name = tempPreviewTheme === 'dark' ? 'Тёмная' : 'Aqua';
+        if (!tempPreviewTheme || tempPreviewTheme === 'sage' || hasProAccess()) {
+          document.body.classList.remove('has-theme-preview');
+          return;
+        }
+        document.body.classList.add('has-theme-preview');
+        const isEn = getLang() === 'en';
+        const name = tempPreviewTheme === 'dark' ? (isEn ? 'Dark' : 'Тёмная') : 'Aqua';
         const div = document.createElement('div');
         div.id = 'themePreviewBanner';
         div.className = 'theme-preview-banner';
         div.innerHTML = `
-          <span>👁 Предпросмотр темы «${name}» · Сохранение в Pro-версии</span>
+          <span>👁 ${isEn ? `Previewing “${name}” theme · Any active edit returns to base Calm Sage` : `Предпросмотр темы «${name}» · При попытке активного действия тема автоматически вернётся в базовую (Calm Sage)`}</span>
           <span class="tpb-actions">
-            <button type="button" class="btn btn-sm" id="btnBannerProInfo">Подробнее о Pro</button>
-            <button type="button" class="btn btn-soft btn-sm" id="btnBannerRevertTheme">Вернуться к Calm Sage</button>
+            <button type="button" class="btn btn-sm" id="btnBannerProInfo">${isEn ? 'About Pro' : 'Подробнее о Pro'}</button>
+            <button type="button" class="btn btn-soft btn-sm" id="btnBannerRevertTheme">${isEn ? 'Back to Calm Sage' : 'Вернуться к Calm Sage'}</button>
           </span>
         `;
         document.body.appendChild(div);
@@ -7396,7 +7421,7 @@
           title: 'Сохранение дополнительных тем оформления',
           desc: 'Вы можете свободно просматривать темы «Aqua» и «Тёмная» прямо сейчас в режиме предпросмотра. Постоянное сохранение темы появится в Pro-версии.',
           bullets: [
-            'Основная тема Calm Sage всегда бесплатна и активна по умолчанию',
+            'В базовой версии доступна основная тема Calm Sage',
             'Aqua — светлая редакционная палитра с морским акцентом',
             'Тёмная тема — мягкий контраст для комфортной работы вечером'
           ]
@@ -10890,6 +10915,7 @@
           { id: 'habits', label: tr('tabs.habits') },
           { id: 'blog', label: tr('tabs.blog') },
           { id: 'health', label: tr('tabs.health') },
+          { id: 'learning', label: isEn ? 'Learning' : 'Обучение' },
           { id: 'projects', label: tr('tabs.projects') },
           { id: 'diary', label: tr('tabs.diary') }
         ];
@@ -11078,7 +11104,26 @@
           const btnProDark = box.querySelector('#btnProThemeDark');
           if (btnProDark) btnProDark.addEventListener('click', () => handleThemePick('dark'));
           const btnProSharing = box.querySelector('#btnProSharing');
-          if (btnProSharing) btnProSharing.addEventListener('click', () => showProFeatureModal('share_project'));
+          if (btnProSharing) btnProSharing.addEventListener('click', () => {
+            const isEn = getLang() === 'en';
+            openModal(`
+              <div class="pro-modal-box">
+                <span class="pro-modal-kicker">ℹ️ ${isEn ? 'How sharing works' : 'Как работает общий доступ'}</span>
+                <h2 class="modal-title" style="margin:0;">${isEn ? 'Sharing projects, tasks & Blog' : 'Расшаривание проектов, задач и раздела «Блог»'}</h2>
+                <p class="pro-modal-desc">${isEn
+                  ? 'You can share a specific task, a project, or the Blog section directly from that item, or manage all active shares via the 👥 button in the top bar.'
+                  : 'Делиться можно конкретной задачей, проектом или разделом «Блог» — прямо из нужной карточки или через иконку 👥 в верхней панели. Весь остальной планер и все остальные разделы надёжно защищены и недоступны для просмотра другим пользователям.'}</p>
+                <ul class="pro-modal-list">
+                  <li>${isEn ? 'Two access modes: view-only or edit' : 'Два варианта доступа: только для просмотра или для редактирования'}</li>
+                  <li>${isEn ? 'Collaborator edits sync back automatically' : 'Правки соавторов с правом редактирования подтягиваются автоматически'}</li>
+                  <li>${isEn ? 'Revoke access anytime from the 👥 panel' : 'Отозвать доступ можно в любой момент через панель 👥'}</li>
+                </ul>
+                <div class="row-gap" style="justify-content:flex-end;margin-top:8px;">
+                  <button type="button" class="btn" data-close-modal>${isEn ? 'Got it' : 'Понятно'}</button>
+                </div>
+              </div>
+            `);
+          });
           const btnProCal = box.querySelector('#btnProCalendarSync');
           if (btnProCal) btnProCal.addEventListener('click', () => showProFeatureModal('calendar_sync'));
           const btnF = box.querySelector('#btnSetFemale');
@@ -14612,6 +14657,23 @@
         const panel = document.getElementById('calSyncInfoPanel');
         if (panel) panel.classList.toggle('hidden');
       });
+
+      document.addEventListener('click', (e) => {
+        if (!tempPreviewTheme || tempPreviewTheme === 'sage' || hasProAccess()) return;
+        const target = e.target;
+        if (!target || typeof target.closest !== 'function') return;
+        if (target.closest('#themePreviewBanner') || target.closest('#modalBackdrop') || target.closest('#btnSettings') || target.closest('#btnLangRu') || target.closest('#btnLangEn') || target.closest('.nav-tab') || target.closest('[data-tab]') || target.closest('#btnUpdates') || target.closest('#btnSharedCenter') || target.closest('#btnCalSyncInfo')) {
+          return;
+        }
+        const isAction = target.closest('.check-btn, .switch, .mini-action, #btnQuickAdd, #btnSaveDiaryThought, #btnAddTodayTask, #btnAddManifest, #btnCloseDay, #btnLearnAddLesson, #btnLearnAddNote, #btnLearnAddLink, #btnManageLearningTags, [data-toggle-task], [data-edit-task], [data-del-task], [data-tomorrow-task], [data-toggle-habit], [data-toggle-today-workout], [data-toggle-today-lesson], [data-toggle-week-lesson], [data-toggle-today-blog]');
+        if (!isAction) return;
+        e.preventDefault();
+        e.stopPropagation();
+        tempPreviewTheme = null;
+        applyTheme((state.ui && state.ui.theme) || 'sage');
+        updateThemePreviewBanner();
+        showToast(getLang() === 'en' ? 'Preview ended: returned to base Calm Sage theme' : 'Предпросмотр завершён: возврат к базовой теме Calm Sage');
+      }, true);
 
     })();
   </script>
