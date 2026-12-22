@@ -11579,6 +11579,7 @@
               adminStorageHealth = null;
               adminStorageHealthError = '';
               adminUsersError = '';
+              adminAutoFetched = false;
               cloudFreeAccess = false; ownedSharesCache = []; receivedSharesCache = []; updateSharedBadgeRU();
               try { diaryDrawingsCache.clear(); diaryDrawingsCloudSynced.clear(); } catch (_) {}
               saveStoredSession(null);
@@ -14399,6 +14400,7 @@
       let adminStorageHealthError = '';
       let adminUsersError = '';
       let adminLoading = false;
+      let adminAutoFetched = false;
       let adminFilter = 'all';
 
       function isAdminUser() {
@@ -14424,6 +14426,8 @@
 
       async function fetchAdminData(silent = false) {
         if (!isAdminUser() || !isCloudConfigured()) return;
+        if (adminLoading) return;
+        adminAutoFetched = true;
         adminLoading = true;
         if (!silent && state.activeTab === 'admin') render();
         try {
@@ -14821,6 +14825,10 @@
         else if (t === 'admin' && isAdminUser()) {
           app.innerHTML = renderAdminView();
           bindAdminEvents();
+          if (!adminAutoFetched && !adminLoading && isCloudConfigured()) {
+            adminAutoFetched = true;
+            setTimeout(() => fetchAdminData(false), 0);
+          }
           return;
         }
         else app.innerHTML = renderHome();
