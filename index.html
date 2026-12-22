@@ -4229,6 +4229,24 @@
       border: 1px solid #B91C1C !important;
     }
 
+  
+    /* === FIX: Week current-day highlight border in Aqua & Dark (RU + EN) === */
+    :root[data-theme="aqua"]:not([data-mode="dark"]) .day-card.today {
+      border: 2px solid #2E8B99 !important;
+      box-shadow: 0 0 0 1px rgba(46, 139, 153, 0.2), 0 8px 20px rgba(22, 43, 58, 0.08) !important;
+    }
+    :root[data-mode="dark"] .day-card.today {
+      border: 2px solid #B58E95 !important;
+      box-shadow: 0 0 0 1px rgba(181, 142, 149, 0.35), 0 8px 24px rgba(0, 0, 0, 0.28) !important;
+    }
+
+  
+    /* === FIX: Manifestation card header wrap & overflow protection === */
+    .manifest-card { min-width: 0; max-width: 100%; overflow: hidden; }
+    .manifest-card-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; max-width: 100%; }
+    .manifest-card-actions { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; margin-left: auto; max-width: 100%; }
+    .manifest-card .mini-action { min-width: 24px; height: 24px; padding: 0 7px; font-size: 11px; box-sizing: border-box; }
+
   </style>
 </head>
 <body>
@@ -8055,9 +8073,9 @@
               <div class="manifest-grid">
                 ${visibleMans.map(m => `
                   <div class="manifest-card ${m.manifested ? 'manifested' : ''}" style="${m.manifested && m.hiddenFromBoard ? 'opacity:0.75;' : ''}">
-                    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-                      <span class="manifest-state">${esc(m.status)}</span>
-                      <div style="display:flex;gap:4px;align-items:center;">
+                    <div class="manifest-card-head">
+                      <span class="manifest-state">${esc(isEn ? (m.manifested ? 'Manifested' : 'In flow') : (m.manifested ? 'Проявилось' : 'В потоке'))}</span>
+                      <div class="manifest-card-actions">
                         ${m.manifested ? `<button type="button" class="mini-action" data-hide-man="${m.id}" title="${m.hiddenFromBoard ? (isEn ? 'Restore to board' : 'Вернуть на доску') : (isEn ? 'Hide from board (keeps diary entry)' : 'Скрыть с доски (запись в дневнике сохранится)')}">${m.hiddenFromBoard ? (isEn ? 'Show' : 'Показать') : (isEn ? 'Hide' : 'Скрыть')}</button>` : ''}
                         <button class="mini-action" data-toggle-man="${m.id}"> ${m.manifested ? '✓' : '○'}</button>
                         <button class="mini-action" data-edit-man="${m.id}">✎</button>
