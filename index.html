@@ -4201,6 +4201,34 @@
       border-color: #F59E0B !important;
     }
 
+  
+    /* === DANGER ZONE: Account Deletion === */
+    .danger-zone-box {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(220, 38, 38, 0.35);
+      background: rgba(220, 38, 38, 0.06);
+    }
+    :root[data-mode="dark"] .danger-zone-box {
+      border-color: rgba(248, 113, 113, 0.45);
+      background: rgba(220, 38, 38, 0.12);
+    }
+    .btn-danger-outline {
+      background: transparent !important;
+      color: #DC2626 !important;
+      border: 1px solid rgba(220, 38, 38, 0.5) !important;
+    }
+    :root[data-mode="dark"] .btn-danger-outline {
+      color: #FCA5A5 !important;
+      border-color: rgba(248, 113, 113, 0.6) !important;
+    }
+    .btn-danger-solid {
+      background: #DC2626 !important;
+      color: #FFFFFF !important;
+      border: 1px solid #B91C1C !important;
+    }
+
   </style>
 </head>
 <body>
@@ -4311,6 +4339,20 @@
       };
 
       const APP_UPDATES = [
+        {
+          version: 'v1.5',
+          date: '2026-12-21',
+          title_ru: 'Полное удаление аккаунта',
+          title_en: 'Full Account Deletion',
+          items_ru: [
+            'В Настройках (блок «Опасная зона») добавлена возможность полностью удалить свой аккаунт и все данные из облака и браузера с двойным подтверждением.',
+            'После подтверждения удаляются профиль, задачи, проекты, привычки, записи дневника, рисунки и общие доступы — действие необратимо.'
+          ],
+          items_en: [
+            'Added full self-service account deletion in Settings (Danger Zone) with double confirmation.',
+            'Permanently removes your profile, tasks, projects, habits, diary entries, drawings, and shared items from the cloud and browser.'
+          ]
+        },
         {
           version: 'v1.4',
           date: '2026-12-20',
@@ -4803,6 +4845,61 @@
       // ============================================================
       // 20 ЗАКОНЧЕННЫХ ЦИТАТ ИЗ КНИГИ «ИГРА В ОТРАЖЕНИИ СЕБЯ»
       // ============================================================
+      const MAGICAL_QUESTIONS_EN = [
+        'If I truly am the center of the universe, what is longing to be manifested through me today?',
+        'What would I truly love my life to look like right now?',
+        'What if dreams really do come true?',
+        'What if I really can create anything in my life?',
+        'Universe, show me something amazing, magnificent, and wonderful today?',
+        'How amazing, magnificent, adventurous, and abundant can my life be today?',
+        'What success and good fortune can I choose today?',
+        'If I had no past, what would I choose today?',
+        'What else is possible?!',
+        'What energy, space, and awareness can I be to do everything with ease, joy, and delight?!',
+        'What does my dream life truly mean to me?',
+        'What can I create today to build the life of my dreams?',
+        'Where do I need to be, and who do I need to meet or talk to, to create the life of my dreams?',
+        'How do I need to look and dress to create the life of my dreams?',
+        'What amazing thing can I create in my life right now?'
+      ];
+
+      const MAGICAL_QUESTIONS_RU = [
+        'Если я действительно центр вселенной, что стремится проявиться через меня сегодня?',
+        'Какой я на самом деле хочу видеть свою жизнь прямо сейчас?',
+        'А что, если мечты действительно сбываются?',
+        'А что, если я действительно могу создать в своей жизни всё что угодно?',
+        'Вселенная, покажи мне сегодня что-то удивительное, великолепное и прекрасное?',
+        'Насколько удивительной, великолепной, полной приключений и изобилия может быть моя жизнь сегодня?',
+        'Какой успех и удачу я могу выбрать сегодня?',
+        'Если бы у меня не было прошлого, что бы я выбрал(а) сегодня?',
+        'Что ещё возможно?!',
+        'Какой энергией, пространством и осознанностью я могу быть, чтобы делать всё с лёгкостью, радостью и удовольствием?!',
+        'Что для меня на самом деле значит жизнь моей мечты?',
+        'Что я могу создать сегодня, чтобы построить жизнь своей мечты?',
+        'Где мне нужно оказаться и с кем встретиться или поговорить, чтобы создать жизнь своей мечты?',
+        'Как мне нужно выглядеть и одеваться, чтобы создать жизнь своей мечты?',
+        'Какое удивительное событие я могу создать в своей жизни прямо сейчас?'
+      ];
+
+      function pickNextNonRepeatingIndex(usedList, poolLength, avoidIndex = -1) {
+        if (poolLength <= 0) return { index: 0, used: [] };
+        if (poolLength === 1) return { index: 0, used: [0] };
+        const cleanUsed = Array.isArray(usedList)
+          ? Array.from(new Set(usedList.filter(i => typeof i === 'number' && Number.isInteger(i) && i >= 0 && i < poolLength)))
+          : [];
+        let remaining = [];
+        for (let i = 0; i < poolLength; i++) {
+          if (!cleanUsed.includes(i)) remaining.push(i);
+        }
+        let nextUsed = cleanUsed;
+        if (remaining.length === 0) {
+          remaining = Array.from({ length: poolLength }, (_, i) => i).filter(i => i !== avoidIndex);
+          nextUsed = [];
+        }
+        const picked = remaining[Math.floor(Math.random() * remaining.length)];
+        return { index: picked, used: [...nextUsed, picked] };
+      }
+
       const BOOK_QUOTES = [
   {
     "ru": "Наблюдение, ощущения- восприятие - это и есть жизнь.",
@@ -7908,12 +8005,16 @@
             <div class="home-col home-col-left">
             <!-- Старт дня -->
             <div class="card home-block-left home-block-start">
-              <div class="card-head">
-                <div class="card-title">${tr('dayStartTitle')}</div>
-                <span class="pill lilac">${tr('dayStartPill')}</span>
+              <div class="card-head day-start-head" style="gap:8px;flex-wrap:wrap;">
+                <div class="card-title day-start-title">${tr('dayStartTitle')}</div>
+                <div class="day-start-controls" style="display:inline-flex;align-items:center;gap:6px;flex-wrap:nowrap;">
+                  <span class="pill lilac day-start-pill">${tr('dayStartPill')}</span>
+                  <button type="button" class="icon-btn day-start-icon" id="btnMagicQuestionInfo" title="${getLang() === 'en' ? 'How to use Magical Questions' : 'Как работать с магическими вопросами'}" aria-label="${getLang() === 'en' ? 'How to use Magical Questions' : 'Как работать с магическими вопросами'}" style="width:24px;height:24px;font-size:13px;font-weight:800;font-style:italic;font-family:Georgia,serif;">i</button>
+                  <button type="button" class="mini-action day-start-icon" id="btnNextDayQuestion" title="${getLang() === 'en' ? 'Another question' : 'Другой вопрос'}" style="padding:3px 7px;">↻</button>
+                </div>
               </div>
               <div class="prompt-box">
-                <div class="prompt-question">${tr('dayStartPrompt')}</div>
+                <div class="prompt-question">${esc((getLang() === 'en' ? MAGICAL_QUESTIONS_EN : MAGICAL_QUESTIONS_RU)[(state.dayStart && typeof state.dayStart.questionIndex === 'number' ? state.dayStart.questionIndex : 0) % MAGICAL_QUESTIONS_RU.length])}</div>
                 <textarea id="dayStartAnswer" rows="1" placeholder="${tr('dayStartPlaceholder')}">${esc(state.dayStart.answer)}</textarea>
               </div>
               <div class="quote-box">
@@ -10914,6 +11015,124 @@
         `);
       }
 
+
+      function openDeleteAccountModalRU() {
+        if (!authSession || !authSession.user) return;
+        const isEn = getLang() === 'en';
+        const confirmWord = isEn ? 'DELETE' : 'УДАЛИТЬ';
+        const email = authSession.user.email || '';
+        const box = openModal(`
+          <div class="modal-head">
+            <div class="card-title" style="color:#DC2626;">${isEn ? 'Delete account permanently' : 'Удалить аккаунт навсегда'}</div>
+            <button class="icon-btn" data-close-modal>✕</button>
+          </div>
+          <div style="font-size:13.5px;line-height:1.5;color:var(--text);margin-bottom:12px;">
+            ${isEn ? `You are about to permanently delete <strong>${esc(email)}</strong> and all associated data:` : `Вы собираетесь навсегда удалить аккаунт <strong>${esc(email)}</strong> и все связанные данные:`}
+            <ul style="margin:8px 0 0;padding-left:34px !important;list-style-position:outside !important;">
+              ${isEn ? `
+                <li>Tasks, projects, habits, health records, blog plan, and learning notes</li>
+                <li>Diary entries and handwritten drawings</li>
+                <li>Shared items and Pro access records</li>
+                <li>Your authentication profile (cannot be recovered)</li>
+              ` : `
+                <li>Задачи, проекты, привычки, здоровье, блог и обучение</li>
+                <li>Записи дневника и рукописные рисунки</li>
+                <li>Общие доступы и привязку доступа</li>
+                <li>Учётную запись для входа (восстановить нельзя)</li>
+              `}
+            </ul>
+          </div>
+          <div class="field" style="margin-bottom:12px;">
+            <label for="inpConfirmDeleteAccount">${isEn ? `Type <strong>${confirmWord}</strong> to confirm` : `Введите слово <strong>${confirmWord}</strong> для подтверждения`}</label>
+            <input type="text" id="inpConfirmDeleteAccount" autocomplete="off" placeholder="${confirmWord}" />
+          </div>
+          <div id="delAccountError" style="display:none;color:#DC2626;font-size:12.5px;font-weight:700;margin-bottom:10px;"></div>
+          <div class="row-gap" style="justify-content:flex-end;">
+            <button type="button" class="btn btn-soft" data-close-modal>${isEn ? 'Cancel' : 'Отмена'}</button>
+            <button type="button" class="btn btn-danger-solid" id="btnConfirmDeleteAccount" disabled>${isEn ? 'Delete permanently' : 'Удалить навсегда'}</button>
+          </div>
+        `);
+        const inp = box.querySelector('#inpConfirmDeleteAccount');
+        const btn = box.querySelector('#btnConfirmDeleteAccount');
+        const errEl = box.querySelector('#delAccountError');
+        if (inp && btn) {
+          const isMatch = () => {
+            const v = inp.value.trim().toUpperCase();
+            return v === 'УДАЛИТЬ' || v === 'DELETE';
+          };
+          inp.addEventListener('input', () => {
+            btn.disabled = !isMatch();
+          });
+          btn.addEventListener('click', async () => {
+            if (!isMatch()) return;
+            errEl.style.display = 'none';
+            btn.disabled = true;
+            btn.textContent = isEn ? 'Deleting...' : 'Удаляю...';
+            try {
+              if (!authSession || !authSession.access_token) {
+                throw new Error(isEn ? 'Please sign in again before deleting your account.' : 'Войдите в аккаунт заново перед удалением.');
+              }
+              let token = authSession.access_token;
+              let res = await fetch(`${PUBLIC_SUPABASE_URL}/rest/v1/rpc/delete_my_account`, {
+                method: 'POST',
+                headers: {
+                  'apikey': PUBLIC_SUPABASE_KEY,
+                  'Authorization': `Bearer ${token}`,
+                  'Content-Type': 'application/json'
+                },
+                body: '{}'
+              });
+              if (res.status === 401 && typeof refreshCloudSession === 'function' && await refreshCloudSession()) {
+                token = authSession.access_token;
+                res = await fetch(`${PUBLIC_SUPABASE_URL}/rest/v1/rpc/delete_my_account`, {
+                  method: 'POST',
+                  headers: {
+                    'apikey': PUBLIC_SUPABASE_KEY,
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                  },
+                  body: '{}'
+                });
+              }
+              if (!res.ok) {
+                const body = await res.text();
+                throw new Error(body || `HTTP ${res.status}`);
+              }
+              const uidToClear = authSession.user && authSession.user.id ? authSession.user.id : '';
+              try {
+                adminUsersCache = []; adminFreeAccessCache = []; adminStorageHealth = null;
+                adminStorageHealthError = ''; adminUsersError = '';
+                cloudFreeAccess = false; ownedSharesCache = []; receivedSharesCache = [];
+                if (typeof updateSharedBadgeRU === 'function') updateSharedBadgeRU();
+                try { diaryDrawingsCache.clear(); diaryDrawingsCloudSynced.clear(); } catch (_) {}
+                const keysToRemove = [];
+                for (let i = 0; i < localStorage.length; i++) {
+                  const k = localStorage.key(i);
+                  if (k && (k.startsWith(STORAGE_PREFIX) || (uidToClear && k.includes(uidToClear)))) {
+                    keysToRemove.push(k);
+                  }
+                }
+                keysToRemove.forEach(k => localStorage.removeItem(k));
+                if (typeof indexedDB !== 'undefined') {
+                  try { indexedDB.deleteDatabase('creator_game_diary_drawings_v1'); } catch (_) {}
+                  try { indexedDB.deleteDatabase('creators_diary_drawings_v1'); } catch (_) {}
+                }
+              } catch (_) {}
+              saveStoredSession(null);
+              localGuestMode = false;
+              closeModal();
+              render();
+              showToast(isEn ? 'Your account and data have been permanently deleted.' : 'Аккаунт и все данные полностью удалены.');
+            } catch (e) {
+              btn.disabled = false;
+              btn.textContent = isEn ? 'Delete permanently' : 'Удалить навсегда';
+              errEl.textContent = (isEn ? 'Could not delete account: ' : 'Не удалось удалить аккаунт: ') + (e && e.message ? e.message : String(e));
+              errEl.style.display = 'block';
+            }
+          });
+        }
+      }
+
       function openSettingsModal() {
         const isEn = getLang() === 'en';
         const vis = state.ui.visibleTabs || {};
@@ -11070,6 +11289,11 @@
                  <div class="row-gap" style="flex-wrap:wrap;gap:8px;">
                    ${isAdminUser() ? `<button type="button" class="btn btn-sm" id="btnOpenAdminPanel">👑 Админ-панель</button>` : ''}
                    <button type="button" class="btn btn-soft btn-sm" id="btnLogoutAccount">${tr('logoutBtn')}</button>
+                 </div>
+                 <div class="danger-zone-box">
+                   <div style="font-size:11px;font-weight:800;color:#DC2626;text-transform:uppercase;margin-bottom:4px;">${isEn ? 'Danger Zone' : 'Опасная зона'}</div>
+                   <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">${isEn ? 'Permanently delete your account and all cloud data (tasks, diary, drawings, projects, and shares). This cannot be undone.' : 'Полностью удалить аккаунт и все данные в облаке (задачи, дневник, рисунки, проекты и общие доступы). Это действие необратимо.'}</div>
+                   <button type="button" class="btn btn-sm btn-danger-outline" id="btnDeleteAccountStart">${isEn ? 'Delete account' : 'Удалить аккаунт'}</button>
                  </div>`
               : (isCloudConfigured()
                   ? `<button type="button" class="btn btn-sm" id="btnOpenAuthFromSettings">${tr('loginNowBtn')}</button>`
@@ -11326,6 +11550,11 @@
               closeModal();
               render();
             });
+          }
+
+          const delAccBtn = box.querySelector('#btnDeleteAccountStart');
+          if (delAccBtn) {
+            delAccBtn.addEventListener('click', () => openDeleteAccountModalRU());
           }
 
           const restoreBakBtn = box.querySelector('#btnRestoreAutoBackup');
@@ -14658,7 +14887,7 @@
       });
 
       document.addEventListener('click', (e) => {
-        const infoBtn = e.target.closest('#btnCalSyncInfo');
+        const infoBtn = e.target.closest('#btnCalSyncInfo') || target.closest('#btnMagicQuestionInfo');
         if (!infoBtn) return;
         e.preventDefault();
         const panel = document.getElementById('calSyncInfoPanel');
@@ -14681,6 +14910,57 @@
         updateThemePreviewBanner();
         showToast(getLang() === 'en' ? 'Preview ended: returned to base Calm Sage theme' : 'Предпросмотр завершён: возврат к базовой теме Calm Sage');
       }, true);
+
+      if (state.dayStart) {
+        if (typeof state.dayStart.questionIndex !== 'number' || state.dayStart.questionIndex < 0 || state.dayStart.questionIndex >= MAGICAL_QUESTIONS_RU.length) {
+          const pick0 = pickNextNonRepeatingIndex([], MAGICAL_QUESTIONS_RU.length);
+          state.dayStart.questionIndex = pick0.index;
+          state.dayStart.usedQuestionIndices = pick0.used;
+        }
+        if (!Array.isArray(state.dayStart.usedQuestionIndices)) {
+          state.dayStart.usedQuestionIndices = [state.dayStart.questionIndex];
+        }
+      }
+
+      document.addEventListener('click', (e) => {
+        const qBtn = e.target.closest('#btnNextDayQuestion');
+        if (!qBtn) return;
+        e.preventDefault();
+        state.dayStart = state.dayStart || { answer: '', quoteIndex: 0, questionIndex: 0, usedQuestionIndices: [] };
+        const cur = typeof state.dayStart.questionIndex === 'number' ? state.dayStart.questionIndex : -1;
+        const pick = pickNextNonRepeatingIndex(state.dayStart.usedQuestionIndices, MAGICAL_QUESTIONS_RU.length, cur);
+        state.dayStart.questionIndex = pick.index;
+        state.dayStart.usedQuestionIndices = pick.used;
+        saveState();
+        render();
+      });
+
+      document.addEventListener('click', (e) => {
+        const mInfo = e.target.closest('#btnMagicQuestionInfo');
+        if (!mInfo) return;
+        e.preventDefault();
+        const isEn = getLang() === 'en';
+        openModal(`
+          <div class="modal-head">
+            <div class="card-title">✦ ${isEn ? 'How to Use Magical Questions' : 'Как работать с магическими вопросами'}</div>
+            <button class="icon-btn" data-close-modal>✕</button>
+          </div>
+          <div style="font-size:14px;line-height:1.65;color:var(--text);display:flex;flex-direction:column;gap:12px;">
+            ${isEn ? `
+              <p style="margin:0;">These are the most effective questions for shifting the energy of your space and expanding what’s possible. The magic is that they are designed to bypass the limits of the analytical mind and past experience—turning your attention directly toward creating what you truly desire.</p>
+              <p style="margin:0;">An answer can arrive as a sensation in your body, a sudden insight, a mental image, signs around you, or unexpected encounters and events followed by a clear feeling of recognition: <em>“This is it.”</em></p>
+              <p style="margin:0;">When asking a question, don’t try to force an answer with your mind. Before you ask, take a slow breath in and out, speak the question out loud, let it go, and simply observe the space of your life. An answer is received, not created through effort.</p>
+            ` : `
+              <p style="margin:0;">Это самые эффективные вопросы для смены энергии вашего пространства и расширения возможностей. Их магия в том, что они помогают обойти ограничения аналитического ума и прошлого опыта — направляя внимание прямо на создание того, чего вы действительно желаете.</p>
+              <p style="margin:0;">Ответ может прийти как ощущение в теле, внезапный инсайт, мысленный образ, знаки вокруг или неожиданные встречи и события, сопровождаемые ясным чувством узнавания: <em>«Вот оно»</em>.</p>
+              <p style="margin:0;">Задавая вопрос, не пытайтесь придумать ответ усилием ума. Перед тем как спросить, сделайте медленный вдох и выдох, произнесите вопрос вслух, отпустите его и просто наблюдайте за пространством своей жизни. Ответ приходит сам, а не создаётся через напряжение.</p>
+            `}
+          </div>
+          <div class="row-gap" style="justify-content:flex-end;margin-top:12px;">
+            <button type="button" class="btn" data-close-modal>${isEn ? 'Got it' : 'Понятно'}</button>
+          </div>
+        `);
+      });
 
     })();
   </script>
