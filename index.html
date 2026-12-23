@@ -4430,6 +4430,18 @@
 
       const APP_UPDATES = [
         {
+          version: 'v1.7',
+          date: '2026-12-23',
+          title_ru: 'Компактный выпадающий фильтр в дневнике',
+          title_en: 'Compact Diary Feed Dropdown Filter',
+          items_ru: [
+            'Фильтр «Ленты дневника» переведён в компактный выпадающий список (как теги в разделе «Обучение»), чтобы на мобильных экранах всё аккуратно помещалось в одну строку.'
+          ],
+          items_en: [
+            'Switched the Diary feed filter to a compact dropdown matching the Learning tags filter so it stays cleanly on one line on mobile.'
+          ]
+        },
+        {
           version: 'v1.6',
           date: '2026-12-23',
           title_ru: 'Фильтр ленты дневника и автообновление админ-панели',
@@ -10141,11 +10153,11 @@
               const opts = isEn
                 ? [['all', 'All'], ['manifest', 'Manifestations'], ['diary', 'Day end'], ['insight', 'Diary']]
                 : [['all', 'Все'], ['manifest', 'Проявления'], ['diary', 'Итоги дня'], ['insight', 'Дневник']];
-              return `<div class="diary-feed-head">
-                <div class="card-title">${tr('diaryTimelineTitle')}</div>
-                <div class="diary-feed-filter" role="tablist" aria-label="${isEn ? 'Diary filter' : 'Фильтр дневника'}">
-                  ${opts.map(([val, lbl]) => `<button type="button" class="diary-filter-pill ${df === val ? 'active' : ''}" data-diary-filter="${val}">${lbl}</button>`).join('')}
-                </div>
+              return `<div class="diary-feed-head" style="flex-wrap:nowrap;">
+                <div class="card-title" style="min-width:0;white-space:nowrap;">${tr('diaryTimelineTitle')}</div>
+                <select id="diaryFeedFilterSelect" aria-label="${isEn ? 'Diary filter' : 'Фильтр дневника'}" style="width:auto;max-width:170px;height:28px;padding:3px 22px 3px 10px;font-size:12px;font-weight:600;line-height:1.2;border-radius:999px;flex-shrink:0;">
+                  ${opts.map(([val, lbl]) => `<option value="${val}" ${df === val ? 'selected' : ''}>${lbl}</option>`).join('')}
+                </select>
               </div>`;
             })()}
             ${(() => {
@@ -14303,12 +14315,11 @@
       });
       const _btnSharedCenter = document.getElementById('btnSharedCenter');
       if (_btnSharedCenter) _btnSharedCenter.addEventListener('click', openSharedCenterModalRU);
-      document.addEventListener('click', (e) => {
-        const dfBtn = e.target && e.target.closest ? e.target.closest('[data-diary-filter]') : null;
-        if (!dfBtn) return;
-        const val = dfBtn.dataset.diaryFilter || 'all';
+      document.addEventListener('change', (e) => {
+        const sel = e.target && e.target.id === 'diaryFeedFilterSelect' ? e.target : null;
+        if (!sel) return;
         if (!state.ui) state.ui = {};
-        state.ui.diaryFilter = val;
+        state.ui.diaryFilter = sel.value || 'all';
         render();
       });
       document.getElementById('btnUpdates').addEventListener('click', openUpdatesModal);
