@@ -4319,6 +4319,64 @@
       color: #121622 !important;
     }
 
+  
+    /* === Fixed single-row header on Diary feed cards === */
+    .diary-entry-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+      flex-wrap: nowrap;
+      min-width: 0;
+    }
+    .diary-entry-head .diary-tag-mini {
+      flex: 0 1 auto;
+      min-width: 0;
+      max-width: 44%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 10.5px;
+      padding: 3px 8px;
+    }
+    .diary-entry-meta {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex: 0 0 auto;
+      margin-left: auto;
+      white-space: nowrap;
+    }
+    .diary-entry-date {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .diary-entry-meta .mini-action {
+      width: 24px;
+      height: 24px;
+      min-width: 24px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    @media (max-width: 480px) {
+      .diary-entry-head .diary-tag-mini {
+        font-size: 10px;
+        padding: 3px 7px;
+      }
+      .diary-entry-date {
+        font-size: 10.5px;
+      }
+      .diary-entry-meta {
+        gap: 4px;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -4429,6 +4487,18 @@
       };
 
       const APP_UPDATES = [
+        {
+          version: 'v1.8',
+          date: '2026-12-23',
+          title_ru: 'Фиксированная верхняя строка в карточках дневника',
+          title_en: 'Locked Single-Row Diary Card Headers',
+          items_ru: [
+            'Бейдж типа записи, компактная дата и кнопки действий (✎ ✕) теперь всегда жёстко закреплены в одной верхней строке на всех карточках дневника — ничего не съезжает и не переносится на мобильных экранах.'
+          ],
+          items_en: [
+            'Pinned the type badge, compact date, and edit/delete buttons onto one fixed top row on every Diary card so controls never wrap or jump between cards on mobile.'
+          ]
+        },
         {
           version: 'v1.7',
           date: '2026-12-23',
@@ -10168,12 +10238,18 @@
               }
               return `<div class="task-list">${filteredEntries.map(item => `
                   <div class="task-row diary-entry-row ${item.kind === 'manifest' ? 'diary-manifest' : ''}" style="display:block;padding:10px 14px;background:${item.kind === 'manifest' ? 'linear-gradient(145deg,#F3FAF1 0%,#F9EFFB 100%)' : 'var(--surface-soft)'};">
-                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap;">
+                    <div class="diary-entry-head">
                       <span class="pill diary-tag-mini ${(item.kind === 'manifest' || item.kind === 'insight') ? 'lilac' : 'lime'}">
                         ${item.kind === 'manifest' ? tr('badgeManifested') : (item.kind === 'insight' ? tr('badgeInsight') : tr('badgeDayEnd'))}
                       </span>
-                      <div style="display:flex;align-items:center;gap:6px;">
-                        <span style="font-size:12px;font-weight:700;color:var(--text-muted);">${formatDisplayDate(item.date)}</span>
+                      <div class="diary-entry-meta">
+                        <span class="diary-entry-date">${(() => {
+                          if (!item.date) return '';
+                          try {
+                            const dt = new Date(item.date + 'T12:00:00');
+                            return dt.toLocaleDateString(isEn ? 'en-US' : 'ru-RU', { month: 'short', day: 'numeric' });
+                          } catch (_) { return formatDisplayDate(item.date); }
+                        })()}</span>
                         ${item.kind !== 'manifest' ? `
                           <button class="mini-action" data-edit-diary="${item.id}" title="${isEn ? 'Edit' : 'Редактировать'}">✎</button>
                           <button class="mini-action del" data-del-diary="${item.id}" title="${isEn ? 'Delete' : 'Удалить'}">✕</button>
