@@ -4444,6 +4444,8 @@
       // (НЕ используйте ключи от вашего личного кабинета!).
       // ============================================================
       const PUBLIC_SUPABASE_URL = 'https://bozeykkaezasitbmvehz.supabase.co';
+      // Вставьте URL вашего Cloudflare Worker для живой webcal:// подписки RU (оставьте пустым для экспорта .ics)
+      const CALENDAR_FEED_WORKER_URL = '';
       const PUBLIC_SUPABASE_KEY = 'sb_publishable_j6PuezGmPn7zHwXSmQtzMQ_89NMpyI3';
 
       const STORAGE_PREFIX = 'creator_game_cabinet_v1_';
@@ -4487,6 +4489,20 @@
       };
 
       const APP_UPDATES = [
+        {
+          version: 'v1.9',
+          date: '2026-12-24',
+          title_ru: 'Автосинхронизация с Google и Apple Календарём',
+          title_en: 'Google & Apple Calendar Auto-Sync',
+          items_ru: [
+            'В Настройках добавлены кнопки подключения Google и Apple Календаря, переключатель «только с датой и временем», счётчик готовых событий (задачи, тренировки, уроки), копирование и сброс webcal-ссылки.',
+            'Для живой подписки webcal:// добавлен SQL-скрипт таблицы calendar_tokens (до подключения URL воркера работает экспорт готового .ics файла).'
+          ],
+          items_en: [
+            'Added Google and Apple Calendar auto-sync controls in Settings with a dated/timed filter toggle, item counter, and copy/reset link buttons.',
+            'Added calendar_tokens_setup_ru.sql for live webcal:// subscriptions (falls back to .ics export until a Worker URL is set).'
+          ]
+        },
         {
           version: 'v1.8',
           date: '2026-12-23',
@@ -8853,6 +8869,98 @@
         return items;
       }
 
+
+      function getCalendarSyncSettings() {
+        state.settings = state.settings || {};
+        if (!state.settings.calendarSync) state.settings.calendarSync = { onlyDatedTimed: true };
+        return state.settings.calendarSync;
+      }
+
+      function generateSecureCalToken() {
+        const bytes = new Uint8Array(24);
+        if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(bytes);
+        else for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+        return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+      }
+
+      function buildCalendarFeedUrls(token) {
+        const base = String(CALENDAR_FEED_WORKER_URL || '').replace(/\/+$/, '');
+        if (!base) return { httpsUrl: '', webcalUrl: '' };
+        const httpsUrl = `${base}/feed/${token}.ics`;
+        const webcalUrl = httpsUrl.replace(/^https?:\/\//i, 'webcal://');
+        return { httpsUrl, webcalUrl };
+      }
+
+      async function ensureCalendarFeedToken(forceRotate = false) {
+        if (!isCloudConfigured() || !authSession || !authSession.user || !CALENDAR_FEED_WORKER_URL) return null;
+        const userId = authSession.user.id;
+        const onlyTimed = getCalendarSyncSettings().onlyDatedTimed !== false;
+        try {
+          if (!forceRotate) {
+            let res = await fetch(`${PUBLIC_SUPABASE_URL}/rest/v1/calendar_tokens?user_id=eq.${encodeURIComponent(userId)}&select=token,only_dated_timed&limit=1`, {
+              headers: getCloudAuthHeaders()
+            });
+            if (res.status === 401 && await refreshCloudSession()) {
+              res = await fetch(`${PUBLIC_SUPABASE_URL}/rest/v1/calendar_tokens?user_id=eq.${encodeURIComponent(userId)}&select=token,only_dated_timed&limit=1`, {
+                headers: getCloudAuthHeaders()
+              });
+            }
+            if (res.ok) {
+              const rows = await res.json();
+              if (Array.isArray(rows) && rows.length > 0 && rows[0].token) {
+                if (rows[0].only_dated_timed !== onlyTimed) {
+                  fetch(`${PUBLIC_SUPABASE_URL}/rest/v1/calendar_tokens?user_id=eq.${encodeURIComponent(userId)}`, {
+                    method: 'PATCH',
+                    headers: getCloudAuthHeaders({ 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }),
+                    body: JSON.stringify({ only_dated_timed: onlyTimed, updated_at: new Date().toISOString() })
+                  }).catch(() => {});
+                }
+                window._cachedCalToken = rows[0].token;
+                return rows[0].token;
+              }
+            }
+          }
+          const newToken = generateSecureCalToken();
+          let upRes = await fetch(`${PUBLIC_SUPABASE_URL}/rest/v1/calendar_tokens?on_conflict=user_id`, {
+            method: 'POST',
+            headers: getCloudAuthHeaders({
+              'Content-Type': 'application/json',
+              'Prefer': 'resolution=merge-duplicates,return=representation'
+            }),
+            body: JSON.stringify({
+              user_id: userId,
+              token: newToken,
+              only_dated_timed: onlyTimed,
+              updated_at: new Date().toISOString()
+            })
+          });
+          if (upRes.status === 401 && await refreshCloudSession()) {
+            upRes = await fetch(`${PUBLIC_SUPABASE_URL}/rest/v1/calendar_tokens?on_conflict=user_id`, {
+              method: 'POST',
+              headers: getCloudAuthHeaders({
+                'Content-Type': 'application/json',
+                'Prefer': 'resolution=merge-duplicates,return=representation'
+              }),
+              body: JSON.stringify({
+                user_id: userId,
+                token: newToken,
+                only_dated_timed: onlyTimed,
+                updated_at: new Date().toISOString()
+              })
+            });
+          }
+          if (!upRes.ok) {
+            showToast(getLang() === 'en' ? 'Run calendar_tokens_setup_ru.sql in Supabase first' : 'Сначала запустите calendar_tokens_setup_ru.sql в Supabase');
+            return null;
+          }
+          window._cachedCalToken = newToken;
+          return newToken;
+        } catch (_) {
+          showToast(getLang() === 'en' ? 'Calendar sync connection error' : 'Ошибка подключения автосинхронизации');
+          return null;
+        }
+      }
+
       function downloadFullCalendarICSRU() {
         const items = collectCalendarSyncItemsRU();
         if (!items.length) {
@@ -11467,7 +11575,7 @@
           <div style="background:var(--surface-soft);padding:12px;border-radius:14px;margin-bottom:14px;display:flex;flex-direction:column;gap:8px;">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
               <span style="font-weight:700;font-size:13.5px;display:inline-flex;align-items:center;gap:6px;">📅 ${getLang() === 'en' ? 'Calendar Auto-Sync (Google & Apple)' : 'Автосинхронизация с Google и Apple Календарём'} <button type="button" id="btnCalSyncInfo" title="${getLang() === 'en' ? 'How calendar sync works' : 'Как работает синхронизация с календарём'}" aria-label="Info" style="width:18px;height:18px;border-radius:50%;border:1px solid var(--border);background:var(--surface);color:var(--text-muted);font-size:11px;font-weight:800;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;">i</button></span>
-              <button type="button" class="btn btn-soft btn-sm" id="btnProCalendarSync">${getLang() === 'en' ? 'Connect' : 'Подключить'}</button>
+              ${hasProAccess() ? `<span class="pill lime" style="font-size:11px;font-weight:700;">Pro</span>` : `<button type="button" class="btn btn-soft btn-sm" id="btnProCalendarSync">${getLang() === 'en' ? 'About Pro' : 'Подробнее о Pro'}</button>`}
             </div>
             <div id="calSyncInfoPanel" class="hidden" style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:10px 12px;margin:8px 0 10px;font-size:12px;line-height:1.45;color:var(--text-muted);">
               ${getLang() === 'en' ? `
@@ -11481,6 +11589,36 @@
                 <li><strong>Enable it in your calendar app:</strong> in Google Calendar, open the sidebar (<code>☰</code>) and make sure the planner checkbox (and <strong>Sync</strong> in mobile app settings) is turned on. In Apple Calendar, open <strong>Calendars</strong> and verify it is checked.</li>
               </ul>` : `
               <div style="font-weight:800;color:var(--text);margin-bottom:4px;">Как работает автосинхронизация с календарём</div>
+            ${(() => {
+              const isEnL = getLang() === 'en';
+              const onlyTimed = getCalendarSyncSettings().onlyDatedTimed !== false;
+              const allItems = (typeof collectCalendarSyncItemsRU === 'function') ? collectCalendarSyncItemsRU() : [];
+              const matchCount = onlyTimed ? allItems.filter(it => it && it.date && it.time).length : allItems.length;
+              const hasWorker = Boolean(CALENDAR_FEED_WORKER_URL && authSession && authSession.user);
+              return `
+                <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:10px 12px;margin-top:8px;display:flex;flex-direction:column;gap:8px;">
+                  <div class="setting-row" style="padding:0;border:none;">
+                    <div style="padding-right:10px;">
+                      <div style="font-weight:700;font-size:13px;">${isEnL ? 'Sync only items with date &amp; time' : 'Синхронизировать только с датой и временем'}</div>
+                      <div id="calSyncCountHintRU" style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">${isEnL ? `${matchCount} items ready (tasks, workouts &amp; lessons)` : `Готово событий: ${matchCount} (задачи, тренировки и уроки)`}</div>
+                    </div>
+                    <button type="button" class="switch ${onlyTimed ? 'on' : ''}" id="btnToggleCalOnlyTimedRU"></button>
+                  </div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-sm" id="btnAutoSyncGoogleCalRU">${isEnL ? 'Google Calendar' : 'Google Календарь'}</button>
+                    <button type="button" class="btn btn-soft btn-sm" id="btnAutoSyncAppleCalRU">${isEnL ? 'Apple Calendar' : 'Apple Календарь'}</button>
+                    ${hasWorker ? `<button type="button" class="btn btn-soft btn-sm" id="btnCopyCalFeedUrlRU">${isEnL ? 'Copy link' : 'Скопировать ссылку'}</button>` : ''}
+                  </div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--text-muted);line-height:1.4;">
+                    <span>${hasWorker
+                      ? (isEnL ? 'Live <code>webcal://</code> subscription — one-way sync (Planner → Calendar).' : 'Живая подписка <code>webcal://</code> — односторонняя синхронизация (Планер → Календарь).')
+                      : (isEnL ? 'Exports a ready <code>.ics</code> file for Google/Apple Calendar import. Add Worker URL to enable live <code>webcal://</code> auto-refresh.' : 'Скачивает готовый файл <code>.ics</code> для импорта в Google/Apple Календарь. Для автообновления по <code>webcal://</code> укажите URL воркера.')}</span>
+                    ${hasWorker ? `<button type="button" id="btnResetCalFeedUrlRU" style="background:none;border:none;padding:0;color:var(--text-muted);text-decoration:underline;font-size:11px;cursor:pointer;">${isEnL ? 'Reset link' : 'Сбросить ссылку'}</button>` : ''}
+                  </div>
+                </div>
+              `;
+            })()}
+
               <ul style="margin:0;padding-left:16px;display:flex;flex-direction:column;gap:4px;">
                 <li><strong>Односторонняя синхронизация (Планер → Календарь):</strong> события из планера попадают в Google Календарь или Apple Календарь.</li>
                 <li><strong>Без обратной синхронизации:</strong> события, созданные или изменённые прямо в Google/Apple Календаре, <strong>не</strong> переносятся обратно в планер.</li>
@@ -11766,6 +11904,87 @@
             });
           }
 
+          let tempCalOnlyTimedRU = getCalendarSyncSettings().onlyDatedTimed !== false;
+          const calTimedSwRU = box.querySelector('#btnToggleCalOnlyTimedRU');
+          if (calTimedSwRU) {
+            calTimedSwRU.addEventListener('click', () => {
+              if (!hasProAccess()) { showProFeatureModal('calendar_sync'); return; }
+              tempCalOnlyTimedRU = !tempCalOnlyTimedRU;
+              calTimedSwRU.classList.toggle('on', tempCalOnlyTimedRU);
+              getCalendarSyncSettings().onlyDatedTimed = tempCalOnlyTimedRU;
+              saveState();
+              const hint = box.querySelector('#calSyncCountHintRU');
+              if (hint) {
+                const allIt = (typeof collectCalendarSyncItemsRU === 'function') ? collectCalendarSyncItemsRU() : [];
+                const cnt = tempCalOnlyTimedRU ? allIt.filter(it => it && it.date && it.time).length : allIt.length;
+                hint.textContent = getLang() === 'en'
+                  ? `${cnt} items ready (tasks, workouts & lessons)`
+                  : `Готово событий: ${cnt} (задачи, тренировки и уроки)`;
+              }
+            });
+          }
+          const gCalSyncRU = box.querySelector('#btnAutoSyncGoogleCalRU');
+          if (gCalSyncRU) {
+            gCalSyncRU.addEventListener('click', async () => {
+              if (!hasProAccess()) { showProFeatureModal('calendar_sync'); return; }
+              getCalendarSyncSettings().onlyDatedTimed = tempCalOnlyTimedRU;
+              saveState();
+              if (CALENDAR_FEED_WORKER_URL && isCloudConfigured() && authSession && authSession.user) {
+                gCalSyncRU.disabled = true;
+                const tok = await ensureCalendarFeedToken(false);
+                gCalSyncRU.disabled = false;
+                if (!tok) return;
+                const { webcalUrl } = buildCalendarFeedUrls(tok);
+                window.open(`https://calendar.google.com/calendar/u/0/r?cid=${encodeURIComponent(webcalUrl)}`, '_blank', 'noopener,noreferrer');
+                showToast(getLang() === 'en' ? 'Opening Google Calendar subscription 📅' : 'Открываю подписку Google Календаря 📅');
+                return;
+              }
+              downloadFullCalendarICSRU();
+              window.open('https://calendar.google.com/calendar/u/0/r/settings/export', '_blank', 'noopener,noreferrer');
+            });
+          }
+          const aCalSyncRU = box.querySelector('#btnAutoSyncAppleCalRU');
+          if (aCalSyncRU) {
+            aCalSyncRU.addEventListener('click', async () => {
+              if (!hasProAccess()) { showProFeatureModal('calendar_sync'); return; }
+              getCalendarSyncSettings().onlyDatedTimed = tempCalOnlyTimedRU;
+              saveState();
+              if (CALENDAR_FEED_WORKER_URL && isCloudConfigured() && authSession && authSession.user) {
+                aCalSyncRU.disabled = true;
+                const tok = await ensureCalendarFeedToken(false);
+                aCalSyncRU.disabled = false;
+                if (!tok) return;
+                const { webcalUrl } = buildCalendarFeedUrls(tok);
+                window.location.href = webcalUrl;
+                showToast(getLang() === 'en' ? 'Opening Apple Calendar subscription 📅' : 'Открываю подписку Apple Календаря 📅');
+                return;
+              }
+              downloadFullCalendarICSRU();
+            });
+          }
+          const copyCalRU = box.querySelector('#btnCopyCalFeedUrlRU');
+          if (copyCalRU) {
+            copyCalRU.addEventListener('click', async () => {
+              if (!hasProAccess()) { showProFeatureModal('calendar_sync'); return; }
+              const tok = await ensureCalendarFeedToken(false);
+              if (!tok) return;
+              const { httpsUrl } = buildCalendarFeedUrls(tok);
+              try {
+                await navigator.clipboard.writeText(httpsUrl);
+                showToast(getLang() === 'en' ? 'Calendar feed link copied' : 'Ссылка на календарь скопирована');
+              } catch (_) {
+                prompt(getLang() === 'en' ? 'Copy this calendar feed link:' : 'Скопируйте ссылку на календарь:', httpsUrl);
+              }
+            });
+          }
+          const resetCalRU = box.querySelector('#btnResetCalFeedUrlRU');
+          if (resetCalRU) {
+            resetCalRU.addEventListener('click', async () => {
+              if (!hasProAccess()) { showProFeatureModal('calendar_sync'); return; }
+              const tok = await ensureCalendarFeedToken(true);
+              if (tok) showToast(getLang() === 'en' ? 'New calendar link generated' : 'Создана новая ссылка календаря');
+            });
+          }
           const delAccBtn = box.querySelector('#btnDeleteAccountStart');
           if (delAccBtn) {
             delAccBtn.addEventListener('click', () => openDeleteAccountModalRU());
