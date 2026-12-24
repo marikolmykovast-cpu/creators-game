@@ -4435,6 +4435,7 @@
   <!-- Toast Notification -->
   <div class="toast" id="toast"></div>
   <script>
+    try { document.title = 'Planner Creator'; } catch (_) {}
     (function () {
       'use strict';
 
@@ -4489,6 +4490,18 @@
       };
 
       const APP_UPDATES = [
+        {
+          version: 'v1.10',
+          date: '2026-12-24',
+          title_ru: 'Новое название страницы',
+          title_en: 'Updated Page Title',
+          items_ru: [
+            'Вкладка браузера для русской версии теперь называется «Planner Creator».'
+          ],
+          items_en: [
+            'Updated the browser tab title to "Planner Creator".'
+          ]
+        },
         {
           version: 'v1.9',
           date: '2026-12-24',
