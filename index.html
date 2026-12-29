@@ -4491,6 +4491,56 @@
 
       const APP_UPDATES = [
         {
+          version: 'v1.17',
+          date: '2026-12-30',
+          title_ru: 'Обновлённое добавление заметок в разделе «Обучение»',
+          title_en: 'Updated Study Notes in Learning',
+          items_ru: [
+            'В разделе «Обучение» добавление заметок переведено на единый формат с глобальной версией: кнопка «+ Заметка», текст заметки без обязательного заголовка, выбор нескольких тегов галочками и дата.',
+            'Карточка заметки отображает теги, дату и кнопки ✎ / ✕ в одну компактную верхнюю строку.'
+          ],
+          items_en: [
+            'In Learning, adding notes now matches the Global version: "+ Note" button, note text without a required title, multi-tag checkboxes, and date.',
+            'Each note card shows tags, date, and ✎ / ✕ buttons on a single compact top row.'
+          ]
+        },
+        {
+          version: 'v1.16',
+          date: '2026-12-30',
+          title_ru: 'Компактные карточки конспектов в разделе «Обучение»',
+          title_en: 'Compact Single-Row Headers in Learning Notes',
+          items_ru: [
+            'В разделе «Обучение → Конспекты» заголовок, теги и кнопки редактирования (✎) / удаления (✕) зафиксированы в одну компактную верхнюю строку (24×24px), как в Дневнике и Проектах.'
+          ],
+          items_en: [
+            'In Learning → Study Notes, the note title, tags, and edit (✎) / delete (✕) buttons are now locked on a single compact top row (24×24px), matching Diary and Projects.'
+          ]
+        },
+        {
+          version: 'v1.15',
+          date: '2026-12-30',
+          title_ru: 'Подтверждение перед удалением',
+          title_en: 'Confirmation Before Every Delete',
+          items_ru: [
+            'Каждая кнопка удаления (✕) — у задач, ссылок, заметок, записей дневника, привычек, проектов и тренировок — теперь сначала спрашивает подтверждение, чтобы избежать случайного удаления.'
+          ],
+          items_en: [
+            'Every delete button (✕) across tasks, links, notes, diary entries, habits, projects, and workouts now asks for confirmation before deleting to prevent accidental taps.'
+          ]
+        },
+        {
+          version: 'v1.14',
+          date: '2026-12-30',
+          title_ru: 'Компактные заметки в проектах (как в Дневнике)',
+          title_en: 'Compact Single-Row Headers in Key Notes',
+          items_ru: [
+            'В разделе «Проекты → Ключевые заметки» кнопки редактирования (✎) и удаления (✕) перенесены в одну верхнюю строку с датой — как в Дневнике. Лишняя нижняя строка под текстом убрана.'
+          ],
+          items_en: [
+            'In Projects → Key Notes, edit (✎) and delete (✕) buttons now sit on the same top row as the date (matching Diary), removing the extra bottom button row.'
+          ]
+        },
+        {
           version: 'v1.13',
           date: '2026-12-30',
           title_ru: 'Усиленная защита синхронизации между устройствами',
@@ -10609,12 +10659,12 @@
           <div class="card learning-area-notes">
             <div class="card-head" style="flex-wrap:wrap;gap:8px;">
               <div>
-                <div class="card-title">📝 ${isEn ? 'Study Notes' : 'Конспекты и заметки'}</div>
+                <div class="card-title">📝 ${isEn ? 'Study Notes' : 'Заметки по обучению'}</div>
                 <div class="card-sub">${isEn ? 'Notes by lesson or topic with tag filter' : 'Заметки по урокам и темам с фильтром по тегам'}</div>
               </div>
               <div class="row-gap" style="flex-wrap:wrap;gap:6px;">
                 <button type="button" class="btn btn-soft btn-sm" id="btnManageLearningTags">🏷 ${isEn ? 'Tags' : 'Теги'}</button>
-                <button type="button" class="btn btn-soft-lime btn-sm" id="btnLearnAddNote">+ ${isEn ? 'Note' : 'Конспект'}</button>
+                <button type="button" class="btn btn-soft-lime btn-sm" id="btnLearnAddNote">+ ${isEn ? 'Note' : 'Заметка'}</button>
               </div>
             </div>
             <div style="display:flex;align-items:center;gap:6px;margin-bottom:10px;">
@@ -10630,15 +10680,19 @@
             ${filteredNotes.length ? `
               <div class="list-stack">
                 ${filteredNotes.map(n => `
-                  <div class="card" style="padding:12px 14px;background:var(--surface-soft);box-shadow:none;border:1px solid var(--border);">
-                    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
-                      <div style="font-weight:800;font-size:14px;color:var(--primary);">${esc(n.title)}</div>
-                      <div style="display:flex;align-items:center;gap:6px;">
-                        ${(Array.isArray(n.tags) && n.tags.length ? n.tags : (n.tag ? [n.tag] : [])).map(tg => `<span class="pill lilac" style="font-size:10.5px;">${esc(tg)}</span>`).join('')}
-                        <button type="button" class="mini-action" data-learn-edit-note="${esc(n.id)}" title="Редактировать">✎</button><button type="button" class="mini-action del" data-learn-del-note="${esc(n.id)}" title="Удалить">✕</button>
+                  <div class="task-row" style="display:block;">
+                    <div class="task-footer" style="border-top:none;padding-top:0;margin-bottom:5px;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:8px;">
+                      <div class="task-meta" style="min-width:0;flex:1 1 auto;overflow:hidden;flex-wrap:nowrap;">
+                        ${(Array.isArray(n.tags) && n.tags.length ? n.tags : (n.tag ? [n.tag] : [])).map(tg => `<span class="pill lilac" style="font-size:10.5px;white-space:nowrap;">${esc(tg)}</span>`).join('')}
+                        ${n.date ? `<span class="pill" style="font-size:10.5px;white-space:nowrap;">${esc(new Date(n.date + 'T12:00:00').toLocaleDateString(isEn ? 'en-US' : 'ru-RU', { month: 'short', day: 'numeric' }))}</span>` : ''}
+                      </div>
+                      <div class="task-actions" style="flex-shrink:0;display:flex;align-items:center;gap:6px;margin-top:0;">
+                        <button type="button" class="mini-action" style="width:24px;height:24px;min-width:24px;padding:0;display:inline-flex;align-items:center;justify-content:center;" data-learn-edit-note="${esc(n.id)}" title="${isEn ? 'Edit' : 'Редактировать'}">✎</button>
+                        <button type="button" class="mini-action del" style="width:24px;height:24px;min-width:24px;padding:0;display:inline-flex;align-items:center;justify-content:center;" data-learn-del-note="${esc(n.id)}" title="${isEn ? 'Delete' : 'Удалить'}">✕</button>
                       </div>
                     </div>
-                    <div style="font-size:13.5px;line-height:1.45;margin-top:6px;white-space:pre-wrap;">${esc(n.body)}</div>
+                    ${n.title ? `<div style="font-weight:700;font-size:13.5px;color:var(--primary);margin-bottom:3px;">${esc(n.title)}</div>` : ''}
+                    <div class="task-title" style="white-space:pre-wrap;">${esc(n.text || n.body || '')}</div>
                   </div>
                 `).join('')}
               </div>
@@ -10965,23 +11019,50 @@
         const addNote = document.getElementById('btnLearnAddNote');
         if (addNote) addNote.addEventListener('click', () => {
           if (!guard()) return;
+          const isEn = getLang() === 'en';
+          const allTags = (Array.isArray(l.tags) && l.tags.length) ? l.tags : [isEn ? 'General' : 'Общее'];
           openModal(`
-            <h2 class="modal-title">Новый конспект</h2>
-            <div class="field"><label>Заголовок</label><input id="mnTitle" type="text" placeholder="Заголовок конспекта" /></div>
-            <div class="field"><label>Тег</label><input id="mnTag" type="text" placeholder="Например: Продуктивность" /></div>
-            <div class="field"><label>Текст</label><textarea id="mnBody" rows="4"></textarea></div>
-            <div class="row-gap" style="justify-content:flex-end;margin-top:12px;">
-              <button type="button" class="btn btn-soft" data-close-modal>Отмена</button>
-              <button type="button" class="btn" id="mnSave">Сохранить</button>
+            <div class="modal-head">
+              <div class="card-title">${isEn ? 'Add Study Note' : 'Новая заметка'}</div>
+              <button class="icon-btn" data-close-modal>✕</button>
+            </div>
+            <div class="field">
+              <label>${isEn ? 'Note' : 'Заметка'}</label>
+              <textarea id="mNewLesNoteText" rows="4" placeholder="${isEn ? 'Write a takeaway, vocabulary note, or lesson summary...' : 'Запишите мысль, вывод или заметку по уроку...'}"></textarea>
+            </div>
+            <div class="field">
+              <label>${isEn ? 'Tags' : 'Теги'}</label>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;max-height:140px;overflow-y:auto;">
+                ${allTags.map((tg, idx) => `
+                  <label class="pill" style="cursor:pointer;border:1px solid var(--border);display:inline-flex;align-items:center;gap:5px;">
+                    <input type="checkbox" class="m-new-les-note-tag" value="${esc(tg)}" ${idx === 0 ? 'checked' : ''} style="width:13px;height:13px;accent-color:var(--primary);" />
+                    <span>${esc(tg)}</span>
+                  </label>
+                `).join('')}
+              </div>
+            </div>
+            <div class="row-gap" style="justify-content:flex-end;">
+              <button type="button" class="btn btn-soft" data-close-modal>${isEn ? 'Cancel' : 'Отмена'}</button>
+              <button type="button" class="btn" id="mNewLesNoteSave">${isEn ? 'Save' : 'Сохранить'}</button>
             </div>
           `, (box) => {
-            box.querySelector('#mnSave').addEventListener('click', () => {
-              const t = box.querySelector('#mnTitle').value.trim();
-              if (!t) return;
-              const tg = box.querySelector('#mnTag').value.trim() || 'Общее';
-              if (!l.tags.includes(tg)) l.tags.push(tg);
-              l.notes.unshift({ id: uid('note'), title: t, tag: tg, body: box.querySelector('#mnBody').value.trim() });
-              saveState(); closeModal(); render();
+            box.querySelector('#mNewLesNoteSave').addEventListener('click', () => {
+              const txt = (box.querySelector('#mNewLesNoteText').value || '').trim();
+              if (!txt) return;
+              const selTags = Array.from(box.querySelectorAll('.m-new-les-note-tag:checked')).map(c => c.value);
+              const finalTags = selTags.length ? selTags : [allTags[0]];
+              l.notes.unshift({
+                id: uid('note'),
+                text: txt,
+                body: txt,
+                tags: finalTags,
+                tag: finalTags[0],
+                date: todayISO()
+              });
+              saveState();
+              closeModal();
+              render();
+              showToast(isEn ? 'Study note saved ✦' : 'Заметка сохранена ✦');
             });
           });
         });
@@ -11167,14 +11248,14 @@
                     ${currentProj.noteEntries.map(entry => `
                       <div class="task-row" style="background:var(--surface-soft);">
                         <div class="task-body" style="flex:1 1 100%;">
-                          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
-                            <span style="font-size:12px;font-weight:700;color:var(--text-muted);">${formatDisplayDate(entry.date)}</span>
+                          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:nowrap;">
+                            <span style="font-size:12px;font-weight:700;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;">${formatDisplayDate(entry.date)}</span>
+                            <div class="task-actions" style="flex-shrink:0;display:flex;align-items:center;gap:6px;margin-top:0;">
+                              <button class="mini-action" style="width:24px;height:24px;min-width:24px;padding:0;display:inline-flex;align-items:center;justify-content:center;" data-edit-proj-note="${entry.id}">✎</button>
+                              <button class="mini-action del" style="width:24px;height:24px;min-width:24px;padding:0;display:inline-flex;align-items:center;justify-content:center;" data-del-proj-note="${entry.id}">✕</button>
+                            </div>
                           </div>
                           <div style="font-size:14px;line-height:1.55;color:var(--text);white-space:pre-wrap;">${esc(entry.text)}</div>
-                        </div>
-                        <div class="task-actions">
-                          <button class="mini-action" data-edit-proj-note="${entry.id}">✎</button>
-                          <button class="mini-action del" data-del-proj-note="${entry.id}">✕</button>
                         </div>
                       </div>
                     `).join('')}
@@ -15510,6 +15591,24 @@
           </div>
         `);
       });
+
+      // === Global accidental-delete confirmation for all ✕ delete buttons ===
+      document.addEventListener('click', (e) => {
+        const delBtn = e.target && e.target.closest ? e.target.closest('button.mini-action.del, [data-del-own-share]') : null;
+        if (!delBtn) return;
+        if (delBtn.dataset.deleteConfirmed === '1') {
+          delete delBtn.dataset.deleteConfirmed;
+          return;
+        }
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        const isEn = (typeof getLang === 'function' && getLang() === 'en');
+        const msg = isEn ? 'Are you sure you want to delete this?' : 'Вы действительно хотите удалить?';
+        if (window.confirm(msg)) {
+          delBtn.dataset.deleteConfirmed = '1';
+          delBtn.click();
+        }
+      }, true);
 
     })();
   </script>
