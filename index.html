@@ -4491,6 +4491,18 @@
 
       const APP_UPDATES = [
         {
+          version: 'v1.11',
+          date: '2026-12-29',
+          title_ru: 'Исправлен перенос просроченных задач на +1 день',
+          title_en: 'Fix +1 Day Task Shift for Overdue Tasks',
+          items_ru: [
+            'Кнопка переноса (→) теперь всегда сдвигает задачу на +1 день относительно её изначально установленной даты, а не от сегодняшнего дня. Например, задача, просроченная на 1 день, переносится ровно на сегодня.'
+          ],
+          items_en: [
+            'The move-forward button (→) now always shifts a task +1 day relative to its own scheduled date instead of jumping from today. For example, a task overdue by 1 day moves directly to today.'
+          ]
+        },
+        {
           version: 'v1.10',
           date: '2026-12-24',
           title_ru: 'Новое название страницы',
@@ -15318,10 +15330,8 @@
         const tid = tomBtn.dataset.tomorrowTask;
         const t = (state.tasks || []).find(x => x.id === tid);
         if (!t) return;
-        const base = new Date();
-        base.setDate(base.getDate() + 1);
-        const pad = n => String(n).padStart(2, '0');
-        t.date = `${base.getFullYear()}-${pad(base.getMonth() + 1)}-${pad(base.getDate())}`;
+        const baseIso = (t.date && /^\d{4}-\d{2}-\d{2}$/.test(t.date)) ? t.date : todayISO();
+        t.date = addDaysISO(baseIso, 1);
         saveState();
         render();
         showToast(getLang() === 'en' ? 'Moved to tomorrow →' : 'Перенесено на завтра →');
