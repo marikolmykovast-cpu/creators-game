@@ -4491,6 +4491,22 @@
 
       const APP_UPDATES = [
         {
+          version: 'v1.13',
+          date: '2026-12-30',
+          title_ru: 'Усиленная защита синхронизации между устройствами',
+          title_en: 'Stronger Cross-Device Sync Protection',
+          items_ru: [
+            'Исправлена ошибка, при которой правка, сделанная офлайн или при кратком сбое сети, не помечалась на повторную отправку и могла затереться при открытии другого устройства.',
+            'Несохранённые локальные изменения теперь запоминаются в памяти браузера (даже после блокировки экрана или перезагрузки) и автоматически сливаются с облачной версией вместо перезаписи.',
+            'Добавлена автоматическая повторная синхронизация при восстановлении интернета.'
+          ],
+          items_en: [
+            'Fixed a bug where an edit made offline or during a brief network drop was not flagged for retry and could be overwritten when another device opened.',
+            'Unsynced local edits are now remembered in browser storage (even after locking the device or reloading) and automatically merged into the latest cloud version instead of being lost.',
+            'Added automatic cloud sync retry when your internet connection returns.'
+          ]
+        },
+        {
           version: 'v1.12',
           date: '2026-12-29',
           title_ru: 'Точная активность пользователей и оптимизация памяти в админ-панели',
@@ -7276,10 +7292,14 @@
           }
           if (res.ok) {
             lastSyncError = '';
+            pendingCloudPush = false;
+            markLocalDirty(false);
             window.__sync401Notified = false;
             setSyncBadge('☁ Ок', getLang() === 'en' ? 'Synced with cloud' : 'Синхронизировано с облаком');
           } else if (res.status === 401) {
             lastSyncError = '401';
+            pendingCloudPush = true;
+            markLocalDirty(true);
             setSyncBadge('☁ !', getLang() === 'en' ? 'Session expired — sign in again' : 'Сессия истекла — войдите заново');
             if (!window.__sync401Notified) {
               window.__sync401Notified = true;
@@ -7288,18 +7308,44 @@
           } else {
             const errTxt = await res.text().catch(() => '');
             lastSyncError = `${res.status}: ${errTxt.slice(0, 70)}`;
+            pendingCloudPush = true;
+            markLocalDirty(true);
             setSyncBadge('☁ !', lastSyncError);
           }
         } catch (e) {
           lastSyncError = 'Offline';
+          pendingCloudPush = true;
+          markLocalDirty(true);
           setSyncBadge('☁ Офлайн', lastSyncError);
         } finally {
           isSyncing = false;
-          if (pendingCloudPush && !keepalive) {
+          if (pendingCloudPush && !keepalive && navigator.onLine !== false && lastSyncError === '') {
             pendingCloudPush = false;
             clearTimeout(syncTimer);
             syncTimer = setTimeout(() => { pushToCloud(); }, 300);
           }
+        }
+      }
+
+      function getLocalDirtyKey() {
+        const uidPart = authSession && authSession.user && authSession.user.id
+          ? authSession.user.id
+          : 'local_guest';
+        return STORAGE_PREFIX + 'dirty_' + uidPart;
+      }
+
+      function markLocalDirty(isDirty) {
+        try {
+          if (isDirty) localStorage.setItem(getLocalDirtyKey(), '1');
+          else localStorage.removeItem(getLocalDirtyKey());
+        } catch (_) {}
+      }
+
+      function isLocalDirty() {
+        try {
+          return localStorage.getItem(getLocalDirtyKey()) === '1';
+        } catch (_) {
+          return false;
         }
       }
 
@@ -7382,7 +7428,7 @@
             }
 
             if (cloudTs > localTs || localEmpty) {
-              const hadPending = Boolean(pendingCloudPush || syncTimer);
+              const hadPending = Boolean(pendingCloudPush || syncTimer || isLocalDirty());
               let prevSnapshot = null;
               if (hadPending) {
                 try { prevSnapshot = JSON.parse(JSON.stringify(state)); } catch (_) { prevSnapshot = null; }
@@ -7502,6 +7548,7 @@
 
       function saveState() {
         state._updatedAt = Math.max(Date.now(), Number(state._updatedAt || 0) + 1);
+        markLocalDirty(true);
         saveLocalOnly();
         if (isCloudConfigured() && authSession && authSession.user && !initialCloudSyncDone) {
           pendingCloudPush = true;
@@ -14807,10 +14854,17 @@
       });
 
       window.addEventListener('pagehide', () => {
-        if (syncTimer && isCloudConfigured() && authSession && authSession.user && initialCloudSyncDone) {
+        if ((syncTimer || pendingCloudPush || isLocalDirty()) && isCloudConfigured() && authSession && authSession.user && initialCloudSyncDone) {
           clearTimeout(syncTimer);
           syncTimer = null;
           pushToCloud(true);
+        }
+      });
+
+      window.addEventListener('online', () => {
+        if ((pendingCloudPush || isLocalDirty()) && isCloudConfigured() && authSession && authSession.user && !isSyncing) {
+          lastSyncError = '';
+          pullFromCloud(true);
         }
       });
 
