@@ -4491,6 +4491,32 @@
 
       const APP_UPDATES = [
         {
+          version: 'v1.19',
+          date: '2026-12-30',
+          title_ru: 'Компактные карточки уроков в разделе «Обучение»',
+          title_en: 'Compact Single-Row Actions for Lessons',
+          items_ru: [
+            'В блоке «Уроки и занятия» кнопки действий (календарь, ✎, ✕) перенесены в одну строку с датой, временем и днями недели — лишняя нижняя строка убрана.'
+          ],
+          items_en: [
+            'In Lessons & Sessions, action buttons (calendar, ✎, ✕) now sit on the same row as the date, time, and weekdays — removing the extra bottom button row.'
+          ]
+        },
+        {
+          version: 'v1.18',
+          date: '2026-12-30',
+          title_ru: 'Заметки без тегов и компактная шапка в разделе «Обучение»',
+          title_en: 'Optional Tags & Compact Notes Header in Learning',
+          items_ru: [
+            'Теперь можно удалить абсолютно все теги в разделе «Обучение» и сохранять заметки как с тегами, так и полностью без тегов.',
+            'Заголовок изменён на короткий «Заметки», а кнопки «Теги» и «+ Заметка» зафиксированы в одной верхней строке с заголовком и больше не съезжают вниз.'
+          ],
+          items_en: [
+            'You can now delete all tags in Learning and save notes with or without tags.',
+            'Shortened heading to "Notes" and locked the "Tags" and "+ Note" buttons onto the same single top row as the heading.'
+          ]
+        },
+        {
           version: 'v1.17',
           date: '2026-12-30',
           title_ru: 'Обновлённое добавление заметок в разделе «Обучение»',
@@ -10559,7 +10585,7 @@
         if (!Array.isArray(state.learning.notes)) state.learning.notes = [];
         if (!Array.isArray(state.learning.links)) state.learning.links = [];
         state.learning.links = state.learning.links.filter(k => k && k.id !== 'learn_k1' && !String(k.url || '').includes('creators-planner.pages.dev'));
-        if (!Array.isArray(state.learning.tags)) state.learning.tags = ['Продуктивность', 'Блог'];
+        if (!Array.isArray(state.learning.tags)) state.learning.tags = [];
         if (!state.learning.activeTagFilter) state.learning.activeTagFilter = 'all';
         return state.learning;
       }
@@ -10635,19 +10661,21 @@
                     <button type="button" class="check-btn ${doneAll ? 'checked' : ''}" data-learn-toggle-lesson="${esc(les.id)}" aria-label="Отметить урок">${doneAll ? '✓' : ''}</button>
                     <div class="task-body">
                       <div class="task-title">${esc(les.title)}</div>
-                      <div class="task-meta">
-                        ${weekdaysTxt ? `<span class="pill lime">${esc(weekdaysTxt)}</span>` : ''}
-                        ${les.date ? `<span class="pill lilac">${esc(formatLessonDateRU(les.date))}</span>` : ''}
-                        ${les.time ? `<span class="pill ${lConflict ? 'conflict' : 'lilac'}">${esc(les.time)}</span>` : ''}
-                        ${lConflict ? `<span class="pill conflict" title="${esc(lTip)}">⚠ ${isEn ? 'Overlap' : 'Наложение'}</span>` : ''}
-                        ${(!weekdaysTxt && !les.date && !les.time && les.schedule) ? `<span class="pill">${esc(les.schedule)}</span>` : ''}
-                        ${les.note ? `<span style="font-size:12.5px;color:var(--text-muted);">${esc(les.note)}</span>` : ''}
+                      ${les.note ? `<div style="font-size:12.5px;color:var(--text-muted);margin-top:2px;">${esc(les.note)}</div>` : ''}
+                      <div class="task-footer" style="border-top:none;padding-top:4px;margin-top:4px;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:6px;">
+                        <div class="task-meta" style="min-width:0;flex:1 1 auto;margin-top:0;gap:5px;">
+                          ${weekdaysTxt ? `<span class="pill lime">${esc(weekdaysTxt)}</span>` : ''}
+                          ${les.date ? `<span class="pill lilac">${esc(formatLessonDateRU(les.date))}</span>` : ''}
+                          ${les.time ? `<span class="pill ${lConflict ? 'conflict' : 'lilac'}">${esc(les.time)}</span>` : ''}
+                          ${lConflict ? `<span class="pill conflict" title="${esc(lTip)}">⚠ ${isEn ? 'Overlap' : 'Наложение'}</span>` : ''}
+                          ${(!weekdaysTxt && !les.date && !les.time && les.schedule) ? `<span class="pill">${esc(les.schedule)}</span>` : ''}
+                        </div>
+                        <div class="task-actions" style="flex-shrink:0;display:flex;align-items:center;gap:5px;margin-top:0;">
+                          <button type="button" class="mini-action" data-learn-cal-lesson="${esc(les.id)}" title="Добавить в календарь (Google / Apple)" aria-label="Добавить в календарь" style="width:24px;height:24px;min-width:24px;padding:0;display:inline-flex;align-items:center;justify-content:center;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></button>
+                          <button type="button" class="mini-action" data-learn-edit-lesson="${esc(les.id)}" title="Редактировать" style="width:24px;height:24px;min-width:24px;padding:0;display:inline-flex;align-items:center;justify-content:center;">✎</button>
+                          <button type="button" class="mini-action del" data-learn-del-lesson="${esc(les.id)}" title="Удалить" style="width:24px;height:24px;min-width:24px;padding:0;display:inline-flex;align-items:center;justify-content:center;">✕</button>
+                        </div>
                       </div>
-                    </div>
-                    <div class="task-actions">
-                      <button type="button" class="mini-action" data-learn-cal-lesson="${esc(les.id)}" title="Добавить в календарь (Google / Apple)" aria-label="Добавить в календарь" style="display:inline-flex;align-items:center;justify-content:center;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></button>
-                      <button type="button" class="mini-action" data-learn-edit-lesson="${esc(les.id)}" title="Редактировать">✎</button>
-                      <button type="button" class="mini-action del" data-learn-del-lesson="${esc(les.id)}" title="Удалить">✕</button>
                     </div>
                   </div>
                 `;
@@ -10657,15 +10685,15 @@
           </div>
 
           <div class="card learning-area-notes">
-            <div class="card-head" style="flex-wrap:wrap;gap:8px;">
-              <div>
-                <div class="card-title">📝 ${isEn ? 'Study Notes' : 'Заметки по обучению'}</div>
-                <div class="card-sub">${isEn ? 'Notes by lesson or topic with tag filter' : 'Заметки по урокам и темам с фильтром по тегам'}</div>
+            <div style="margin-bottom:10px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap;">
+                <div class="card-title" style="white-space:nowrap;min-width:0;">📝 ${isEn ? 'Notes' : 'Заметки'}</div>
+                <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:nowrap;">
+                  <button type="button" class="btn btn-soft btn-sm" id="btnManageLearningTags" style="white-space:nowrap;">🏷 ${isEn ? 'Tags' : 'Теги'}</button>
+                  <button type="button" class="btn btn-soft-lime btn-sm" id="btnLearnAddNote" style="white-space:nowrap;">+ ${isEn ? 'Note' : 'Заметка'}</button>
+                </div>
               </div>
-              <div class="row-gap" style="flex-wrap:wrap;gap:6px;">
-                <button type="button" class="btn btn-soft btn-sm" id="btnManageLearningTags">🏷 ${isEn ? 'Tags' : 'Теги'}</button>
-                <button type="button" class="btn btn-soft-lime btn-sm" id="btnLearnAddNote">+ ${isEn ? 'Note' : 'Заметка'}</button>
-              </div>
+              <div class="card-sub" style="margin-top:3px;">${isEn ? 'Notes by lesson or topic with tag filter' : 'Заметки по урокам и темам с фильтром по тегам'}</div>
             </div>
             <div style="display:flex;align-items:center;gap:6px;margin-bottom:10px;">
               <label for="learningTagFilterSelect" style="font-size:11.5px;font-weight:700;color:var(--text-muted);white-space:nowrap;">${isEn ? 'Filter:' : 'Фильтр:'}</label>
@@ -10747,7 +10775,7 @@
         if (manageTagsBtn) manageTagsBtn.addEventListener('click', () => {
           if (!guard()) return;
           const openTagsModal = () => {
-            const tags = l.tags || ['Общее'];
+            const tags = Array.isArray(l.tags) ? l.tags : [];
             openModal(`
               <div class="modal-head">
                 <div class="card-title">🏷 Управление тегами</div>
@@ -10763,12 +10791,12 @@
               <div class="field">
                 <label>Сохранённые теги (${tags.length})</label>
                 <div style="display:flex;flex-wrap:wrap;gap:6px;max-height:220px;overflow-y:auto;">
-                  ${tags.map(tg => `
+                  ${tags.length ? tags.map(tg => `
                     <span class="pill lilac" style="display:inline-flex;align-items:center;gap:6px;">
                       <span>${esc(tg)}</span>
-                      ${tags.length > 1 ? `<button type="button" class="mini-action del" data-m-del-tag="${esc(tg)}" style="padding:1px 5px;font-size:10px;">✕</button>` : ''}
+                      <button type="button" class="mini-action del" data-m-del-tag="${esc(tg)}" style="padding:1px 5px;font-size:10px;">✕</button>
                     </span>
-                  `).join('')}
+                  `).join('') : '<div style="font-size:12.5px;color:var(--text-muted);">Тегов нет — заметки можно сохранять без тегов.</div>'}
                 </div>
               </div>
               <div class="row-gap" style="justify-content:flex-end;">
@@ -10787,6 +10815,13 @@
                 db.addEventListener('click', () => {
                   const rm = db.dataset.mDelTag;
                   l.tags = l.tags.filter(t => t !== rm);
+                  if (Array.isArray(l.notes)) {
+                    l.notes.forEach(n => {
+                      if (!n) return;
+                      if (Array.isArray(n.tags)) n.tags = n.tags.filter(t => t !== rm);
+                      if (n.tag === rm) n.tag = (Array.isArray(n.tags) && n.tags[0]) ? n.tags[0] : '';
+                    });
+                  }
                   if (l.activeTagFilter === rm) l.activeTagFilter = 'all';
                   saveState();
                   openTagsModal();
@@ -11020,7 +11055,7 @@
         if (addNote) addNote.addEventListener('click', () => {
           if (!guard()) return;
           const isEn = getLang() === 'en';
-          const allTags = (Array.isArray(l.tags) && l.tags.length) ? l.tags : [isEn ? 'General' : 'Общее'];
+          const allTags = Array.isArray(l.tags) ? l.tags : [];
           openModal(`
             <div class="modal-head">
               <div class="card-title">${isEn ? 'Add Study Note' : 'Новая заметка'}</div>
@@ -11033,12 +11068,12 @@
             <div class="field">
               <label>${isEn ? 'Tags' : 'Теги'}</label>
               <div style="display:flex;flex-wrap:wrap;gap:6px;max-height:140px;overflow-y:auto;">
-                ${allTags.map((tg, idx) => `
+                ${allTags.length ? allTags.map(tg => `
                   <label class="pill" style="cursor:pointer;border:1px solid var(--border);display:inline-flex;align-items:center;gap:5px;">
-                    <input type="checkbox" class="m-new-les-note-tag" value="${esc(tg)}" ${idx === 0 ? 'checked' : ''} style="width:13px;height:13px;accent-color:var(--primary);" />
+                    <input type="checkbox" class="m-new-les-note-tag" value="${esc(tg)}" style="width:13px;height:13px;accent-color:var(--primary);" />
                     <span>${esc(tg)}</span>
                   </label>
-                `).join('')}
+                `).join('') : `<div style="font-size:12.5px;color:var(--text-muted);">${isEn ? 'No tags — note will be saved without tags.' : 'Тегов нет — заметка сохранится без тегов.'}</div>`}
               </div>
             </div>
             <div class="row-gap" style="justify-content:flex-end;">
@@ -11050,13 +11085,12 @@
               const txt = (box.querySelector('#mNewLesNoteText').value || '').trim();
               if (!txt) return;
               const selTags = Array.from(box.querySelectorAll('.m-new-les-note-tag:checked')).map(c => c.value);
-              const finalTags = selTags.length ? selTags : [allTags[0]];
               l.notes.unshift({
                 id: uid('note'),
                 text: txt,
                 body: txt,
-                tags: finalTags,
-                tag: finalTags[0],
+                tags: selTags,
+                tag: selTags[0] || '',
                 date: todayISO()
               });
               saveState();
