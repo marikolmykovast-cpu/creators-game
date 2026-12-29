@@ -6413,8 +6413,6 @@
               targetEnergy: 10
             }
           ],
-          wordOfDayIndex: 0,
-          dictionary: buildDefaultDictionary(),
           tasks: [
             {
               id: 'tsk_welcome_1',
@@ -7134,8 +7132,12 @@
           delete slim.drawingStrokes;
           return slim;
         });
-        if (!changed) return s;
-        return Object.assign({}, s, { diary: nextDiary });
+        const hasLegacyDict = Boolean(s && ('dictionary' in s || 'wordOfDayIndex' in s));
+        if (!changed && !hasLegacyDict) return s;
+        const out = Object.assign({}, s, changed ? { diary: nextDiary } : {});
+        if ('dictionary' in out) delete out.dictionary;
+        if ('wordOfDayIndex' in out) delete out.wordOfDayIndex;
+        return out;
       }
 
       async function migrateInlineDiaryDrawings(forceNow = false) {
