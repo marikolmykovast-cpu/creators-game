@@ -4491,6 +4491,22 @@
 
       const APP_UPDATES = [
         {
+          version: 'v1.12',
+          date: '2026-12-29',
+          title_ru: 'Точная активность пользователей и оптимизация памяти в админ-панели',
+          title_en: 'Accurate User Activity & Storage Optimization in Admin Panel',
+          items_ru: [
+            'В таблице «Пользователи» столбец «Активность» теперь показывает дату последнего сохранения/обновления данных в планере (cabinet_updated_at), а не только дату последнего входа.',
+            'Автобэкап теперь сохраняет облегчённую копию данных без тяжёлых рисунков — как в английской версии.',
+            'Счётчик «Этот браузер» в блоке Storage Health теперь считает только ключи самого планера, без сторонних данных на домене.'
+          ],
+          items_en: [
+            'The Users table now shows each user’s last planner save/update date (cabinet_updated_at) instead of only their last sign-in date.',
+            'Auto-backup now stores a slim copy without heavy drawing data, matching the Global version.',
+            'The "This browser" counter in Storage Health now counts only this planner’s localStorage keys.'
+          ]
+        },
+        {
           version: 'v1.11',
           date: '2026-12-29',
           title_ru: 'Исправлен перенос просроченных задач на +1 день',
@@ -7302,7 +7318,7 @@
       function saveAutoBackupIfMeaningful(s) {
         try {
           if (hasMeaningfulUserData(s)) {
-            localStorage.setItem(getBackupStorageKey(), JSON.stringify(s));
+            localStorage.setItem(getBackupStorageKey(), JSON.stringify(buildSlimStateForStorage(s, false)));
           }
         } catch (e) {}
       }
@@ -14841,8 +14857,15 @@
       function estimateLocalStorageMb() {
         try {
           let total = 0;
+          const ownExactKeys = new Set([
+            SESSION_STORAGE_KEY,
+            UPDATES_SEEN_KEY,
+            'creators_game_dark_v1',
+            'creators_game_theme_v1'
+          ]);
           for (let i = 0; i < localStorage.length; i++) {
             const k = localStorage.key(i) || '';
+            if (!k.startsWith(STORAGE_PREFIX) && !ownExactKeys.has(k)) continue;
             const v = localStorage.getItem(k) || '';
             total += (k.length + v.length) * 2;
           }
@@ -15066,7 +15089,7 @@
                         <th style="padding:7px 8px;">Статус</th>
                         <th style="padding:7px 8px;">Вес</th>
                         <th style="padding:7px 8px;">Регистрация</th>
-                        <th style="padding:7px 8px;">Был(а)</th>
+                        <th style="padding:7px 8px;" title="Последнее сохранение в планере (если данных ещё нет — последний вход)">Активность</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -15083,7 +15106,7 @@
                           <td style="padding:7px 8px;">${badge}</td>
                           <td style="padding:7px 8px;font-weight:700;color:${szColor};">${sz.toFixed(2)} MB</td>
                           <td style="padding:7px 8px;color:var(--text-muted);">${fmtDt(u.created_at)}</td>
-                          <td style="padding:7px 8px;color:var(--text-muted);">${fmtDt(u.last_sign_in_at)}</td>
+                          <td style="padding:7px 8px;color:var(--text-muted);" title="${u.cabinet_updated_at ? 'Последнее обновление планера' : 'Последний вход'}">${fmtDt(u.cabinet_updated_at || u.last_sign_in_at)}</td>
                         </tr>`;
                       }).join('')}
                     </tbody>
