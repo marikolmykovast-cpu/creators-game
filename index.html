@@ -4491,6 +4491,30 @@
 
       const APP_UPDATES = [
         {
+          version: 'v1.21',
+          date: '2026-12-31',
+          title_ru: 'Проверка серверной версии перед каждой записью в облако',
+          title_en: 'Server Version Guard Against Blind Overwrites',
+          items_ru: [
+            'Перед каждым сохранением в Supabase приложение теперь проверяет метку updated_at на сервере. Если другое устройство уже сохранило более свежую версию, слепая перезапись блокируется — сначала подтягивается облако, объединяются все локальные изменения (задачи, дневник, закрытый день, звёзды), и только потом выполняется отправка.'
+          ],
+          items_en: [
+            'Before every cloud write, the app now checks the server updated_at timestamp. If another device saved a newer version in the meantime, blind overwrite is blocked — it automatically pulls, merges all local changes, and only then uploads.'
+          ]
+        },
+        {
+          version: 'v1.20',
+          date: '2026-12-31',
+          title_ru: 'Сохранение завершённого дня и звёзд между устройствами',
+          title_en: 'Preserve Completed Days & Stars Across Devices',
+          items_ru: [
+            'При синхронизации между устройствами теперь дополнительно сохраняются отметка о закрытии дня (dayEnd.closed), история закрытых дней (closedBonusDates), выполнение главного дела дня и начисленные звёзды.'
+          ],
+          items_en: [
+            'Cloud sync merge now also preserves dayEnd.closed, game.closedBonusDates, dayStart.mainThingDone, and earned stars so closing a day on one device is never overwritten by another.'
+          ]
+        },
+        {
           version: 'v1.19',
           date: '2026-12-30',
           title_ru: 'Компактные карточки уроков в разделе «Обучение»',
@@ -7341,10 +7365,41 @@
           isSyncing = true;
           setSyncBadge('☁ …', 'Syncing...');
           const userId = authSession.user.id;
+          if (!lastKnownCloudUpdatedAt) loadLastKnownCloudUpdatedAt();
+          // Optimistic locking: block blind overwrite if another device updated the cloud since our last sync
+          if (!keepalive && lastKnownCloudUpdatedAt && !window._pushConflictRetry) {
+            try {
+              let chkRes = await fetch(`${PUBLIC_SUPABASE_URL}/rest/v1/user_cabinets?user_id=eq.${encodeURIComponent(userId)}&select=updated_at`, {
+                headers: getCloudAuthHeaders()
+              });
+              if (chkRes.status === 401 && await refreshCloudSession()) {
+                chkRes = await fetch(`${PUBLIC_SUPABASE_URL}/rest/v1/user_cabinets?user_id=eq.${encodeURIComponent(userId)}&select=updated_at`, {
+                  headers: getCloudAuthHeaders()
+                });
+              }
+              if (chkRes.ok) {
+                const chkRows = await chkRes.json();
+                const srvUpdatedAt = (Array.isArray(chkRows) && chkRows.length > 0 && chkRows[0].updated_at) ? chkRows[0].updated_at : '';
+                if (srvUpdatedAt && srvUpdatedAt !== lastKnownCloudUpdatedAt) {
+                  pendingCloudPush = true;
+                  markLocalDirty(true);
+                  isSyncing = false;
+                  window._pushConflictRetry = true;
+                  try {
+                    await pullFromCloud(true);
+                  } finally {
+                    window._pushConflictRetry = false;
+                  }
+                  return;
+                }
+              }
+            } catch (_) {}
+          }
+          const sentUpdatedIso = new Date(state._updatedAt || Date.now()).toISOString();
           const payload = JSON.stringify({
             user_id: userId,
             data: buildSlimStateForStorage(state, true),
-            updated_at: new Date(state._updatedAt || Date.now()).toISOString()
+            updated_at: sentUpdatedIso
           });
           const fetchOpts = {
             method: 'POST',
@@ -7370,6 +7425,7 @@
             lastSyncError = '';
             pendingCloudPush = false;
             markLocalDirty(false);
+            saveLastKnownCloudUpdatedAt(sentUpdatedIso);
             window.__sync401Notified = false;
             setSyncBadge('☁ Ок', getLang() === 'en' ? 'Synced with cloud' : 'Синхронизировано с облаком');
           } else if (res.status === 401) {
@@ -7401,6 +7457,22 @@
             syncTimer = setTimeout(() => { pushToCloud(); }, 300);
           }
         }
+      }
+
+      let lastKnownCloudUpdatedAt = '';
+      function getCloudMetaKey() {
+        const uidPart = authSession && authSession.user && authSession.user.id ? authSession.user.id : 'local_guest';
+        return STORAGE_PREFIX + 'cloud_meta_' + uidPart;
+      }
+      function saveLastKnownCloudUpdatedAt(iso) {
+        lastKnownCloudUpdatedAt = iso || '';
+        try {
+          if (iso) localStorage.setItem(getCloudMetaKey(), iso);
+          else localStorage.removeItem(getCloudMetaKey());
+        } catch (_) {}
+      }
+      function loadLastKnownCloudUpdatedAt() {
+        try { lastKnownCloudUpdatedAt = localStorage.getItem(getCloudMetaKey()) || ''; } catch (_) { lastKnownCloudUpdatedAt = ''; }
       }
 
       function getLocalDirtyKey() {
@@ -7552,13 +7624,36 @@
                 if (prevSnapshot.dayStart && state.dayStart) {
                   if (prevSnapshot.dayStart.answer && !state.dayStart.answer) { state.dayStart.answer = prevSnapshot.dayStart.answer; mergedCount++; }
                   if (prevSnapshot.dayStart.mainThing && !state.dayStart.mainThing) { state.dayStart.mainThing = prevSnapshot.dayStart.mainThing; mergedCount++; }
+                  if (prevSnapshot.dayStart.date === state.dayStart.date && prevSnapshot.dayStart.mainThingDone && !state.dayStart.mainThingDone) { state.dayStart.mainThingDone = true; mergedCount++; }
                 }
                 if (prevSnapshot.dayEnd && state.dayEnd) {
                   if (prevSnapshot.dayEnd.wentWell && !state.dayEnd.wentWell) { state.dayEnd.wentWell = prevSnapshot.dayEnd.wentWell; mergedCount++; }
+                  if (prevSnapshot.dayEnd.date === state.dayEnd.date && prevSnapshot.dayEnd.closed && !state.dayEnd.closed) { state.dayEnd.closed = true; mergedCount++; }
+                }
+                if (prevSnapshot.game) {
+                  if (!state.game) state.game = { stars: 0, todayStars: 0, lastStarDate: todayISO(), closedBonusDates: [] };
+                  if (!Array.isArray(state.game.closedBonusDates)) state.game.closedBonusDates = [];
+                  if (Array.isArray(prevSnapshot.game.closedBonusDates)) {
+                    for (const d of prevSnapshot.game.closedBonusDates) {
+                      if (d && !state.game.closedBonusDates.includes(d)) {
+                        state.game.closedBonusDates.push(d);
+                        mergedCount++;
+                      }
+                    }
+                  }
+                  const pStars = Number(prevSnapshot.game.stars || 0);
+                  const cStars = Number(state.game.stars || 0);
+                  if (pStars > cStars) { state.game.stars = pStars; mergedCount++; }
+                  if (prevSnapshot.game.lastStarDate === state.game.lastStarDate) {
+                    const pToday = Number(prevSnapshot.game.todayStars || 0);
+                    const cToday = Number(state.game.todayStars || 0);
+                    if (pToday > cToday) { state.game.todayStars = pToday; mergedCount++; }
+                  }
                 }
               }
               rolloverNewDay(false);
               if (!manual && state.ui.visibleTabs[keepTab] !== false) state.activeTab = keepTab;
+              saveLastKnownCloudUpdatedAt(cloudUpdatedIso || lastKnownCloudUpdatedAt);
               if (mergedCount > 0) {
                 state._updatedAt = Math.max(Date.now(), Number(state._updatedAt || 0) + 1);
                 pendingCloudPush = true;
